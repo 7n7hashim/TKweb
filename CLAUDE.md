@@ -37,6 +37,16 @@
   4br, villa), labelled "illustrative" on the page. No per-room areas (they'd be invented precision).
 - `site.js` reads the WhatsApp number from `<meta name="whatsapp">` (written by the generator).
 
+## SEO (all generated — set `BRAND.siteUrl` to the live domain before launch)
+- Every page: one `<title>`, one `<h1>`, meta description, `rel=canonical`, robots meta, Open Graph +
+  Twitter card with a **1200×630 JPEG share card** (`<cover>-og.jpg`, written by optimize-images).
+- JSON-LD on every page: `RealEstateAgent` (organisation, offices, hours, areas served); plus
+  `WebSite` (home), `ItemList` (properties, developments), `RealEstateListing` with `Offer` /
+  `AggregateOffer` in KES and the residence type, rooms, floor size, amenities (listings),
+  `Person` (agents), and `BreadcrumbList`. Check: every block must `JSON.parse`.
+- `sitemap.xml` (every page) and `robots.txt` are rewritten by `build-pages.mjs`.
+- Page titles/descriptions for the hand-written pages: `PAGES` in site-data.mjs.
+
 ## Branding — making it a client's site
 - Name/contact/locations/team/listings: edit `site-data.mjs`, rebuild.
 - Logo: set `BRAND.logo` to an SVG built for **dark grounds** (it sits on the navy brand plate and

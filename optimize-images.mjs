@@ -6,7 +6,7 @@
 // client, drop the client's own photos in that folder under the same names (or edit JOBS below)
 // and re-run:  node optimize-images.mjs && node scripts/build-pages.mjs
 //
-// Shapes:  cover 3:2 (cards, listing heroes) · gallery 1080:920 (galleries) · portrait 4:5 (tall
+// Shapes:  cover 3:2 (cards, listing heroes; each also writes a 1200×630 -og.jpg share card) · gallery 1080:920 (galleries) · portrait 4:5 (tall
 // cards and editorial images) · hero 1920:866 (homepage). `fx`/`fy` place the crop (0–1 across the
 // source), `zoom` < 1 crops tighter. Every crop is checked on a contact sheet for signage or text.
 import sharp from 'sharp';
@@ -90,12 +90,26 @@ for (const [src, shape, { fx = 0.5, fy = 0.5, zoom = 1 }] of JOBS) {
   }
   const maxW = ws[ws.length - 1];
   manifest[slug] = { widths: ws, w: maxW, h: Math.round(maxW / ratio), avif: !!avif };
+
+  // every cover also gets a 1200×630 JPEG share card (og:image) — JPEG, because link previews in
+  // WhatsApp, Facebook and LinkedIn render it everywhere
+  if (shape === 'cover') {
+    const r = 1200 / 630;
+    let ow = Math.min(W, H * r) * zoom, oh = ow / r;
+    ow = Math.round(ow); oh = Math.round(oh);
+    const ol = Math.round(Math.min(Math.max(fx * W - ow / 2, 0), W - ow));
+    const ot = Math.round(Math.min(Math.max(fy * H - oh / 2, 0), H - oh));
+    const og = `${OUT}/${slug}-og.jpg`;
+    await sharp(file).extract({ left: ol, top: ot, width: ow, height: oh }).resize(1200, 630).jpeg({ quality: 80, mozjpeg: true }).toFile(og);
+    written.add(og); total += statSync(og).size;
+    manifest[`${slug}-og`] = { file: `${slug}-og.jpg`, w: 1200, h: 630 };
+  }
 }
 
 // stale outputs from an earlier set go
 for (const f of readdirSync(OUT)) {
   const p = `${OUT}/${f}`;
-  if (/\.(webp|avif)$/.test(f) && !written.has(p)) { unlinkSync(p); console.log('removed', p); }
+  if (/\.(webp|avif|jpg)$/.test(f) && !written.has(p)) { unlinkSync(p); console.log('removed', p); }
 }
 writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest, null, 1) + '\n');
 console.log(`done — ${(total / 1048576).toFixed(1)}MB written, ${Object.keys(manifest).length} images in manifest.json`);

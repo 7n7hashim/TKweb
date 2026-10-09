@@ -89,19 +89,117 @@ export function lockup(where = 'header') {
     `<span class="brand-words"><span class="brand-name">${esc(BRAND.name)}</span><span class="brand-desc">${esc(BRAND.descriptor)}</span></span>`;
 }
 
-/* ---------- <head> for every page ---------- */
-export function headMeta(title, description) {
+/* ---------- <head> for every page ----------
+   Title and description, the canonical URL, Open Graph / Twitter cards with a share image, and
+   schema.org structured data (JSON-LD). Absolute URLs come from BRAND.siteUrl. */
+const SITE = BRAND.siteUrl.replace(/\/$/, '');
+const abs = (path = '') => `${SITE}/${path === 'index.html' ? '' : path}`;
+// share cards: the 1200×630 JPEG optimize-images.mjs writes for each cover; otherwise the largest webp
+const shareImg = (name) => (MANIFEST[`${name}-og`] ? abs(`brand_assets/optimized/${MANIFEST[`${name}-og`].file}`)
+  : MANIFEST[name] ? abs(imgPath(name, MANIFEST[name].widths[MANIFEST[name].widths.length - 1])) : '');
+const ldScript = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+
+export function headMeta(title, description, { path = '', image = '', type = 'website', ld = [] } = {}) {
+  const img = image ? shareImg(image) : '';
   return `<title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
+  <link rel="canonical" href="${abs(path)}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta property="og:type" content="${type}" />
+  <meta property="og:url" content="${abs(path)}" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:site_name" content="${esc(BRAND.name)}" />
+  <meta property="og:locale" content="en_KE" />${img ? `
+  <meta property="og:image" content="${img}" />${img.endsWith('-og.jpg') ? `
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />` : ''}
+  <meta name="twitter:image" content="${img}" />` : ''}
+  <meta name="twitter:card" content="${img ? 'summary_large_image' : 'summary'}" />
+  <meta name="twitter:title" content="${esc(title)}" />
+  <meta name="twitter:description" content="${esc(description)}" />
   <meta name="whatsapp" content="${BRAND.whatsapp}" />
   <link rel="icon" type="image/svg+xml" href="brand_assets/favicon.svg?v=${V}" />
   <link rel="icon" type="image/png" sizes="32x32" href="brand_assets/favicon-32.png?v=${V}" />
   <link rel="apple-touch-icon" href="brand_assets/favicon-180.png?v=${V}" />
-  <meta name="theme-color" content="#001B45" />`;
+  <meta name="theme-color" content="#001B45" />
+  ${[orgLd(), ...ld].map(ldScript).join('\n  ')}`;
 }
+
+/* ---------- structured data (schema.org) ---------- */
+const ORG_ID = `${SITE}/#organization`;
+function orgLd() {
+  return {
+    '@context': 'https://schema.org', '@type': 'RealEstateAgent', '@id': ORG_ID,
+    name: BRAND.name, url: abs(), description: BRAND.summary,
+    logo: abs('brand_assets/favicon-512.png'), image: shareImg('cove-aerial'),
+    telephone: BRAND.phoneTel, email: BRAND.email,
+    address: BRAND.office.map((o) => {
+      const [locality, city] = o.split(',').map((x) => x.trim());
+      return { '@type': 'PostalAddress', addressLocality: locality, addressRegion: city, addressCountry: 'KE' };
+    }),
+    areaServed: Object.values(LOCATIONS).map((a) => ({ '@type': 'Place', name: `${a.label}, ${a.city}` })),
+    openingHours: ['Mo-Fr 08:30-17:30', 'Sa 09:00-13:00'],
+    sameAs: Object.values(BRAND.social).filter(Boolean),
+  };
+}
+const crumbs = (items) => ({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })),
+});
+const money = (num, unit) => Math.round(parseFloat(String(num).replace(/,/g, '')) * ({ M: 1e6, K: 1e3 }[unit] || 1));
+const unitPrice = (str) => { const m = String(str).match(/([\d.]+)\s*([MK])?/); return m ? money(m[1], m[2]) : null; };
+const RESIDENCE = { apartment: 'Apartment', house: 'SingleFamilyResidence', penthouse: 'Apartment', office: 'Place', land: 'Place' };
+
+function listingLd(l) {
+  const loc = LOCATIONS[l.location];
+  const address = { '@type': 'PostalAddress', streetAddress: l.address.split(',')[0], addressLocality: loc.label, addressRegion: loc.city, addressCountry: 'KE' };
+  const big = (n) => (MANIFEST[n] ? abs(imgPath(n, MANIFEST[n].widths[MANIFEST[n].widths.length - 1])) : '');
+  const images = [shareImg(l.images.cover), ...l.images.gallery.map(big)].filter(Boolean);
+  let offers;
+  if (isDev(l)) {
+    const prices = l.units.map((u) => unitPrice(u.price)).filter(Boolean);
+    offers = { '@type': 'AggregateOffer', priceCurrency: BRAND.currency, lowPrice: Math.min(...prices), highPrice: Math.max(...prices),
+      offerCount: l.units.reduce((n, u) => n + u.available, 0), availability: 'https://schema.org/PreOrder', seller: { '@id': ORG_ID } };
+  } else {
+    const price = money(l.price.num, l.price.unit);
+    offers = { '@type': 'Offer', price, priceCurrency: BRAND.currency, availability: 'https://schema.org/InStock',
+      businessFunction: l.purpose === 'rent' ? 'http://purl.org/goodrelations/v1#LeaseOut' : 'http://purl.org/goodrelations/v1#Sell',
+      seller: { '@id': ORG_ID },
+      ...(l.purpose === 'rent' ? { priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: BRAND.currency, unitCode: 'MON', ...(l.category === 'commercial' ? { referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'FTK' } } : {}) } } : {}) };
+  }
+  const single = !isDev(l) && /^[\d,.]+$/.test(String(l.area || ''));
+  const about = isDev(l)
+    ? { '@type': l.type === 'Villas' ? 'Residence' : 'ApartmentComplex', name: l.name, address,
+        ...(l.type !== 'Villas' ? { numberOfAccommodationUnits: l.units.reduce((n, u) => n + u.total, 0), numberOfAvailableAccommodationUnits: l.units.reduce((n, u) => n + u.available, 0) } : {}),
+        amenityFeature: (l.amenities || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) }
+    : { '@type': RESIDENCE[typeKey(l)], name: l.name, address,
+        ...(l.beds ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l), numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
+        ...(single ? { floorSize: { '@type': 'QuantitativeValue', value: parseFloat(String(l.area).replace(/,/g, '')), unitCode: l.areaUnit === 'acres' ? 'ACR' : 'FTK' } } : {}),
+        amenityFeature: (l.features || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) };
+  return [
+    { '@context': 'https://schema.org', '@type': 'RealEstateListing', name: l.name, description: l.intro, url: abs(`listing-${l.slug}.html`),
+      image: images, offers, about, provider: { '@id': ORG_ID }, identifier: l.ref },
+    crumbs([['Home', 'index.html'], [isDev(l) ? 'Developments' : 'Properties', isDev(l) ? 'developments.html' : 'properties.html'], [l.name, `listing-${l.slug}.html`]]),
+  ];
+}
+const agentLd = (a) => [
+  { '@context': 'https://schema.org', '@type': 'Person', name: a.name, jobTitle: a.title, url: abs(`agent-${a.slug}.html`),
+    email: `${a.slug.split('-')[0]}@${emailDomain}`, telephone: BRAND.phoneTel, knowsLanguage: a.languages,
+    knowsAbout: a.focus, worksFor: { '@id': ORG_ID }, ...(a.photo ? { image: abs(a.photo) } : {}) },
+  crumbs([['Home', 'index.html'], ['Our team', 'agents.html'], [a.name, `agent-${a.slug}.html`]]),
+];
+const itemList = (items) => ({
+  '@context': 'https://schema.org', '@type': 'ItemList',
+  itemListElement: items.map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`listing-${l.slug}.html`), name: l.name })),
+});
+const PAGE_LD = {
+  'index.html': () => [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND.name, url: abs(), publisher: { '@id': ORG_ID } }],
+  'properties.html': () => [itemList([...PROPERTIES, ...DEVELOPMENTS]), crumbs([['Home', 'index.html'], ['Properties', 'properties.html']])],
+  'developments.html': () => [itemList(DEVELOPMENTS), crumbs([['Home', 'index.html'], ['Developments', 'developments.html']])],
+  'agents.html': () => [crumbs([['Home', 'index.html'], ['Our team', 'agents.html']])],
+  'contact.html': () => [crumbs([['Home', 'index.html'], ['Contact', 'contact.html']])],
+};
 
 /* ---------- the spec strip (the site's signature) ----------
    cells: [number, unit, note, prefix?] — a flyer-style panel of three figures. */
@@ -478,13 +576,13 @@ function faq(l) {
           </div>`).join('\n          ');
 }
 
-function pageShell({ title, description, preload = '', body, current }) {
+function pageShell({ title, description, preload = '', body, current, path, image, type, ld }) {
   return `<!doctype html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  ${headMeta(title, description)}
+  ${headMeta(title, description, { path, image, type, ld })}
   <!-- GENERATED by scripts/build-pages.mjs from scripts/site-data.mjs — edit the data, not this file. -->
   ${preload}
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Montserrat-var-latin.woff2" crossorigin />
@@ -681,6 +779,7 @@ ${dev ? plansSection(l) + constructionSection(l) : ''}${amen}${pay}${near}
     preload: `<link rel="preload" as="image" fetchpriority="high" imagesizes="100vw" imagesrcset="${srcset(heroIm)}" />`,
     body,
     current: dev ? 'developments' : 'properties',
+    path: `listing-${l.slug}.html`, image: l.images.cover, type: 'article', ld: listingLd(l),
   });
 }
 
@@ -747,6 +846,7 @@ export function agentPage(a) {
     description: `${a.name} — ${a.title} at ${BRAND.name}. ${a.focus.join(', ')} in ${a.areas.map((k) => LOCATIONS[k].label).join(', ')}.`,
     body,
     current: 'agents',
+    path: `agent-${a.slug}.html`, image: (listingsOf(a)[0] || {}).images?.cover, type: 'profile', ld: agentLd(a),
   });
 }
 
@@ -817,7 +917,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   const hero = LISTINGS.find((l) => l.images.hero) || DEVELOPMENTS[0];
   const pageKey = { 'index.html': 'home', 'properties.html': 'properties', 'developments.html': 'developments', 'agents.html': 'agents', 'contact.html': 'contact' };
   for (const [file, key] of Object.entries(pageKey)) {
-    inject(file, 'head', '\n  ' + headMeta(PAGES[file].title, PAGES[file].description) + '\n  ');
+    inject(file, 'head', '\n  ' + headMeta(PAGES[file].title, PAGES[file].description, { path: file, image: PAGES[file].image, ld: PAGE_LD[file]() }) + '\n  ');
     inject(file, 'header', '\n' + header(key, key === 'home' ? 'hero' : 'light') + '\n');
     inject(file, 'footer', '\n' + footer() + '\n');
     injectInline(file, 'brand-name', esc(BRAND.name));
@@ -845,4 +945,20 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   inject('contact.html', 'office', BRAND.office.map(esc).join('<br />'));
   inject('contact.html', 'social', '\n            ' + socialLinks('inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line text-sage transition-[transform,color,background-color,border-color] duration-300 hover:-translate-y-0.5 hover:border-goldtext hover:bg-goldtext/10 hover:text-goldtext active:translate-y-0') + '\n            ');
   console.log('injected head, header, footer, cards, search options, stats and contact details into the five hand-written pages');
+
+  // sitemap.xml + robots.txt, from BRAND.siteUrl
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    ['index.html', '1.0', 'weekly'], ['properties.html', '0.9', 'daily'], ['developments.html', '0.9', 'weekly'],
+    ['agents.html', '0.6', 'monthly'], ['contact.html', '0.6', 'monthly'],
+    ...LISTINGS.map((l) => [`listing-${l.slug}.html`, '0.8', 'weekly']),
+    ...AGENTS.map((a) => [`agent-${a.slug}.html`, '0.5', 'monthly']),
+  ];
+  writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([p, pr, cf]) => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n')}
+</urlset>
+`);
+  writeFileSync('robots.txt', `User-agent: *\nAllow: /\nDisallow: /scripts/\n\nSitemap: ${abs('sitemap.xml')}\n`);
+  console.log(`wrote sitemap.xml (${urls.length} URLs) and robots.txt`);
 }

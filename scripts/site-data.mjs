@@ -30,6 +30,9 @@ export const BRAND = {
   phoneTel: '+254700000000',
   whatsapp: '254700000000',                       // digits only, country code first
   email: 'hello@yourcompany.co.ke',
+  // The live domain, no trailing slash. Canonical URLs, social-share images, structured data and
+  // sitemap.xml are all built from it, so set it to the client's real domain before launch.
+  siteUrl: 'https://www.yourcompany.co.ke',
   office: ['Westlands, Nairobi', 'Nyali, Mombasa'],
   hours: ['Monday to Friday, 8:30 to 17:30', 'Saturday, 9:00 to 13:00'],
   social: {
@@ -586,9 +589,9 @@ export const PROPERTIES = LISTINGS.filter((l) => l.kind === 'property');
 
 /* Page titles and descriptions for the hand-written pages (generated into their <head>). */
 export const PAGES = {
-  'index.html': { title: `${BRAND.name} — Properties for Sale, Rent & New Developments`, description: BRAND.summary },
-  'properties.html': { title: `Properties for Sale and to Let | ${BRAND.name}`, description: `Homes, apartments, villas, land and office space for sale and to let in Nairobi and on the Kenyan coast, from ${BRAND.name}.` },
-  'developments.html': { title: `New Developments | ${BRAND.name}`, description: `New and off-plan developments in Nairobi and on the coast: unit availability, floor plans, construction progress and payment plans.` },
-  'agents.html': { title: `Our Team | ${BRAND.name}`, description: `Meet the consultants at ${BRAND.name}: sales, new developments, lettings, property management and commercial property.` },
-  'contact.html': { title: `Contact | ${BRAND.name}`, description: `Call, WhatsApp or email ${BRAND.name} to book a viewing, ask about a property or development, or sell, let or manage your property.` },
+  'index.html': { title: `${BRAND.name} — Properties for Sale, Rent & New Developments in Kenya`, description: `Houses, apartments, villas, land and offices for sale and to let in Nairobi and on the Kenyan coast, plus new off-plan developments with payment plans. Book a viewing with ${BRAND.name}.`, image: 'cove-aerial' },
+  'properties.html': { title: `Property for Sale and to Rent in Nairobi & the Coast | ${BRAND.name}`, description: `Search houses, apartments, villas, land and office space for sale and to let in Westlands, Kilimani, Lavington, Nyali, Diani and more. Prices, photos and viewings online.`, image: 'grand-tower' },
+  'developments.html': { title: `New & Off-Plan Developments in Kenya | ${BRAND.name}`, description: `Off-plan apartments and villas in Nairobi and on the coast: live unit availability, floor plans, construction progress and staged payment plans.`, image: 'azure-pool' },
+  'agents.html': { title: `Our Property Consultants | ${BRAND.name}`, description: `Meet the consultants at ${BRAND.name}: property sales, new developments, lettings, property management and commercial property in Nairobi and on the coast.`, image: 'atrium-meeting' },
+  'contact.html': { title: `Contact & Book a Viewing | ${BRAND.name}`, description: `Call, WhatsApp or email ${BRAND.name} to book a viewing, ask about a property or development, or sell, let or manage your property.`, image: 'ocean-villa' },
 };

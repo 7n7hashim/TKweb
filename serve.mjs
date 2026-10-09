@@ -13,6 +13,8 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -30,7 +32,7 @@ const MIME = {
 
 // Text types worth compressing on the fly. Binary media (images, fonts, video) is
 // already compressed — re-compressing wastes CPU and can grow the payload, so skip it.
-const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg']);
+const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.xml', '.txt']);
 
 // Long-lived immutable caching for content-stable static media; short/revalidated for
 // code and HTML so edits show up. (In production these media names would be content-

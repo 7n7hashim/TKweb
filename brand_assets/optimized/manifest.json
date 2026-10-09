@@ -9,6 +9,11 @@
   "h": 1067,
   "avif": false
  },
+ "azure-tower-og": {
+  "file": "azure-tower-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "azure-tower-p": {
   "widths": [
    480,
@@ -64,6 +69,11 @@
   "h": 1067,
   "avif": false
  },
+ "grand-tower-og": {
+  "file": "grand-tower-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "grand-tower-p": {
   "widths": [
    480,
@@ -110,6 +120,11 @@
   "h": 1067,
   "avif": false
  },
+ "parkside-block-og": {
+  "file": "parkside-block-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "parkside-p": {
   "widths": [
    480,
@@ -155,6 +170,11 @@
   "w": 1600,
   "h": 1067,
   "avif": false
+ },
+ "cove-aerial-og": {
+  "file": "cove-aerial-og.jpg",
+  "w": 1200,
+  "h": 630
  },
  "cove-aerial-hero": {
   "widths": [
@@ -222,6 +242,11 @@
   "h": 1067,
   "avif": false
  },
+ "ocean-villa-og": {
+  "file": "ocean-villa-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "ocean-villa-p": {
   "widths": [
    480,
@@ -277,6 +302,11 @@
   "h": 1067,
   "avif": false
  },
+ "palm-house-og": {
+  "file": "palm-house-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "palm-house-p": {
   "widths": [
    480,
@@ -323,6 +353,11 @@
   "h": 1067,
   "avif": false
  },
+ "atrium-facade-og": {
+  "file": "atrium-facade-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "atrium-meeting": {
   "widths": [
    640,
@@ -332,6 +367,11 @@
   "w": 1600,
   "h": 1067,
   "avif": false
+ },
+ "atrium-meeting-og": {
+  "file": "atrium-meeting-og.jpg",
+  "w": 1200,
+  "h": 630
  },
  "atrium-tower-p": {
   "widths": [
@@ -379,6 +419,11 @@
   "h": 1067,
   "avif": false
  },
+ "land-palms-og": {
+  "file": "land-palms-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "land-palms-p": {
   "widths": [
    480,
@@ -425,6 +470,11 @@
   "h": 1067,
   "avif": false
  },
+ "riverside-tower-og": {
+  "file": "riverside-tower-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "riverside-lounge-g": {
   "widths": [
    640,
@@ -461,6 +511,11 @@
   "w": 1600,
   "h": 1067,
   "avif": false
+ },
+ "linden-block-og": {
+  "file": "linden-block-og.jpg",
+  "w": 1200,
+  "h": 630
  },
  "linden-living-p": {
   "widths": [
@@ -508,6 +563,11 @@
   "h": 1067,
   "avif": false
  },
+ "azure-pool-og": {
+  "file": "azure-pool-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
  "grand-living": {
   "widths": [
    640,
@@ -517,5 +577,10 @@
   "w": 1600,
   "h": 1067,
   "avif": false
+ },
+ "grand-living-og": {
+  "file": "grand-living-og.jpg",
+  "w": 1200,
+  "h": 630
  }
 }

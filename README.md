@@ -14,8 +14,13 @@ data file, with no framework or backend: enquiries and viewing bookings hand off
   units and availability, floor plans, construction progress, payment plan, location, consultant
 - `contact.html` — call, WhatsApp, email, offices, and an enquiry / viewing form
 
+## Search engines
+Generated on every build from `BRAND.siteUrl`: canonical URLs, Open Graph / Twitter share cards
+(1200×630 JPEGs), schema.org JSON-LD (RealEstateAgent, RealEstateListing with offers, Person,
+BreadcrumbList, ItemList, WebSite), `sitemap.xml` and `robots.txt`.
+
 ## Setting it up for a client
-Everything lives in `scripts/site-data.mjs`: `BRAND` (name, logo, phone, WhatsApp, email,
+Everything lives in `scripts/site-data.mjs`: `BRAND` (name, domain, logo, phone, WhatsApp, email,
 offices, hours, social links), `THEME` (colours), `LOCATIONS`, `AGENTS`, `LISTINGS`.
 
 ```bash
