@@ -1,586 +1,202 @@
 {
- "azure-tower": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "azure-tower-og": {
-  "file": "azure-tower-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "azure-tower-p": {
-  "widths": [
-   480,
-   800
-  ],
-  "w": 800,
-  "h": 1000,
-  "avif": false
- },
- "azure-living-g": {
+ "ivy-living": {
   "widths": [
    640,
    1080
   ],
   "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "azure-pool-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "azure-bedroom-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "azure-kitchen-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "grand-tower": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "grand-tower-og": {
-  "file": "grand-tower-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "grand-tower-p": {
-  "widths": [
-   480,
-   800
-  ],
-  "w": 800,
-  "h": 1000,
-  "avif": false
- },
- "grand-living-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "grand-kitchen-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "grand-bedroom-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "parkside-block": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "parkside-block-og": {
-  "file": "parkside-block-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "parkside-p": {
-  "widths": [
-   480,
-   800
-  ],
-  "w": 800,
-  "h": 1000,
-  "avif": false
- },
- "parkside-living-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "parkside-kitchen-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "parkside-bedroom-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "cove-aerial": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "cove-aerial-og": {
-  "file": "cove-aerial-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "cove-aerial-hero": {
-  "widths": [
-   768,
-   1152,
-   1536,
-   1920
-  ],
-  "w": 1920,
-  "h": 866,
+  "h": 720,
   "avif": true
  },
- "cove-villa-p": {
+ "ivy-living-og": {
+  "file": "ivy-living-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "ivy-living-hero": {
+  "widths": [
+   768,
+   1152
+  ],
+  "w": 1152,
+  "h": 520,
+  "avif": true
+ },
+ "ivy-living-g": {
+  "widths": [
+   640,
+   1080
+  ],
+  "w": 1080,
+  "h": 920,
+  "avif": true
+ },
+ "ivy-balcony": {
+  "widths": [
+   640,
+   1080
+  ],
+  "w": 1080,
+  "h": 720,
+  "avif": true
+ },
+ "ivy-balcony-og": {
+  "file": "ivy-balcony-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "ivy-balcony-p": {
   "widths": [
    480,
    800
   ],
   "w": 800,
   "h": 1000,
-  "avif": false
+  "avif": true
  },
- "cove-pool-g": {
+ "ivy-balcony-g": {
   "widths": [
    640,
    1080
   ],
   "w": 1080,
   "h": 920,
-  "avif": false
+  "avif": true
  },
- "cove-garden-g": {
+ "ivy-dining": {
+  "widths": [
+   640,
+   1080
+  ],
+  "w": 1080,
+  "h": 720,
+  "avif": true
+ },
+ "ivy-dining-og": {
+  "file": "ivy-dining-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "ivy-dining-g": {
   "widths": [
    640,
    1080
   ],
   "w": 1080,
   "h": 920,
-  "avif": false
+  "avif": true
  },
- "cove-garden-p": {
+ "ivy-bedroom-balcony": {
+  "widths": [
+   640,
+   1080
+  ],
+  "w": 1080,
+  "h": 720,
+  "avif": true
+ },
+ "ivy-bedroom-balcony-og": {
+  "file": "ivy-bedroom-balcony-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "ivy-bedroom-rose-p": {
   "widths": [
    480,
    800
   ],
   "w": 800,
   "h": 1000,
-  "avif": false
+  "avif": true
  },
- "cove-bedroom-g": {
+ "ivy-bedroom-rose-g": {
   "widths": [
    640,
    1080
   ],
   "w": 1080,
   "h": 920,
-  "avif": false
+  "avif": true
  },
- "ocean-villa": {
+ "ivy-bedroom-main-g": {
   "widths": [
    640,
-   1080,
-   1600
+   1080
   ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
+  "w": 1080,
+  "h": 920,
+  "avif": true
  },
- "ocean-villa-og": {
-  "file": "ocean-villa-og.jpg",
-  "w": 1200,
-  "h": 630
+ "ivy-bath-g": {
+  "widths": [
+   640,
+   1080
+  ],
+  "w": 1080,
+  "h": 920,
+  "avif": true
  },
- "ocean-villa-p": {
+ "ivy-hall-p": {
   "widths": [
    480,
    800
   ],
   "w": 800,
   "h": 1000,
-  "avif": false
+  "avif": true
  },
- "ocean-pool-g": {
+ "ivy-hall-g": {
   "widths": [
    640,
    1080
   ],
   "w": 1080,
   "h": 920,
-  "avif": false
+  "avif": true
  },
- "ocean-living-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "ocean-bath-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "ocean-view-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "palm-house": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "palm-house-og": {
-  "file": "palm-house-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "palm-house-p": {
+ "ivy-living-p": {
   "widths": [
    480,
    800
   ],
   "w": 800,
   "h": 1000,
-  "avif": false
+  "avif": true
  },
- "palm-garden-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "palm-living-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "palm-bedroom-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "atrium-facade": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "atrium-facade-og": {
-  "file": "atrium-facade-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "atrium-meeting": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "atrium-meeting-og": {
-  "file": "atrium-meeting-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "atrium-tower-p": {
+ "ivy-dining-p": {
   "widths": [
    480,
    800
   ],
   "w": 800,
   "h": 1000,
-  "avif": false
+  "avif": true
  },
- "atrium-hall-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "atrium-floor-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "atrium-meeting-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "land-palms": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "land-palms-og": {
-  "file": "land-palms-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "land-palms-p": {
+ "ivy-bedroom-balcony-p": {
   "widths": [
    480,
    800
   ],
   "w": 800,
   "h": 1000,
-  "avif": false
+  "avif": true
  },
- "land-aerial-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "land-forest-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "land-palms-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "riverside-tower": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "riverside-tower-og": {
-  "file": "riverside-tower-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "riverside-lounge-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "riverside-dining-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "riverside-bedroom-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "linden-block": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "linden-block-og": {
-  "file": "linden-block-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "linden-living-p": {
+ "ivy-bedroom-main-p": {
   "widths": [
    480,
    800
   ],
   "w": 800,
   "h": 1000,
-  "avif": false
+  "avif": true
  },
- "linden-living-g": {
+ "ivy-bath-p": {
   "widths": [
-   640,
-   1080
+   480,
+   800
   ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "linden-kitchen-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "linden-bedroom-g": {
-  "widths": [
-   640,
-   1080
-  ],
-  "w": 1080,
-  "h": 920,
-  "avif": false
- },
- "azure-pool": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "azure-pool-og": {
-  "file": "azure-pool-og.jpg",
-  "w": 1200,
-  "h": 630
- },
- "grand-living": {
-  "widths": [
-   640,
-   1080,
-   1600
-  ],
-  "w": 1600,
-  "h": 1067,
-  "avif": false
- },
- "grand-living-og": {
-  "file": "grand-living-og.jpg",
-  "w": 1200,
-  "h": 630
+  "w": 800,
+  "h": 1000,
+  "avif": true
  }
 }

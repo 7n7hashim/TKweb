@@ -1,38 +1,55 @@
 # CLAUDE.md — Frontend Website Rules
 
-> This branch (`universal-demo`) is a **universal premium real-estate website demo**: a finished-
-> looking site for a fictional company, shown to developers, agencies, brokers and agents as
-> "this could be your website". It is set up for a client by editing one data file.
-> (`blu-main` holds the Blu Real Estate client site; don't mix the two.)
+> This branch (`evolve-pearl-estates`) is the site **set up for a real prospect: Evolve Pearl
+> Estates**, an estate agency in Nairobi (Facebook page + `evolvepearl.merlin.site`; no real
+> website). It is a **localhost-only pitch** — do not deploy it, and do not touch the Vercel demo.
+> (`universal-demo` holds the universal "Your Company Name" demo; `blu-main` holds Blu Real
+> Estate. Don't mix them.)
 
-## What the demo is
-- **Fictional company**, brand name currently the placeholder **"Your Company Name"** (the user's
-  choice: they swap in each prospect's name before a pitch). Everything else reads as a real firm:
-  no "template", "demo", "sample", "lorem ipsum" or "insert X here" anywhere in the UI.
-- Serves **both developers and agents**: properties for sale/to let, new developments (units,
-  availability, floor plans, construction progress, payment plans), land, commercial space,
-  agent profiles with their listings, property search, viewing bookings, WhatsApp enquiries.
-- Demo content: Kenya — Nairobi (Westlands, Kilimani, Lavington, Upper Hill) and the coast
-  (Nyali, Vipingo, Kilifi, Diani), KES prices. **4 developments + 6 properties, 4 agents.**
-- Phone/WhatsApp **+254 700 000 000** is a placeholder (user's choice). WhatsApp hand-offs to it
-  won't reach anyone; swap in the client's number (or the user's own) for a live pitch.
-- Pages: `index.html` (anchors `#about`, `#properties`, `#why`, `#services`, `#team`, `#overview`,
-  `#sell`), `properties.html` (search), `developments.html`, `agents.html`, `contact.html`, plus
-  generated `listing-<slug>.html` and `agent-<slug>.html`.
-  Nav: Properties · Developments · Agents · Services · Contact on desktop (the brand plate links
-  home; "Home" is in the mobile panel and footer); header CTA "Book a viewing" from `xl`.
+## The client
+- **Evolve Pearl Estates** — "Estate agent", Nairobi. Logo reads *evolve / Pearl Realty*:
+  champagne-gold hairline house + olive branch on black (hence the near-black + gold palette).
+- Real contact, taken from their page: **+254 725 880133** (phone + WhatsApp),
+  **evolvepearl@gmail.com**. Posts are tagged Westlands; they publish no street address.
+- Their own positioning: *"a progressive and proactive real estate agency specialising in real
+  estate, residential & commercial sales and property management in and around Nairobi"*.
+  Services on their link-in-bio: sales, rentals, investment guidance, viewings.
+- **Note for the pitch:** their Facebook cover banner is branded **"Summit Urban Estate"** while
+  the page name and logo say Evolve Pearl — the brand is inconsistent across their own channels.
+
+## Ground rule: nothing invented
+Everything on this site comes from the firm's own channels. They have published exactly **one**
+listing, so the site carries exactly that:
+- **LuckInn Ivy Residence**, Mogotio Road (behind GTC), Westlands — 23 storeys, completing
+  December 2026. Two layouts: 3 Bed + DSQ 170 m² at KES 18.2M, and 176 m² at KES 22.2M, both
+  with two balconies. Amenities as they listed them.
+- The two layouts are also the site's two `property` listings, so search has something to filter.
+- **No team pages.** They name no staff, so `AGENTS` is gone: the nav has no Agents tab, listing
+  pages carry a firm contact block (`deskBlock`), and the homepage has a "Speak to us" band.
+- `construction`, `payment` and a unit's `available`/`total` are **optional in the generator** —
+  they published none of them, so the site shows none. Don't fill them in.
+- Photographs are **the firm's own** (8 interior shots of the LuckInn Ivy apartments, pulled from
+  their Facebook photos at 1440px) in `brand_assets/stock-source/ivy-*.jpg`. The Unsplash files
+  beside them are the universal demo's and are no longer referenced by `JOBS`.
+- Still a placeholder: `BRAND.siteUrl` (set the real domain before launch) and `BRAND.hours`
+  (an assumption — confirm with the client).
 
 ## The generator — edit data, not pages
+- Pages: `index.html` (anchors `#about`, `#properties`, `#why`, `#services`, `#team` — now the
+  "Speak to us" band — `#overview`, `#sell`), `properties.html` (search), `developments.html`,
+  `contact.html`, plus generated `listing-<slug>.html`. There is no `agents.html`.
+  Nav: Properties · Developments · Services · Contact on desktop (the brand plate links home;
+  "Home" is in the mobile panel and footer); header CTA "Book a viewing" from `xl`.
 - **`scripts/site-data.mjs`** is the single place for: `BRAND` (name, descriptor, logo, mark,
   phone, WhatsApp, email, offices, hours, socials, disclaimer), `THEME` (colours), `LOCATIONS`,
-  `AGENTS`, `LISTINGS` (kind `development` | `property`), and `PAGES` (titles/descriptions).
-- **`node scripts/build-pages.mjs`** writes every `listing-*.html` and `agent-*.html` (no inline
+  `LISTINGS` (kind `development` | `property`), and `PAGES` (titles/descriptions).
+- **`node scripts/build-pages.mjs`** writes every `listing-*.html` (no inline
   `<style>`; their CSS is `assets/components.css` + `assets/listing-sections.css`) and injects
   head meta, header, footer, cards, search options, stats, contact details and the brand name
-  into the five hand-written pages between `<!-- GEN:name -->` … `<!-- /GEN:name -->` markers.
+  into the four hand-written pages between `<!-- GEN:name -->` … `<!-- /GEN:name -->` markers.
   It also rewrites every `wa.me/…`, `tel:` and `mailto:` link on those pages to BRAND's.
   **Never hand-edit inside a GEN block** or a generated page.
-- Removing a listing or agent from the data deletes its page on the next run.
+- Removing a listing from the data deletes its page on the next run.
 - Floor plans are schematic SVGs from `scripts/floor-plans.mjs` (keys: studio, 1br, 2br, 3br,
   4br, villa), labelled "illustrative" on the page. No per-room areas (they'd be invented precision).
 - `site.js` reads the WhatsApp number from `<meta name="whatsapp">` (written by the generator).
@@ -43,15 +60,17 @@
 - JSON-LD on every page: `RealEstateAgent` (organisation, offices, hours, areas served); plus
   `WebSite` (home), `ItemList` (properties, developments), `RealEstateListing` with `Offer` /
   `AggregateOffer` in KES and the residence type, rooms, floor size, amenities (listings),
-  `Person` (agents), and `BreadcrumbList`. Check: every block must `JSON.parse`.
+  and `BreadcrumbList`. Check: every block must `JSON.parse`.
 - `sitemap.xml` (every page) and `robots.txt` are rewritten by `build-pages.mjs`.
 - Page titles/descriptions for the hand-written pages: `PAGES` in site-data.mjs.
 
 ## Branding — making it a client's site
-- Name/contact/locations/team/listings: edit `site-data.mjs`, rebuild.
-- Logo: set `BRAND.logo` to an SVG built for **dark grounds** (it sits on the navy brand plate and
-  in the footer) and `BRAND.logoSize`; `null` = the built-in wordmark (`brand_assets/mark.svg` +
-  the name in Montserrat). Favicons: `brand_assets/favicon.svg` (+ PNGs, re-rendered by apply-theme).
+- Name/contact/locations/listings: edit `site-data.mjs`, rebuild.
+- Logo: `BRAND.logo` is `null`, so the lockup is `brand_assets/mark.svg` (the house-and-branch
+  **traced from their logo**, for dark grounds) + the name in Montserrat; `mark-ink.svg` is the
+  light-ground version and must be kept in step with it. Their original raster logo is kept at
+  `brand_assets/evolve-pearl-logo.webp`. Favicons: `brand_assets/favicon.svg` (+ PNGs, re-rendered
+  by apply-theme).
 - Colours: edit `THEME`, run `node scripts/apply-theme.mjs` (rewrites hex, `%23` and rgba literals
   everywhere from `scripts/theme-applied.json`), rebuild, then update `T` in `check-contrast.mjs`.
 - Photos: put the client's photos in `brand_assets/stock-source/` under the same names (or edit
@@ -59,27 +78,31 @@
   `brand_assets/optimized/manifest.json`, which the generator reads for sizes).
 
 ## Imagery
-- Demo photos are **licensed Unsplash photographs** (free commercial licence), ids in
-  `brand_assets/stock-source/sources.tsv`. Alts describe what the photo shows. No visible
+- Photos are **the client's own**, from their Facebook page: `brand_assets/stock-source/ivy-*.jpg`
+  (8 shots of the LuckInn Ivy apartments, 1440px). Alts describe what the photo shows. No visible
   signage, brand names or people; check new crops on a contact sheet.
-- `brand_assets/build-frames/` (homepage scrub) is stock construction footage, labelled stock.
+- The homepage build-scrub section was **removed** on this branch: it sold a staged payment plan
+  the client has not published, over stock footage of a suburban house. `brand_assets/build-frames/`
+  is now unused.
 
 ## Design system
-- Palette: `forest #002865` (primary navy) · `deep #001B45` · `darkest #00112B` · `ink #0B1A33` ·
-  `sage #4F5B6E` · `gold #C59332` (**dark grounds / decorative only**, 2.67:1 on paper) ·
-  `goldtext #82601C` (gold for text on light) · `goldsoft #F7F0E1` · `limestone #EEF2F7` ·
-  `paper #F9FBFD` · `line #DCE3EC` · `clay #9DBBE0` (dark only) / `claydeep #2C5791` / `claysoft #E9EFF7`.
-  Light gold `#E2BE73` is dark-ground only. Token names are inherited misnomers (see tailwind.config.js).
+- Palette (from the client's logo): `forest #16161A` (near-black) · `deep #0F0F12` ·
+  `darkest #08080A` · `ink #1A1813` · `sage #595245` · `gold #C3A456` (**dark grounds /
+  decorative only**, 2.28:1 on paper) · `goldtext #6F5A1C` (gold for text on light) ·
+  `goldsoft #F6F1E2` · `limestone #F0EDE5` · `paper #FBF9F5` (pearl) · `line #E3DDD0` ·
+  `clay #B2C3A6` olive (dark only) / `claydeep #4A5B41` / `claysoft #EEF1E9`.
+  Light gold `#E8DCA8` — the logo's champagne — is dark-ground only. Token names are inherited
+  misnomers (see tailwind.config.js).
 - **Contrast is enforced:** `node scripts/check-contrast.mjs` (token pairs, banned-colour scan with
   a reviewed dark-ground allowlist, per-rule bg+text pairs). Exit code must be 0.
 - **Type:** Montserrat (display) + Inter (body), self-hosted, one variable woff2 per subset
   (`assets/fonts.css`, `fetch-fonts.mjs`). Display is light (300) with heavy (800) emphasis — any
   `<em>/<strong>/<b>` in a heading goes 800, never italic (rule in `assets/tw-input.css`).
-- **Brand plate:** the lockup hangs on a navy plate from the top of the header (`.brand-plate`).
+- **Brand plate:** the lockup hangs on a near-black plate from the top of the header (`.brand-plate`).
 - **Signature: the spec strip** (`.spec`, in `assets/tw-input.css`): a lead line ("FOR SALE IN
-  DIANI") over three figures — beds | area | price. On the homepage hero band, under every listing
+  WESTLANDS") over three figures — beds | area | price. On the homepage hero band, under every listing
   hero, and (compact, beds | baths | area) on every card. Keep it to those.
-- Shared components (cards, search/filters, agent cards, developments showcase, page heroes, the
+- Shared components (cards, search/filters, the desk card, developments showcase, page heroes, the
   enquiry modal) live in **`assets/components.css`**, plain CSS loaded by every page — not a
   Tailwind layer, because JS-added state classes would be purged.
 
@@ -93,7 +116,7 @@
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=demo1` (in the five hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep1` (in the four hand-written pages, and
   `V` in the generator).
 
 ## Local Server
@@ -107,8 +130,8 @@
 - Leftover guard finds **no files** (`grep -l` exits 1 when clean — that is success):
   `grep -rilE 'blu real|blurealestate|740 777|Instrument Serif|lorem ipsum|KSh |placeholder slot|website template|demo property|sample property|insert property' ./*.html assets/*.css assets/*.js tailwind.config.js`
 - Horizontal-scroll audit at 360 / 390 / 768 / 1024 / 1440px on every page.
-- Desktop nav (`gap-8 xl:gap-10`): measured 131px clear of the brand plate at 1024 (no button
-  below 1280), and 76px either side at 1280 with the button. A longer BRAND name widens the plate:
+- Desktop nav (`gap-8 xl:gap-10`): measured 250px clear of the brand plate at 1024 (no button
+  below 1280), and 140px either side at 1280 with the button. A longer BRAND name widens the plate:
   re-measure after changing it.
 - Test the WhatsApp hand-offs (listing enquiry, viewing booking with date/time, contact form with
   `?intent=&listing=` pre-fill): they build a `wa.me` URL with the message written out.
@@ -127,10 +150,12 @@
 - **Images:** gradient overlay + navy treatment layer.
 
 ## Hard Rules
-- No "template", "demo", "sample", "example" or placeholder wording in the UI (the brand-name
-  placeholder is the one deliberate exception, set by the user).
-- No real company's name, logo, listing, render or contact details — everything is fictional.
-- Do not hand-edit inside `<!-- GEN:… -->` blocks or the generated `listing-*` / `agent-*` pages.
+- No "template", "demo", "sample", "example" or placeholder wording in the UI.
+- **Nothing invented.** Every listing, price, area, amenity and contact detail must be traceable
+  to the client's own channels. If they have not published it, the site leaves it out.
+- Do not hand-edit inside `<!-- GEN:… -->` blocks or the generated `listing-*` pages.
+- **Do not deploy this branch.** It carries a real firm's name, logo and photographs; it is for a
+  localhost pitch only.
 - Do not use `transition-all`.
 - Do not put `gold`, light gold or `clay` text on a light ground — use `goldtext`.
 - Do not set display emphasis in italic — heavy weight only.

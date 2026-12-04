@@ -12,12 +12,12 @@
  */
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import {
-  BRAND, LOCATIONS, REGIONS, AGENTS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES,
-  waLink, emailDomain, agentOf, listingsOf, count,
+  BRAND, LOCATIONS, REGIONS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES,
+  waLink, count,
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'demo1'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep1'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -30,6 +30,23 @@ const img = (l, name) => {
 };
 const srcset = (im) => im.widths.map((w) => `${imgPath(im.slug, w)} ${w}w`).join(', ');
 const src = (im, prefer = 1080) => imgPath(im.slug, im.widths.find((w) => w >= prefer) || im.widths[im.widths.length - 1]);
+
+// Every photo ships as AVIF (~40% lighter than the WebP) with the WebP as the fallback: wrap each
+// optimized <img> in a <picture> with an AVIF <source>, and point image preloads at the AVIF set
+// so the preload and the picture fetch the same file. Runs over generated and hand-written pages;
+// idempotent — an <img> already inside a <picture>, or a typed preload, is left alone.
+const avifSet = (set) => set.replace(/\.webp(?= \d+w)/g, '.avif');
+const hasAvif = (set) => [...set.matchAll(/brand_assets\/optimized\/([^ ,]+)-\d+\.webp/g)].every(([, slug]) => MANIFEST[slug] && MANIFEST[slug].avif);
+const inPicture = (html, at) => html.lastIndexOf('<picture', at) > html.lastIndexOf('</picture>', at);
+const withAvif = (html) => html
+  .replace(/<img\b[^>]*>/g, (m, at) => {
+    const set = (m.match(/\bsrcset="([^"]+)"/) || [])[1];
+    if (inPicture(html, at) || !set || !/brand_assets\/optimized\/[^"]+\.webp/.test(set) || !hasAvif(set)) return m;
+    const sizes = (m.match(/\bsizes="([^"]+)"/) || [])[1];
+    return `<picture><source type="image/avif"${sizes ? ` sizes="${sizes}"` : ''} srcset="${avifSet(set)}" />${m}</picture>`;
+  })
+  .replace(/<link rel="preload" as="image"(?! type=)([^>]*\bimagesrcset="([^"]+)"[^>]*)>/g, (m, rest, set) =>
+    hasAvif(set) ? `<link rel="preload" as="image" type="image/avif"${rest.replace(set, avifSet(set))}>` : m);
 const locLabel = (l) => LOCATIONS[l.location].label;
 const first = (name) => name.split(' ')[0];
 const initials = (name) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('');
@@ -122,7 +139,7 @@ export function headMeta(title, description, { path = '', image = '', type = 'we
   <link rel="icon" type="image/svg+xml" href="brand_assets/favicon.svg?v=${V}" />
   <link rel="icon" type="image/png" sizes="32x32" href="brand_assets/favicon-32.png?v=${V}" />
   <link rel="apple-touch-icon" href="brand_assets/favicon-180.png?v=${V}" />
-  <meta name="theme-color" content="#001B45" />
+  <meta name="theme-color" content="#0F0F12" />
   ${[orgLd(), ...ld].map(ldScript).join('\n  ')}`;
 }
 
@@ -160,7 +177,7 @@ function listingLd(l) {
   if (isDev(l)) {
     const prices = l.units.map((u) => unitPrice(u.price)).filter(Boolean);
     offers = { '@type': 'AggregateOffer', priceCurrency: BRAND.currency, lowPrice: Math.min(...prices), highPrice: Math.max(...prices),
-      offerCount: l.units.reduce((n, u) => n + u.available, 0), availability: 'https://schema.org/PreOrder', seller: { '@id': ORG_ID } };
+      ...(unitSum(l.units, 'available') != null ? { offerCount: unitSum(l.units, 'available') } : {}), availability: 'https://schema.org/PreOrder', seller: { '@id': ORG_ID } };
   } else {
     const price = money(l.price.num, l.price.unit);
     offers = { '@type': 'Offer', price, priceCurrency: BRAND.currency, availability: 'https://schema.org/InStock',
@@ -171,7 +188,7 @@ function listingLd(l) {
   const single = !isDev(l) && /^[\d,.]+$/.test(String(l.area || ''));
   const about = isDev(l)
     ? { '@type': l.type === 'Villas' ? 'Residence' : 'ApartmentComplex', name: l.name, address,
-        ...(l.type !== 'Villas' ? { numberOfAccommodationUnits: l.units.reduce((n, u) => n + u.total, 0), numberOfAvailableAccommodationUnits: l.units.reduce((n, u) => n + u.available, 0) } : {}),
+        ...(l.type !== 'Villas' && unitSum(l.units, 'total') != null ? { numberOfAccommodationUnits: unitSum(l.units, 'total'), numberOfAvailableAccommodationUnits: unitSum(l.units, 'available') } : {}),
         amenityFeature: (l.amenities || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) }
     : { '@type': RESIDENCE[typeKey(l)], name: l.name, address,
         ...(l.beds ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l), numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
@@ -183,12 +200,6 @@ function listingLd(l) {
     crumbs([['Home', 'index.html'], [isDev(l) ? 'Developments' : 'Properties', isDev(l) ? 'developments.html' : 'properties.html'], [l.name, `listing-${l.slug}.html`]]),
   ];
 }
-const agentLd = (a) => [
-  { '@context': 'https://schema.org', '@type': 'Person', name: a.name, jobTitle: a.title, url: abs(`agent-${a.slug}.html`),
-    email: `${a.slug.split('-')[0]}@${emailDomain}`, telephone: BRAND.phoneTel, knowsLanguage: a.languages,
-    knowsAbout: a.focus, worksFor: { '@id': ORG_ID }, ...(a.photo ? { image: abs(a.photo) } : {}) },
-  crumbs([['Home', 'index.html'], ['Our team', 'agents.html'], [a.name, `agent-${a.slug}.html`]]),
-];
 const itemList = (items) => ({
   '@context': 'https://schema.org', '@type': 'ItemList',
   itemListElement: items.map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`listing-${l.slug}.html`), name: l.name })),
@@ -197,7 +208,6 @@ const PAGE_LD = {
   'index.html': () => [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND.name, url: abs(), publisher: { '@id': ORG_ID } }],
   'properties.html': () => [itemList([...PROPERTIES, ...DEVELOPMENTS]), crumbs([['Home', 'index.html'], ['Properties', 'properties.html']])],
   'developments.html': () => [itemList(DEVELOPMENTS), crumbs([['Home', 'index.html'], ['Developments', 'developments.html']])],
-  'agents.html': () => [crumbs([['Home', 'index.html'], ['Our team', 'agents.html']])],
   'contact.html': () => [crumbs([['Home', 'index.html'], ['Contact', 'contact.html']])],
 };
 
@@ -211,6 +221,8 @@ export function spec(cells, { variant = 'dark', compact = false, lead = '' } = {
       `<div class="spec-cell"><span class="spec-num">${pre ? `<span class="pre">${esc(pre)}</span>` : ''}${esc(num)}${unit ? `<small>${esc(unit)}</small>` : ''}</span><span class="spec-note">${esc(note)}</span></div>`).join('') +
     `</div></div>`;
 }
+/* sum a unit field, but only when every unit states it — a development may not publish counts */
+const unitSum = (units, k) => units.every((u) => typeof u[k] === 'number') ? units.reduce((n, u) => n + u[k], 0) : null;
 const bandCells = (l) => [...(l.spec || [l.facts[0], l.facts[2]]), priceCell(l)];
 
 /* ---------- header ---------- */
@@ -218,7 +230,6 @@ const NAV = [
   ['index.html', 'Home', 'home'],
   ['properties.html', 'Properties', 'properties'],
   ['developments.html', 'Developments', 'developments'],
-  ['agents.html', 'Agents', 'agents'],
   ['index.html#services', 'Services', 'services'],
   ['contact.html', 'Contact', 'contact'],
 ];
@@ -226,7 +237,7 @@ const VIEWING = 'contact.html?intent=viewing#enquire';
 
 export function header(current, variant = 'light') {
   const hero = variant === 'hero';
-  const link = hero ? 'text-white/80 hover:text-white' : 'text-[#1A2E52]';
+  const link = hero ? 'text-white/80 hover:text-white' : 'text-[#33322C]';
   // the brand plate is the desktop link home; "Home" stays in the mobile panel and the footer
   const desk = NAV.filter(([, , key]) => key !== 'home').map(([href, label, key]) =>
     `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}</a>`).join('\n          ');
@@ -353,8 +364,8 @@ export function propCard(l, i = 0, { reveal = true } = {}) {
 /* Developments page: one wide showcase row per development, with its build progress. */
 export function devShowcase(l, i) {
   const im = img(l, l.images.cover);
-  const avail = l.units.reduce((n, u) => n + u.available, 0);
-  const total = l.units.reduce((n, u) => n + u.total, 0);
+  const avail = unitSum(l.units, 'available');
+  const total = unitSum(l.units, 'total');
   const c = l.construction;
   return `<article class="show-row${i % 2 ? ' is-flipped' : ''}" data-reveal>
           <a href="listing-${l.slug}.html" class="show-media" tabindex="-1" aria-hidden="true">
@@ -366,14 +377,14 @@ export function devShowcase(l, i) {
             <h2 class="show-name"><a href="listing-${l.slug}.html">${esc(l.name)}</a></h2>
             <p class="show-loc">${ICON.pin}${esc(l.address)}</p>
             <p class="show-desc">${esc(l.intro)}</p>
-            <div class="show-progress" role="img" aria-label="Construction ${c.percent}% complete">
+            ${c ? `<div class="show-progress" role="img" aria-label="Construction ${c.percent}% complete">
               <div class="show-progress-top"><span>${esc(c.stage)}</span><b>${c.percent}%</b></div>
               <div class="cons-bar"><span style="--p:${c.percent}%"></span></div>
-            </div>
+            </div>` : ''}
             <dl class="show-facts">
               <div><dt>Prices</dt><dd>${esc(l.price.label)}</dd></div>
-              <div><dt>Available</dt><dd>${avail} of ${total} homes</dd></div>
-              <div><dt>Completion</dt><dd>${esc(c.completion)}</dd></div>
+              <div><dt>Homes</dt><dd>${avail != null ? `${avail} of ${total} available` : plural(l.units.length, 'layout')}</dd></div>
+              <div><dt>Completion</dt><dd>${esc((c && c.completion) || l.completion || 'Ask us')}</dd></div>
             </dl>
             <div class="show-actions">
               <a href="listing-${l.slug}.html" class="btn-navy">View development ${ICON.arrow}</a>
@@ -383,37 +394,19 @@ export function devShowcase(l, i) {
         </article>`;
 }
 
-/* Agent card (team grid, homepage). */
-const portrait = (a, cls = 'agent-mono') => a.photo
-  ? `<img class="${cls} ${cls}--photo" src="${a.photo}" width="400" height="400" alt="${esc(a.name)}" loading="lazy" />`
-  : `<span class="${cls}" aria-hidden="true"><span>${esc(initials(a.name))}</span></span>`;
-
-export function agentCard(a, i = 0) {
-  const n = listingsOf(a).length;
-  return `<a href="agent-${a.slug}.html" class="agent-card" data-reveal style="--reveal-delay:${(i % 4) * 70}ms" aria-label="${esc(a.name)}, ${esc(a.title)} — view profile and listings">
-          ${portrait(a)}
-          <div class="agent-body">
-            <h3 class="agent-name">${esc(a.name)}</h3>
-            <p class="agent-title">${esc(a.title)}</p>
-            <p class="agent-focus">${a.focus.map(esc).join(' <span aria-hidden="true">|</span> ')}</p>
-            <span class="agent-more">${plural(n, 'listing')} <span class="arrow" aria-hidden="true">&#10230;</span></span>
-          </div>
-        </a>`;
-}
-
-/* The consultant block on a listing page. */
-function agentMini(a, l) {
-  const wa = waLink(`Hello ${first(a.name)}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
+/* The contact block on a listing page — the firm itself answers, so there is no agent card. */
+function deskBlock(l) {
+  const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
   return `<div class="agent-mini">
-            <p class="agent-mini-label">Your consultant</p>
-            <a href="agent-${a.slug}.html" class="agent-mini-who">
-              ${portrait(a, 'agent-mono agent-mono--sm')}
-              <span><span class="agent-mini-name">${esc(a.name)}</span><span class="agent-mini-title">${esc(a.title)}</span></span>
-            </a>
+            <p class="agent-mini-label">Speak to us</p>
+            <div class="agent-mini-who">
+              <img src="${BRAND.mark}?v=${V}" width="40" height="40" alt="" class="agent-mono agent-mono--sm agent-mono--mark" />
+              <span><span class="agent-mini-name">${esc(BRAND.name)}</span><span class="agent-mini-title">${esc(BRAND.descriptor)}</span></span>
+            </div>
             <div class="agent-mini-actions">
-              <a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(a.name)}">${ICON.chat}WhatsApp</a>
-              <a href="tel:${BRAND.phoneTel}" aria-label="Call ${esc(a.name)}">${ICON.phone}Call</a>
-              <a href="mailto:${a.slug.split('-')[0]}@${emailDomain}" aria-label="Email ${esc(a.name)}">${ICON.mail}Email</a>
+              <a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(BRAND.name)}">${ICON.chat}WhatsApp</a>
+              <a href="tel:${BRAND.phoneTel}" aria-label="Call ${esc(BRAND.name)}">${ICON.phone}Call</a>
+              <a href="mailto:${BRAND.email}" aria-label="Email ${esc(BRAND.name)}">${ICON.mail}Email</a>
             </div>
           </div>`;
 }
@@ -422,7 +415,7 @@ function agentMini(a, l) {
 function gallery(l, names, start, label, { caption = '' } = {}) {
   const order = names.map((_, k) => names[(start + k) % names.length]).map((n) => img(l, n));
   const slides = order.map((im, k) =>
-    `<img class="res-slide${k === 0 ? ' is-active' : ''}"${k ? ' loading="lazy"' : ''} src="${src(im)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 50vw, 100vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" />`).join('\n                ');
+    `<img class="res-slide${k === 0 ? ' is-active' : ''}" loading="lazy" decoding="async" src="${src(im)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 50vw, 100vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" />`).join('\n                ');
   const multi = order.length > 1;
   return `<div class="res-gallery" data-gallery>
             <div class="res-frame">
@@ -446,7 +439,7 @@ function unitRow(l, u, k) {
   return `<article class="res-row${dark ? ' is-dark' : ''}" data-reveal${k ? ` style="--reveal-delay:${Math.min(k, 3) * 60}ms"` : ''}>
           <div class="res-copy">
             <div class="res-badges">
-              <span class="res-badge${sold ? ' is-sold' : ''}">${sold ? 'Sold out' : `${u.available} of ${u.total} available`}</span>${u.detail ? `<span class="res-badge res-badge-out">${esc(u.detail)}</span>` : ''}
+              ${u.available == null ? '' : `<span class="res-badge${sold ? ' is-sold' : ''}">${sold ? 'Sold out' : `${u.available} of ${u.total} available`}</span>`}${u.detail ? `<span class="res-badge res-badge-out">${esc(u.detail)}</span>` : ''}
             </div>
             <h3 class="res-name">${esc(u.name)}</h3>
             <div class="res-rule" aria-hidden="true"></div>
@@ -547,22 +540,23 @@ function constructionSection(l) {
 }
 
 function faq(l) {
-  const a = agentOf(l);
   const items = isDev(l) ? [
-    ['When will it be finished?', `${l.name} is ${l.construction.percent}% complete (${l.construction.stage.toLowerCase()}), with handover planned for ${l.construction.completion}. Buyers receive a progress report with photographs every month.`],
-    ['Can I pay in instalments?', `Yes. ${l.payment.map(([p, , w]) => `${p} ${w}`).join(', ')}.${l.paymentNote ? ` ${l.paymentNote}` : ''}`],
+    ...(l.construction ? [['When will it be finished?', `${l.name} is ${l.construction.percent}% complete (${l.construction.stage.toLowerCase()}), with handover planned for ${l.construction.completion}. Buyers receive a progress report with photographs every month.`]]
+      : l.completion ? [['When will it be finished?', `${l.name} completes in ${l.completion}. Ask us for the current build status and the handover date for the unit you are looking at.`]] : []),
+    ...(l.payment ? [['Can I pay in instalments?', `Yes. ${l.payment.map(([p, , w]) => `${p} ${w}`).join(', ')}.${l.paymentNote ? ` ${l.paymentNote}` : ''}`]]
+      : [['Can I pay in instalments?', 'Payment terms are set by the developer and depend on how far the build has progressed. Message us for the plan on the unit you want.']]),
     ['What does buying off-plan involve?', 'You reserve a specific unit, sign a sale agreement and pay in stages as the building rises. Your deposit is protected under the sale agreement, and the title is transferred at handover.'],
-    ['Can I visit the site?', `Yes. Book a site visit and ${first(a.name)} will walk you through the site${l.construction.percent >= 80 ? ', the show apartment' : ''} and the available units.`],
+    ['Can I visit the site?', `Yes. Book a site visit and we will walk you through the site and the available units.`],
     ['Can I buy from abroad?', 'Yes. Many buyers sign and pay remotely. We run video viewings and send documents for electronic signature.'],
   ] : l.purpose === 'rent' ? [
     ['What do I pay before moving in?', l.category === 'commercial' ? 'Typically a deposit of three months’ rent, the first quarter’s rent and service charge in advance, and stamp duty on the lease.' : 'Typically a deposit of two months’ rent plus the first month’s rent, paid when the lease is signed.'],
     ['How long is the lease?', `${l.tenure || 'Twelve months'}. Longer leases can be agreed with the landlord.`],
-    ['Can I view it?', `Yes. Book a viewing and ${first(a.name)} will confirm a time, usually within a day.`],
-    ['Who looks after repairs?', 'We manage the property for the landlord: report anything through your consultant and we arrange the repair.'],
+    ['Can I view it?', 'Yes. Book a viewing and we will confirm a time, usually within a day.'],
+    ['Who looks after repairs?', 'We manage the property for the landlord: report anything to us and we arrange the repair.'],
   ] : [
-    ['Is the price negotiable?', `Make an offer through ${first(a.name)}, who will put it to the owner in writing.`],
+    ['Is the price negotiable?', 'Make an offer through us and we will put it to the owner in writing.'],
     ['What does buying involve?', 'An accepted offer, a sale agreement drawn up by the lawyers, a deposit (usually 10%), searches and consents, then the balance and the transfer of title.'],
-    ['Can I view it?', `Yes. Book a viewing and ${first(a.name)} will confirm a time, usually within a day. Video viewings are available for buyers abroad.`],
+    ['Can I view it?', 'Yes. Book a viewing and we will confirm a time, usually within a day. Video viewings are available for buyers abroad.'],
     ['Can I get a mortgage on it?', l.category === 'land' ? 'Some banks lend against land with a clean freehold title; we can introduce you to lenders.' : 'Yes. We can introduce you to mortgage lenders and help you with what they need.'],
   ];
   return items.map(([q, ans], i) => `<div class="faq-item${i === 0 ? ' is-open' : ''}" data-reveal style="--reveal-delay:${i * 45}ms">
@@ -610,14 +604,14 @@ ${body}
 export function listingPage(l) {
   const dev = isDev(l);
   const hero = img(l, l.images.cover);
-  const a = agentOf(l);
   const wa = waLink(`Hello, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
   const glance = dev ? [
     [ICON.pin, 'Location', l.address],
     [ICON.layers, 'Homes', l.units.map((u) => u.name).join(' · ')],
     [ICON.tag, 'Prices', l.price.label],
-    [ICON.crane, 'Completion', `${l.construction.completion} · ${l.construction.percent}% built`],
-    [ICON.calendar, 'Payment plan', l.payment.map(([p]) => p).join(' · ')],
+    ...(l.construction ? [[ICON.crane, 'Completion', `${l.construction.completion} · ${l.construction.percent}% built`]]
+      : l.completion ? [[ICON.crane, 'Completion', l.completion]] : []),
+    ...(l.payment ? [[ICON.calendar, 'Payment plan', l.payment.map(([p]) => p).join(' · ')]] : []),
   ] : [
     [ICON.home, 'Type', l.type],
     [ICON.pin, 'Location', l.address],
@@ -716,7 +710,7 @@ export function listingPage(l) {
               ${glance.map(([ico, k, v]) => `<li class="hl-item"><span class="hl-ico">${ico}</span><span class="hl-text"><span class="hl-label">${k}</span><span class="hl-value">${esc(v)}</span></span></li>`).join('\n              ')}
             </ul>
           </div>
-          ${agentMini(a, l)}
+          ${deskBlock(l)}
         </aside>
       </div>
     </div>
@@ -726,16 +720,16 @@ export function listingPage(l) {
   <section id="homes" class="bg-paper">
     <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
       <header class="res-head" data-reveal>
-        <p class="wel-eyebrow">${dev ? 'Availability' : 'The details'}</p>
-        <h2 class="wel-title">${dev ? `${WORDS[l.units.length]} home ${l.units.length === 1 ? 'type' : 'types'}, <span>${l.units.reduce((n, u) => n + u.available, 0)} available</span>` : `Photographs <span>and key facts</span>`}</h2>
-        <p class="wel-lead">${dev ? 'Availability is updated as units are reserved. Prices are the current list prices; ask for the price list for a specific floor.' : `Reference ${esc(l.ref)}. Book a viewing and ${esc(first(a.name))} will confirm a time.`}</p>
+        <p class="wel-eyebrow">${dev ? (unitSum(l.units, 'available') != null ? 'Availability' : 'The homes') : 'The details'}</p>
+        <h2 class="wel-title">${dev ? `${WORDS[l.units.length]} home ${l.units.length === 1 ? 'type' : 'types'}${unitSum(l.units, 'available') != null ? `, <span>${unitSum(l.units, 'available')} available</span>` : `<span>, side by side</span>`}` : `Photographs <span>and key facts</span>`}</h2>
+        <p class="wel-lead">${dev ? (unitSum(l.units, 'available') != null ? 'Availability is updated as units are reserved. Prices are the current list prices; ask for the price list for a specific floor.' : 'Prices are the developer\u2019s current list prices. Ask us what is still available on the floor you want.') : `Reference ${esc(l.ref)}. Book a viewing and we will confirm a time, usually the same day.`}</p>
       </header>
       <div class="res-rows">
         ${dev ? l.units.map((u, k) => unitRow(l, u, k)).join('\n        ') : propertyRow(l)}
       </div>
     </div>
   </section>
-${dev ? plansSection(l) + constructionSection(l) : ''}${amen}${pay}${near}
+${dev ? plansSection(l) + (l.construction ? constructionSection(l) : '') : ''}${amen}${pay}${near}
   <!-- ============ FAQ ============ -->
   <section id="faq" class="bg-limestone">
     <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
@@ -783,73 +777,6 @@ ${dev ? plansSection(l) + constructionSection(l) : ''}${amen}${pay}${near}
   });
 }
 
-/* ---------- an agent's page ---------- */
-export function agentPage(a) {
-  const mine = listingsOf(a);
-  const wa = waLink(`Hello ${first(a.name)}, I found your profile on the ${BRAND.name} website. `);
-  const body = `
-  <!-- ============ PROFILE ============ -->
-  <section class="agent-hero">
-    <div class="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-24">
-      <nav class="agent-crumb" aria-label="Breadcrumb"><a href="agents.html">Our team</a> <span aria-hidden="true">/</span> <span>${esc(a.name)}</span></nav>
-      <div class="agent-hero-grid">
-        <div class="agent-hero-portrait" data-reveal>${portrait(a, 'agent-mono agent-mono--lg')}</div>
-        <div data-reveal style="--reveal-delay:100ms">
-          <p class="wel-eyebrow">${esc(a.title)}</p>
-          <h1 class="agent-hero-name">${esc(a.name.split(' ')[0])} <strong>${esc(a.name.split(' ').slice(1).join(' '))}</strong></h1>
-          <p class="agent-hero-focus">${a.focus.map(esc).join(' <span aria-hidden="true">|</span> ')}</p>
-          ${a.bio.map((p) => `<p class="agent-hero-bio">${esc(p)}</p>`).join('\n          ')}
-          <dl class="agent-facts">
-            <div><dt>Areas</dt><dd>${a.areas.map((k) => LOCATIONS[k].label).join(', ')}</dd></div>
-            <div><dt>Languages</dt><dd>${a.languages.map(esc).join(', ')}</dd></div>
-            <div><dt>Listings</dt><dd>${mine.length}</dd></div>
-          </dl>
-          <div class="agent-hero-actions">
-            <a href="${wa}" target="_blank" rel="noopener" class="btn-navy">${ICON.chat}WhatsApp ${esc(first(a.name))}</a>
-            <a href="tel:${BRAND.phoneTel}" class="agent-link">${ICON.phone}${BRAND.phone}</a>
-            <a href="mailto:${a.slug.split('-')[0]}@${emailDomain}" class="agent-link">${ICON.mail}${a.slug.split('-')[0]}@${emailDomain}</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ LISTINGS ============ -->
-  <section class="bg-limestone">
-    <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
-      <div class="more-head" data-reveal>
-        <div>
-          <p class="wel-eyebrow">Listed by ${esc(first(a.name))}</p>
-          <h2 class="wel-title">${WORDS[mine.length] || mine.length} ${mine.length === 1 ? 'listing' : 'listings'} <span>right now</span></h2>
-        </div>
-        <a href="properties.html" class="rule-link inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-forest">All properties <span class="arrow" aria-hidden="true">&#10230;</span></a>
-      </div>
-      <div class="dev-grid mt-12">
-        ${mine.map((x, k) => propCard(x, k)).join('\n        ')}
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ CTA ============ -->
-  <section class="bg-deep">
-    <div class="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-8 px-6 py-16 lg:flex-row lg:items-center lg:px-10" data-reveal>
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-gold">Looking for something else?</p>
-        <h2 class="mt-4 font-display text-[28px] leading-[1.12] tracking-[-0.035em] text-white lg:text-[36px]">Tell ${esc(first(a.name))} what you need, <strong class="text-gold">and your budget.</strong></h2>
-      </div>
-      <a href="${VIEWING}" class="btn-gold shrink-0">${ICON.calendar}Book a viewing</a>
-    </div>
-  </section>
-`;
-  return pageShell({
-    title: `${a.name}, ${a.title} | ${BRAND.name}`,
-    description: `${a.name} — ${a.title} at ${BRAND.name}. ${a.focus.join(', ')} in ${a.areas.map((k) => LOCATIONS[k].label).join(', ')}.`,
-    body,
-    current: 'agents',
-    path: `agent-${a.slug}.html`, image: (listingsOf(a)[0] || {}).images?.cover, type: 'profile', ld: agentLd(a),
-  });
-}
-
 /* ---------- homepage stats (counted from the data) ---------- */
 function stats() {
   const prices = LISTINGS.filter((l) => l.purpose === 'sale' && l.category === 'residential').map((l) => parseFloat(l.price.num));
@@ -864,9 +791,9 @@ function stats() {
         </a>`;
   return [
     card('properties.html', 'Properties', PROPERTIES.length, 'Homes, land and offices for sale and to let', ICON.home, 0),
-    card('developments.html', 'Developments', DEVELOPMENTS.length, `${DEVELOPMENTS.reduce((n, l) => n + l.units.reduce((m, u) => m + u.available, 0), 0)} new homes available`, ICON.crane, 1),
+    card('developments.html', 'Developments', DEVELOPMENTS.length, `${DEVELOPMENTS.reduce((n, l) => n + l.units.length, 0)} home ${DEVELOPMENTS.reduce((n, l) => n + l.units.length, 0) === 1 ? 'type' : 'types'} to choose from`, ICON.crane, 1),
     card(`listing-${cheapest.slug}.html`, 'Homes from', `<small>${BRAND.currency}</small>${cheapest.price.num}${cheapest.price.unit}`, esc(`${cheapest.name}, ${locLabel(cheapest)}`), ICON.tag, 2),
-    card('agents.html', 'Locations', Object.keys(LOCATIONS).length, `${AGENTS.length} consultants across ${Object.values(REGIONS).join(' and ').replace('The ', 'the ')}`, ICON.pin, 3, true),
+    card('contact.html#areas', 'Areas', Object.keys(LOCATIONS).length, `Across ${Object.values(REGIONS).join(' and ').replace('The ', 'the ')}, with one number to call`, ICON.pin, 3, true),
   ].join('\n\n        ');
 }
 
@@ -906,16 +833,15 @@ const syncContacts = (file) => {
 };
 
 if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
-  const want = new Set([...LISTINGS.map((l) => `listing-${l.slug}.html`), ...AGENTS.map((a) => `agent-${a.slug}.html`)]);
+  const want = new Set(LISTINGS.map((l) => `listing-${l.slug}.html`));
   for (const f of readdirSync('.')) {
     if (/^(listing|agent)-.*\.html$/.test(f) && !want.has(f)) { unlinkSync(f); console.log('removed', f); }
   }
-  for (const l of LISTINGS) writeFileSync(`listing-${l.slug}.html`, listingPage(l));
-  for (const a of AGENTS) writeFileSync(`agent-${a.slug}.html`, agentPage(a));
-  console.log(`wrote ${LISTINGS.length} listing pages and ${AGENTS.length} agent pages`);
+  for (const l of LISTINGS) writeFileSync(`listing-${l.slug}.html`, withAvif(listingPage(l)));
+  console.log(`wrote ${LISTINGS.length} listing pages`);
 
   const hero = LISTINGS.find((l) => l.images.hero) || DEVELOPMENTS[0];
-  const pageKey = { 'index.html': 'home', 'properties.html': 'properties', 'developments.html': 'developments', 'agents.html': 'agents', 'contact.html': 'contact' };
+  const pageKey = { 'index.html': 'home', 'properties.html': 'properties', 'developments.html': 'developments', 'contact.html': 'contact' };
   for (const [file, key] of Object.entries(pageKey)) {
     inject(file, 'head', '\n  ' + headMeta(PAGES[file].title, PAGES[file].description, { path: file, image: PAGES[file].image, ld: PAGE_LD[file]() }) + '\n  ');
     inject(file, 'header', '\n' + header(key, key === 'home' ? 'hero' : 'light') + '\n');
@@ -931,28 +857,26 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   inject('index.html', 'hero-link', `\n        <a href="listing-${hero.slug}.html" class="rule-link inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-white">View the development <span class="arrow" aria-hidden="true">&#10230;</span></a>\n        `);
   inject('index.html', 'proj-cards', '\n' + DEVELOPMENTS.filter((l) => l.featured).map(projCard).join('\n\n          ') + '\n');
   inject('index.html', 'prop-cards', '\n' + PROPERTIES.filter((l) => l.featured).slice(0, 6).map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
-  inject('index.html', 'agent-cards', '\n' + AGENTS.map(agentCard).join('\n\n        ') + '\n');
   inject('index.html', 'stats', '\n' + stats() + '\n');
   inject('properties.html', 'search-locations', '\n                  ' + locationOptions() + '\n                  ');
   inject('properties.html', 'search-types', '\n                  ' + typeOptions() + '\n                  ');
   inject('properties.html', 'dev-cards', '\n' + [...PROPERTIES, ...DEVELOPMENTS].map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
   injectInline('properties.html', 'listing-count', String(LISTINGS.length));
   inject('developments.html', 'dev-showcase', '\n' + DEVELOPMENTS.map(devShowcase).join('\n\n        ') + '\n');
-  inject('agents.html', 'agent-cards', '\n' + AGENTS.map(agentCard).join('\n\n        ') + '\n');
   inject('contact.html', 'listing-options', '\n                  ' + LISTINGS.map((l) => `<option value="${l.slug}">${esc(l.name)} (${esc(locLabel(l))})</option>`).join('\n                  ') + '\n                  ');
   inject('contact.html', 'location-cards', '\n' + locationCards() + '\n');
   inject('contact.html', 'hours', BRAND.hours.map(esc).join('<br />'));
   inject('contact.html', 'office', BRAND.office.map(esc).join('<br />'));
   inject('contact.html', 'social', '\n            ' + socialLinks('inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line text-sage transition-[transform,color,background-color,border-color] duration-300 hover:-translate-y-0.5 hover:border-goldtext hover:bg-goldtext/10 hover:text-goldtext active:translate-y-0') + '\n            ');
+  for (const file of Object.keys(pageKey)) writeFileSync(file, withAvif(readFileSync(file, 'utf8')));
   console.log('injected head, header, footer, cards, search options, stats and contact details into the five hand-written pages');
 
   // sitemap.xml + robots.txt, from BRAND.siteUrl
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     ['index.html', '1.0', 'weekly'], ['properties.html', '0.9', 'daily'], ['developments.html', '0.9', 'weekly'],
-    ['agents.html', '0.6', 'monthly'], ['contact.html', '0.6', 'monthly'],
+    ['contact.html', '0.6', 'monthly'],
     ...LISTINGS.map((l) => [`listing-${l.slug}.html`, '0.8', 'weekly']),
-    ...AGENTS.map((a) => [`agent-${a.slug}.html`, '0.5', 'monthly']),
   ];
   writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

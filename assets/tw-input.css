@@ -19,20 +19,20 @@
      whatever the page behind it. Lockup details are in assets/components.css. */
   .brand-plate {
     display: inline-flex; align-items: center; gap: 12px;
-    align-self: flex-start; background: #002865; color: #fff;
+    align-self: flex-start; background: #16161A; color: #fff;
     padding: 24px 16px 16px; border-radius: 0 0 10px 10px; min-width: 0;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 16px 30px -16px rgba(0,27,69,0.6);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 16px 30px -16px rgba(15,15,18,0.6);
     transition: background-color 0.3s ease, transform 0.45s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s ease;
   }
   @media (min-width: 1024px) {
     .brand-plate { padding: 28px 20px 18px; gap: 14px; }
   }
-  .brand-plate:hover { background: #001B45; transform: translateY(2px); box-shadow: 0 20px 36px -16px rgba(0,27,69,0.7); }
+  .brand-plate:hover { background: #0F0F12; transform: translateY(2px); box-shadow: 0 20px 36px -16px rgba(15,15,18,0.7); }
   .brand-plate:active { transform: translateY(3px); }
-  .brand-plate:focus-visible { outline: 2px solid #C59332; outline-offset: 3px; }
+  .brand-plate:focus-visible { outline: 2px solid #C3A456; outline-offset: 3px; }
 
   /* ===== The spec strip — a property flyer's figures panel, set as type =====
-     A lead line ("FOR SALE IN DIANI") over three cells — bedrooms, floor area, price — split by
+     A lead line ("FOR SALE IN WESTLANDS") over three cells — bedrooms, floor area, price — split by
      thin rules, the numbers heavy and the units small. That panel is the signature of this site:
      on the homepage hero, under each listing's hero, and on every card. */
   .spec { display: flex; flex-direction: column; gap: 10px; }
@@ -63,14 +63,14 @@
   }
   /* On navy: white figures, gold units, quiet labels */
   .spec--dark { color: #fff; }
-  .spec--dark .spec-lead { color: #E2BE73; }
-  .spec--dark .spec-num small { color: #C59332; }
+  .spec--dark .spec-lead { color: #E8DCA8; }
+  .spec--dark .spec-num small { color: #C3A456; }
   .spec--dark .spec-note { color: rgba(255,255,255,0.66); }
   /* On a light card: navy figures, gold-ink units */
-  .spec--light { color: #002865; --spec-rule: rgba(0,40,101,0.18); }
-  .spec--light .spec-lead { color: #82601C; }
-  .spec--light .spec-num small { color: #82601C; }
-  .spec--light .spec-note { color: #4F5B6E; }
+  .spec--light { color: #16161A; --spec-rule: rgba(22,22,26,0.18); }
+  .spec--light .spec-lead { color: #6F5A1C; }
+  .spec--light .spec-num small { color: #6F5A1C; }
+  .spec--light .spec-note { color: #595245; }
   .spec--compact .spec-num { font-size: 23px; }
   .spec--compact .spec-cell { padding: 0 10px; }
   .spec--compact .spec-cell:first-child { padding-left: 0; }
@@ -81,22 +81,22 @@
   /* ===== WhatsApp / call buttons ===== */
   .btn-gold {
     display: inline-flex; align-items: center; gap: 10px; border-radius: 6px;
-    background: #C59332; color: #001B45; font-size: 12.5px; font-weight: 600;
+    background: #C3A456; color: #0F0F12; font-size: 12.5px; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; padding: 15px 26px;
-    box-shadow: 0 14px 30px -14px rgba(130,96,28,0.55);
+    box-shadow: 0 14px 30px -14px rgba(111,90,28,0.55);
     transition: background-color 0.3s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1);
   }
-  .btn-gold:hover { background: #D4A54A; transform: translateY(-2px); }
+  .btn-gold:hover { background: #D4B872; transform: translateY(-2px); }
   .btn-gold:active { transform: translateY(0); }
   .btn-gold svg, .btn-navy svg, .btn-ghost svg { width: 17px; height: 17px; flex: none; }
   .btn-navy {
     display: inline-flex; align-items: center; gap: 10px; border-radius: 6px;
-    background: #002865; color: #fff; font-size: 12.5px; font-weight: 600;
+    background: #16161A; color: #fff; font-size: 12.5px; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; padding: 15px 26px;
-    box-shadow: 0 14px 30px -14px rgba(0,27,69,0.6);
+    box-shadow: 0 14px 30px -14px rgba(15,15,18,0.6);
     transition: background-color 0.3s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1);
   }
-  .btn-navy:hover { background: #001B45; transform: translateY(-2px); }
+  .btn-navy:hover { background: #0F0F12; transform: translateY(-2px); }
   .btn-navy:active { transform: translateY(0); }
   .btn-ghost {
     display: inline-flex; align-items: center; gap: 10px; border-radius: 6px;
@@ -104,6 +104,6 @@
     letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 24px;
     transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   }
-  .btn-ghost:hover { background: #fff; border-color: #fff; color: #001B45; }
-  .btn-ghost:active { background: #E9EFF7; }
+  .btn-ghost:hover { background: #fff; border-color: #fff; color: #0F0F12; }
+  .btn-ghost:active { background: #EEF1E9; }
 }

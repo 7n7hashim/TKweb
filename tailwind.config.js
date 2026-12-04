@@ -12,19 +12,19 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        gold: '#C59332',      // accent gold — rules, icons, on-dark accent
-        goldtext: '#82601C',  // AA-safe gold text on light grounds (5.56:1 on paper)
-        goldsoft: '#F7F0E1',  // gold wash
-        forest: '#002865',    // primary navy — surfaces, nav, buttons
-        deep: '#001B45',      // darkest ground, footer
-        ink: '#0B1A33',       // body ink (16.73:1 on paper)
-        sage: '#4F5B6E',      // muted slate text (6.63:1 on paper)
-        limestone: '#EEF2F7', // "sea mist" — pale ground, tinted from the navy
-        paper: '#F9FBFD',     // base
-        line: '#DCE3EC',      // hairlines
-        clay: '#9DBBE0',      // sea blue (dark grounds only)
-        claydeep: '#2C5791',  // sea blue for text on light
-        claysoft: '#E9EFF7',  // pale sea-blue ground
+        gold: '#C3A456',      // accent gold — rules, icons, on-dark accent
+        goldtext: '#6F5A1C',  // AA-safe gold text on light grounds (5.56:1 on paper)
+        goldsoft: '#F6F1E2',  // gold wash
+        forest: '#16161A',    // primary navy — surfaces, nav, buttons
+        deep: '#0F0F12',      // darkest ground, footer
+        ink: '#1A1813',       // body ink (16.73:1 on paper)
+        sage: '#595245',      // muted slate text (6.63:1 on paper)
+        limestone: '#F0EDE5', // "sea mist" — pale ground, tinted from the navy
+        paper: '#FBF9F5',     // base
+        line: '#E3DDD0',      // hairlines
+        clay: '#B2C3A6',      // sea blue (dark grounds only)
+        claydeep: '#4A5B41',  // sea blue for text on light
+        claysoft: '#EEF1E9',  // pale sea-blue ground
       },
       fontFamily: {
         // Montserrat display, used light (300) with heavy (800) emphasis; Inter for body.

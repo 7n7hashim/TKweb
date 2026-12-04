@@ -64,15 +64,24 @@
     const svg = line && line.ownerSVGElement;
 
     // Walk the path and find the length-fraction of the point nearest a coordinate (viewBox units).
+    // Coarse-to-fine: sample the whole path, then twice re-sample the stretch around the best hit.
+    // getPointAtLength walks the path on every call, so this (~90 calls per photo instead of 800)
+    // is what keeps the desktop homepage's start-up script short; it is also finer (len/1600).
     const nearestFraction = (px, py) => {
-      let best = Infinity;
       let bestLen = 0;
-      const N = 800;
-      for (let i = 0; i <= N; i++) {
-        const l = (len * i) / N;
-        const pt = line.getPointAtLength(l);
-        const d = (pt.x - px) * (pt.x - px) + (pt.y - py) * (pt.y - py);
-        if (d < best) { best = d; bestLen = l; }
+      let lo = 0;
+      let hi = len;
+      for (const N of [64, 10, 10]) {
+        let best = Infinity;
+        const step = (hi - lo) / N;
+        for (let i = 0; i <= N; i++) {
+          const l = lo + step * i;
+          const pt = line.getPointAtLength(l);
+          const d = (pt.x - px) * (pt.x - px) + (pt.y - py) * (pt.y - py);
+          if (d < best) { best = d; bestLen = l; }
+        }
+        lo = Math.max(0, bestLen - step);
+        hi = Math.min(len, bestLen + step);
       }
       return bestLen / len;
     };

@@ -8,14 +8,14 @@
 import { readFileSync, globSync } from 'node:fs';
 
 const T = {
-  forest: '#002865', deep: '#001B45', darkest: '#00112B', ink: '#0B1A33',
-  sage: '#4F5B6E', paper: '#F9FBFD', limestone: '#EEF2F7', goldsoft: '#F7F0E1',
-  claysoft: '#E9EFF7', line: '#DCE3EC',
-  gold: '#C59332', goldtext: '#82601C', goldHover: '#D4A54A', lightGold: '#E2BE73',
-  clay: '#9DBBE0', claydeep: '#2C5791',
-  navLink: '#1A2E52', eyebrow: '#4B586C', goldDeepHover: '#664913',
-  buildCap: '#24395E', cardMeta: '#1C2B45', hint: '#5E6A7C', readonlyBg: '#EAF0F8',
-  white: '#FFFFFF', greyDecorative: '#A3ABB8',
+  forest: '#16161A', deep: '#0F0F12', darkest: '#08080A', ink: '#1A1813',
+  sage: '#595245', paper: '#FBF9F5', limestone: '#F0EDE5', goldsoft: '#F6F1E2',
+  claysoft: '#EEF1E9', line: '#E3DDD0',
+  gold: '#C3A456', goldtext: '#6F5A1C', goldHover: '#D4B872', lightGold: '#E8DCA8',
+  clay: '#B2C3A6', claydeep: '#4A5B41',
+  navLink: '#33322C', eyebrow: '#585243', goldDeepHover: '#564518',
+  buildCap: '#3A352A', cardMeta: '#2A251A', hint: '#5F5849', readonlyBg: '#F1EEE7',
+  white: '#FFFFFF', greyDecorative: '#A8A194',
 };
 const lum = (h) => {
   const [r, g, b] = [1, 3, 5]
@@ -62,9 +62,11 @@ const BANNED = [
       them and produces false failures, so the match requires no `-` before `color`.
    2. gold and clay ARE legal on a dark ground. The selectors below are the reviewed uses,
       each measured. Keying on selector rather than line number means they survive a rename. */
-const BANNED_AS_TEXT = { '#C59332': 'gold', '#E2BE73': 'lightGold', '#9DBBE0': 'clay', '#A3ABB8': 'greyDecorative' };
+const BANNED_AS_TEXT = { '#C3A456': 'gold', '#E8DCA8': 'lightGold', '#B2C3A6': 'clay', '#A8A194': 'greyDecorative' };
 
 const DARK_GROUND_OK = [
+  ['.desk-label',                'label on the near-black contact card on the homepage (light gold on forest, 13.1:1)'],
+  ['.desk-number:hover',         'phone number hover on the near-black contact card (light gold on forest, 13.1:1)'],
   ['.dev-hero-eyebrow',          'eyebrow over the dark image scrim on the listings hero (light gold on darkest)'],
   ['.phero-loc',                 'pin icon over the dark scrim of a listing hero (gold on darkest, 6.8:1)'],
   ['.proj-loc svg',              'pin icon on the dark scrim of a carousel card (gold on deep, 6.1:1)'],
