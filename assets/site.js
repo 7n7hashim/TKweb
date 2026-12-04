@@ -457,7 +457,9 @@
 
     const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
     const smooth = (t) => { t = clamp01(t); return t * t * (3 - 2 * t); };
-    const frameURL = (i) => `brand_assets/build-frames/frame-${String(i).padStart(3, '0')}.webp`;
+    // Cache-busted by hand like the rest of the assets: the frame filenames never change, so
+    // bump this with ?v= in the pages whenever render-build.mjs rewrites the set.
+    const frameURL = (i) => `brand_assets/build-frames/frame-${String(i).padStart(3, '0')}.webp?v=ep2`;
     // Evenly pick n source-frame numbers across the full clip (always includes 0 and last).
     const sampleIndices = (n) =>
       Array.from({ length: n }, (_, i) => Math.round((i * (SRC_FRAMES - 1)) / (n - 1)));

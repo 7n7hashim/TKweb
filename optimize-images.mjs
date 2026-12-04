@@ -42,6 +42,14 @@ const JOBS = [
   G('ivy-bedroom-main'),
   G('ivy-bath', { fx: 0.55 }),
   P('ivy-hall'), G('ivy-hall'),
+  // Stills the firm publishes for its other Nairobi stock (Syokimau, Kileleshwa), lifted from
+  // their own listing reels at 1600px. Softer than the LuckInn Ivy photographs — they are video
+  // frames — so they are used at card and gallery size, never as a page hero.
+  C('reel-living-white'), P('reel-living-white'), G('reel-living-white'),
+  C('reel-lounge', { fy: 0.46 }), P('reel-lounge', { fy: 0.46 }), G('reel-lounge', { fy: 0.46 }),
+  C('reel-garden-living', { fy: 0.5 }), P('reel-garden-living', { fy: 0.5 }), G('reel-garden-living', { fy: 0.5 }),
+  C('reel-dining-glass', { fy: 0.48 }), P('reel-dining-glass', { fy: 0.48 }), G('reel-dining-glass', { fy: 0.48 }),
+  C('reel-court', { fy: 0.52 }), P('reel-court', { fy: 0.52 }), G('reel-court', { fy: 0.52 }),
   // extra portrait crops for the editorial columns on the homepage
   P('ivy-living', { fx: 0.42 }), P('ivy-dining', { fx: 0.54 }), P('ivy-bedroom-balcony', { fx: 0.58 }),
   P('ivy-bedroom-main', { fx: 0.6 }), P('ivy-bath', { fx: 0.52 }),

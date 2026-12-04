@@ -191,7 +191,8 @@ function listingLd(l) {
         ...(l.type !== 'Villas' && unitSum(l.units, 'total') != null ? { numberOfAccommodationUnits: unitSum(l.units, 'total'), numberOfAvailableAccommodationUnits: unitSum(l.units, 'available') } : {}),
         amenityFeature: (l.amenities || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) }
     : { '@type': RESIDENCE[typeKey(l)], name: l.name, address,
-        ...(l.beds ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l), numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
+        ...(l.beds ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l) } : {}),
+        ...(l.baths ? { numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
         ...(single ? { floorSize: { '@type': 'QuantitativeValue', value: parseFloat(String(l.area).replace(/,/g, '')), unitCode: l.areaUnit === 'acres' ? 'ACR' : 'FTK' } } : {}),
         amenityFeature: (l.features || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) };
   return [
@@ -444,7 +445,7 @@ function unitRow(l, u, k) {
             <h3 class="res-name">${esc(u.name)}</h3>
             <div class="res-rule" aria-hidden="true"></div>
             <div class="res-figs">
-              <p class="res-fig"><span class="res-from">Layout</span><span class="res-amount res-amount--sm">${bedsText} &middot; ${plural(u.baths, 'bath')}</span></p>
+              <p class="res-fig"><span class="res-from">Layout</span><span class="res-amount res-amount--sm">${bedsText}${u.baths ? ` &middot; ${plural(u.baths, 'bath')}` : ''}</span></p>
               <p class="res-fig"><span class="res-from">Floor area</span><span class="res-amount">${esc(u.size)}${u.sizeAlt ? `<small>${esc(u.sizeAlt)}</small>` : ''}</span></p>
               <p class="res-fig"><span class="res-from">${sold ? 'Last price' : 'Price from'}</span><span class="res-amount">${esc(u.price)}</span></p>
             </div>
@@ -459,8 +460,9 @@ function unitRow(l, u, k) {
 
 function propertyRow(l) {
   const f = [
-    ...(l.beds ? [['Bedrooms', l.beds], ['Bathrooms', l.baths]] : []),
-    [l.category === 'land' ? 'Plot size' : 'Floor area', `${l.area} ${l.areaUnit}`],
+    ...(l.beds ? [['Bedrooms', l.beds]] : []),
+    ...(l.baths ? [['Bathrooms', l.baths]] : []),
+    ...(l.area ? [[l.category === 'land' ? 'Plot size' : 'Floor area', `${l.area} ${l.areaUnit}`.trim()]] : []),
     [l.purpose === 'rent' ? 'Rent' : 'Price', l.price.label],
   ];
   return `<article class="res-row" data-reveal>

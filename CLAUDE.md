@@ -33,12 +33,16 @@ listing, so the site carries exactly that:
   beside them are the universal demo's and are no longer referenced by `JOBS`.
 - Still a placeholder: `BRAND.siteUrl` (set the real domain before launch) and `BRAND.hours`
   (an assumption — confirm with the client).
-- **Not yet on the site:** three more developments they have published unit tables and prices for
-  — Syokimau (near Gateway Mall), Diamond Ivy Apartments (Mandera Rd, Kileleshwa) and the
-  Kileleshwa Mandera Rd ready-to-occupy homes — plus four individually-priced ready units. The
-  figures are traceable; their **photographs are not**. The only images they publish for these are
-  reel stills that carry no caption saying which development they belong to, so assigning one
-  would invent a fact. Ask the client for the photo sets, then add the listings.
+- **The rest of their stock is now on the site** (10 listings, 4 developments): LuckInn Ivy plus
+  Syokimau (7 layouts, from KES 4M), Diamond Ivy Apartments (8 layouts, Mandera Rd), the Mandera
+  Rd ready-to-occupy homes (6 layouts) and four individually-priced ready units. Unit tables,
+  prices, areas, amenities and payment terms are quoted from their own listing reels — **proof-read
+  every figure against the posts before the pitch**, they were transcribed from reel overlays.
+  **The photographs are the weak link:** `brand_assets/stock-source/reel-*.jpg` are stills from
+  their reels and carry no caption saying which development each belongs to, so the pairing in
+  `site-data.mjs` is a best read, flagged in a comment there. Ask the client for the real photo
+  sets and swap them in. The stills are softer than the Ivy photographs — card and gallery sizes
+  only, never a page hero elsewhere.
 
 ## The generator — edit data, not pages
 - Pages: `index.html` (anchors `#about`, `#properties`, `#why`, `#services`, `#team` — now the
@@ -87,13 +91,15 @@ listing, so the site carries exactly that:
 - Photos are **the client's own**, from their Facebook page: `brand_assets/stock-source/ivy-*.jpg`
   (8 shots of the LuckInn Ivy apartments, 1440px). Alts describe what the photo shows. No visible
   signage, brand names or people; check new crops on a contact sheet.
-- The homepage build-scrub section is **back**, after the developments showcase, rebuilt around a
-  tower instead of a house: 120 portrait (660×880) WebP frames in `brand_assets/build-frames/`,
-  extracted by `node extract-frames.mjs` from a free Pexels clip of a residential tower under
-  construction (`brand_assets/video of a tower being built.mp4`, gitignored). The clip is
-  **reversed** at extraction, so scrolling down climbs the tower. It is labelled stock footage in
-  the alt text — it is not the client's building. Its copy states only the terms the client has
-  published off-plan (20% deposit, balance over 12–24 months); do not add stages they have not.
+- The homepage build-scrub section is **back**, after the developments showcase, and the footage
+  is **drawn rather than filmed**: `node scripts/render-build.mjs` renders a 23-storey tower
+  assembling itself (site → core → frame → glazing → lit windows) in Three.js under headless
+  Chrome and writes 120 portrait 660×880 WebP frames to `brand_assets/build-frames/` (~1.6MB,
+  ~12s to render). No stock building stands in for the client's, and the whole set is a third the
+  weight of the photographic one. The alt text calls it an illustration. Its copy states only the
+  terms the client has published off-plan (20% deposit, balance over 12–24 months); do not add
+  stages they have not. The frame URLs carry `?v=` in **`assets/site.js`** — bump it when you
+  re-render.
 
 ## Design system
 - Palette (from the client's logo): `forest #16161A` (near-black) · `deep #0F0F12` ·
@@ -132,7 +138,8 @@ listing, so the site carries exactly that:
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
 - **Bump `?v=` on changed asset refs.** Currently `?v=ep2` (in the four hand-written pages, and
   `V` in the generator).
-- After changing the build-scrub footage: `node extract-frames.mjs` (needs ffmpeg + the mp4).
+- After changing the build-scrub animation: `node scripts/render-build.mjs` (needs network for
+  three.js the first time), then bump the `?v=` in `assets/site.js` and re-minify.
 
 ## Local Server
 - `PORT=3002 node serve.mjs`, or the `site` config in `.claude/launch.json`.

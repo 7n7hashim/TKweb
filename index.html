@@ -26,7 +26,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="brand_assets/favicon-32.png?v=ep2" />
   <link rel="apple-touch-icon" href="brand_assets/favicon-180.png?v=ep2" />
   <meta name="theme-color" content="#0F0F12" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","@id":"https://www.evolvepearlestates.co.ke/#organization","name":"Evolve Pearl Estates","url":"https://www.evolvepearlestates.co.ke/","description":"A progressive, proactive agency handling residential and commercial sales, rentals and property management in and around Nairobi — from the first viewing to the keys.","logo":"https://www.evolvepearlestates.co.ke/brand_assets/favicon-512.png","image":"","telephone":"+254725880133","email":"evolvepearl@gmail.com","address":[{"@type":"PostalAddress","addressLocality":"Nairobi","addressRegion":"Kenya","addressCountry":"KE"}],"areaServed":[{"@type":"Place","name":"Westlands, Nairobi"},{"@type":"Place","name":"Kilimani, Nairobi"},{"@type":"Place","name":"Lavington, Nairobi"},{"@type":"Place","name":"Kileleshwa, Nairobi"},{"@type":"Place","name":"Upper Hill, Nairobi"},{"@type":"Place","name":"Karen, Nairobi"}],"openingHours":["Mo-Fr 08:30-17:30","Sa 09:00-13:00"],"sameAs":["https://www.facebook.com/people/Evolve-Pearl-Estates/61594471690172/"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","@id":"https://www.evolvepearlestates.co.ke/#organization","name":"Evolve Pearl Estates","url":"https://www.evolvepearlestates.co.ke/","description":"A progressive, proactive agency handling residential and commercial sales, rentals and property management in and around Nairobi — from the first viewing to the keys.","logo":"https://www.evolvepearlestates.co.ke/brand_assets/favicon-512.png","image":"","telephone":"+254725880133","email":"evolvepearl@gmail.com","address":[{"@type":"PostalAddress","addressLocality":"Nairobi","addressRegion":"Kenya","addressCountry":"KE"}],"areaServed":[{"@type":"Place","name":"Westlands, Nairobi"},{"@type":"Place","name":"Kilimani, Nairobi"},{"@type":"Place","name":"Lavington, Nairobi"},{"@type":"Place","name":"Kileleshwa, Nairobi"},{"@type":"Place","name":"Upper Hill, Nairobi"},{"@type":"Place","name":"Karen, Nairobi"},{"@type":"Place","name":"Syokimau, Nairobi"}],"openingHours":["Mo-Fr 08:30-17:30","Sa 09:00-13:00"],"sameAs":["https://www.facebook.com/people/Evolve-Pearl-Estates/61594471690172/"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Evolve Pearl Estates","url":"https://www.evolvepearlestates.co.ke/","publisher":{"@id":"https://www.evolvepearlestates.co.ke/#organization"}}</script>
   <!-- /GEN:head -->
   <!-- Preload only the LCP hero image, AVIF where supported -->
@@ -61,8 +61,9 @@
        How an off-plan payment plan maps onto a building going up. Same pinned stage as the
        sections around it: progress is a pure function of scroll, so scrubbing back reverses the
        climb exactly. Frames are pre-extracted WebP stills (see extract-frames.mjs) — no
-       video-seek stutter and no HTTP Range dependency. The clip is reversed at extraction, so
-       scrolling down climbs the tower from its hoarding to the crane over the roof.
+       video-seek stutter and no HTTP Range dependency. The frames are rendered, not filmed —
+       scripts/render-build.mjs draws the tower in Three.js and writes one still per step — so
+       scrolling down actually builds the building rather than panning a photograph of one.
        The stage runs near-black: it is the one dark beat between the light sections either side,
        and the footage's warm bronze sits on it the way the brand's gold sits on its plate. */
     .build-scroll { position: relative; height: 340vh; background: #0F0F12; }
@@ -933,6 +934,36 @@
               <span class="proj-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </div>
           </a>
+
+          <a href="listing-new-apartments-syokimau.html" class="proj-card group" aria-label="New apartments in Syokimau, Syokimau — From KES 4M">
+            <div class="proj-media">
+              <picture><source type="image/avif" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" srcset="brand_assets/optimized/reel-lounge-p-480.avif 480w, brand_assets/optimized/reel-lounge-p-800.avif 800w, brand_assets/optimized/reel-lounge-p-1600.avif 1600w" /><img class="proj-img" src="brand_assets/optimized/reel-lounge-p-800.webp" srcset="brand_assets/optimized/reel-lounge-p-480.webp 480w, brand_assets/optimized/reel-lounge-p-800.webp 800w, brand_assets/optimized/reel-lounge-p-1600.webp 1600w" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" width="1600" height="2000" alt="Lounge with a deep fabric sofa, a framed television wall and warm cove lighting" loading="lazy" decoding="async" /></picture>
+              <div class="proj-tint" aria-hidden="true"></div>
+              <div class="proj-scrim" aria-hidden="true"></div>
+              <span class="proj-status" data-status="type">For sale &middot; Syokimau</span>
+              <div class="proj-caption">
+                <h3 class="proj-name">New apartments in Syokimau</h3>
+                <p class="proj-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.8-7-11a7 7 0 0 1 14 0c0 5.2-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Syokimau, Nairobi — near Gateway Mall</p>
+                <p class="proj-price">From KES 4M</p>
+              </div>
+              <span class="proj-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </a>
+
+          <a href="listing-diamond-ivy-apartments.html" class="proj-card group" aria-label="Diamond Ivy Apartments, Kileleshwa — From KES 7M">
+            <div class="proj-media">
+              <picture><source type="image/avif" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" srcset="brand_assets/optimized/reel-dining-glass-p-480.avif 480w, brand_assets/optimized/reel-dining-glass-p-800.avif 800w, brand_assets/optimized/reel-dining-glass-p-1600.avif 1600w" /><img class="proj-img" src="brand_assets/optimized/reel-dining-glass-p-800.webp" srcset="brand_assets/optimized/reel-dining-glass-p-480.webp 480w, brand_assets/optimized/reel-dining-glass-p-800.webp 800w, brand_assets/optimized/reel-dining-glass-p-1600.webp 1600w" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" width="1600" height="2000" alt="Dining area seen through sliding glass, with a stone feature wall and a linear pendant" loading="lazy" decoding="async" /></picture>
+              <div class="proj-tint" aria-hidden="true"></div>
+              <div class="proj-scrim" aria-hidden="true"></div>
+              <span class="proj-status" data-status="type">For sale &middot; Kileleshwa</span>
+              <div class="proj-caption">
+                <h3 class="proj-name">Diamond Ivy Apartments</h3>
+                <p class="proj-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.8-7-11a7 7 0 0 1 14 0c0 5.2-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Mandera Road, Kileleshwa, Nairobi</p>
+                <p class="proj-price">From KES 7M</p>
+              </div>
+              <span class="proj-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </a>
 <!-- /GEN:proj-cards -->
         </div>
       </div>
@@ -964,7 +995,7 @@
 
       <div class="build-frame-wrap">
         <div class="build-frame">
-          <img class="build-poster" src="brand_assets/build-frames/frame-119.webp" alt="A residential tower under construction, its crane over the top floors (stock footage)" loading="lazy" width="660" height="880" />
+          <img class="build-poster" src="brand_assets/build-frames/frame-119.webp?v=ep2" alt="A twenty-three storey tower drawn going up floor by floor, its crane alongside — an illustration of buying off-plan" loading="lazy" width="660" height="880" />
           <canvas class="build-canvas" aria-hidden="true"></canvas>
           <div class="build-grade" aria-hidden="true"></div>
         </div>
@@ -1286,7 +1317,7 @@
             <span class="stat-label">Properties</span>
             <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>
           </div>
-          <p class="stat-num">2</p>
+          <p class="stat-num">6</p>
           <p class="stat-cap">Homes, land and offices for sale and to let</p>
         </a>
 
@@ -1295,17 +1326,17 @@
             <span class="stat-label">Developments</span>
             <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h2v17M3 21h8M8 5h12l-3 3H8M17 8v5"/><rect x="15.5" y="13" width="3" height="3"/></svg></span>
           </div>
-          <p class="stat-num">1</p>
-          <p class="stat-cap">2 home types to choose from</p>
+          <p class="stat-num">4</p>
+          <p class="stat-cap">23 home types to choose from</p>
         </a>
 
-        <a href="listing-luckinn-ivy-residence.html" class="stat-card" data-reveal style="--reveal-delay:180ms">
+        <a href="listing-new-apartments-syokimau.html" class="stat-card" data-reveal style="--reveal-delay:180ms">
           <div class="stat-card-top">
             <span class="stat-label">Homes from</span>
             <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 12.4 21.6a2 2 0 0 1-2.8 0L3 15V4h11l6.6 6.6a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.3"/></svg></span>
           </div>
-          <p class="stat-num"><small>KES</small>18.2M</p>
-          <p class="stat-cap">LuckInn Ivy Residence, Westlands</p>
+          <p class="stat-num"><small>KES</small>4M</p>
+          <p class="stat-cap">New apartments in Syokimau, Syokimau</p>
         </a>
 
         <a href="contact.html#areas" class="stat-card stat-card--feature" data-reveal style="--reveal-delay:270ms">
@@ -1313,7 +1344,7 @@
             <span class="stat-label">Areas</span>
             <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.8-7-11a7 7 0 0 1 14 0c0 5.2-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
           </div>
-          <p class="stat-num">6</p>
+          <p class="stat-num">7</p>
           <p class="stat-cap">Across Nairobi, with one number to call</p>
         </a>
 <!-- /GEN:stats -->
@@ -1399,9 +1430,10 @@
               <li><a href="properties.html?location=westlands" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>Westlands</span><span class="text-[12px] text-white/60 group-hover:text-gold">3</span></a></li>
               <li><a href="properties.html?location=kilimani" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>Kilimani</span><span class="text-[12px] text-white/60 group-hover:text-gold"></span></a></li>
               <li><a href="properties.html?location=lavington" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>Lavington</span><span class="text-[12px] text-white/60 group-hover:text-gold"></span></a></li>
-              <li><a href="properties.html?location=kileleshwa" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>Kileleshwa</span><span class="text-[12px] text-white/60 group-hover:text-gold"></span></a></li>
+              <li><a href="properties.html?location=kileleshwa" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>Kileleshwa</span><span class="text-[12px] text-white/60 group-hover:text-gold">5</span></a></li>
               <li><a href="properties.html?location=upper-hill" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>Upper Hill</span><span class="text-[12px] text-white/60 group-hover:text-gold"></span></a></li>
               <li><a href="properties.html?location=karen" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>Karen</span><span class="text-[12px] text-white/60 group-hover:text-gold"></span></a></li>
+              <li><a href="properties.html?location=syokimau" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>Syokimau</span><span class="text-[12px] text-white/60 group-hover:text-gold">2</span></a></li>
             </ul>
         </div>
         <div class="lg:col-span-3">

@@ -179,6 +179,181 @@
   "h": 1227,
   "avif": true
  },
+ "reel-living-white": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": true
+ },
+ "reel-living-white-og": {
+  "file": "reel-living-white-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "reel-living-white-p": {
+  "widths": [
+   480,
+   800,
+   1280
+  ],
+  "w": 1280,
+  "h": 1600,
+  "avif": true
+ },
+ "reel-living-white-g": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1363,
+  "avif": true
+ },
+ "reel-lounge": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": true
+ },
+ "reel-lounge-og": {
+  "file": "reel-lounge-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "reel-lounge-p": {
+  "widths": [
+   480,
+   800,
+   1600
+  ],
+  "w": 1600,
+  "h": 2000,
+  "avif": true
+ },
+ "reel-lounge-g": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1363,
+  "avif": true
+ },
+ "reel-garden-living": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": true
+ },
+ "reel-garden-living-og": {
+  "file": "reel-garden-living-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "reel-garden-living-p": {
+  "widths": [
+   480,
+   800,
+   1600
+  ],
+  "w": 1600,
+  "h": 2000,
+  "avif": true
+ },
+ "reel-garden-living-g": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1363,
+  "avif": true
+ },
+ "reel-dining-glass": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": true
+ },
+ "reel-dining-glass-og": {
+  "file": "reel-dining-glass-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "reel-dining-glass-p": {
+  "widths": [
+   480,
+   800,
+   1600
+  ],
+  "w": 1600,
+  "h": 2000,
+  "avif": true
+ },
+ "reel-dining-glass-g": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1363,
+  "avif": true
+ },
+ "reel-court": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": true
+ },
+ "reel-court-og": {
+  "file": "reel-court-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "reel-court-p": {
+  "widths": [
+   480,
+   800,
+   1600
+  ],
+  "w": 1600,
+  "h": 2000,
+  "avif": true
+ },
+ "reel-court-g": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1363,
+  "avif": true
+ },
  "ivy-living-p": {
   "widths": [
    480,
