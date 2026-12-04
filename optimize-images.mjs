@@ -36,7 +36,7 @@ const JOBS = [
   // LuckInn Ivy Residence, Westlands — the firm's own photographs of the apartments
   C('ivy-living'), ['ivy-living', 'hero', { fy: 0.52 }], G('ivy-living'),
   C('ivy-balcony'), P('ivy-balcony', { fx: 0.56 }), G('ivy-balcony'),
-  C('ivy-dining'), G('ivy-dining'),
+  C('ivy-dining'), ['ivy-dining', 'hero', { fy: 0.5 }], G('ivy-dining'),
   C('ivy-bedroom-balcony', { fx: 0.52 }),
   P('ivy-bedroom-rose', { fx: 0.46 }), G('ivy-bedroom-rose'),
   G('ivy-bedroom-main'),
@@ -66,6 +66,11 @@ for (const [src, shape, { fx = 0.5, fy = 0.5, zoom = 1 }] of JOBS) {
   const crop = sharp(file).extract({ left, top, width: cw, height: ch });
   const ws = widths.filter((w) => w <= cw);
   if (!ws.length) throw new Error(`${slug}: crop ${cw}px is narrower than every width`);
+  // The listed widths are the shape's ideal ladder; a source photo rarely lands on one of them.
+  // Where the crop is appreciably wider than the largest width that fits, emit it at its own
+  // width too — otherwise the browser upscales the file it has (a 1152px hero stretched across
+  // a 1920px viewport) and the picture reads soft.
+  if (cw > ws[ws.length - 1] * 1.08) ws.push(cw);
   for (const w of ws) {
     const base = crop.clone().resize({ width: w });
     const wp = `${OUT}/${slug}-${w}.webp`;

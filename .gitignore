@@ -12,3 +12,6 @@ temporary screenshots/
 # Logs
 *.log
 npm-debug.log*
+
+# Source footage for the build scrub (frames are committed, the mp4 is not)
+brand_assets/*.mp4

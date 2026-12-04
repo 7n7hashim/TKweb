@@ -22,9 +22,9 @@
   <meta name="twitter:title" content="Evolve Pearl Estates — Property for Sale and Rent in Nairobi" />
   <meta name="twitter:description" content="Apartments, houses, commercial space and new developments for sale and to let in and around Nairobi. Residential and commercial sales, rentals and property management. Book a viewing with Evolve Pearl Estates." />
   <meta name="whatsapp" content="254725880133" />
-  <link rel="icon" type="image/svg+xml" href="brand_assets/favicon.svg?v=ep1" />
-  <link rel="icon" type="image/png" sizes="32x32" href="brand_assets/favicon-32.png?v=ep1" />
-  <link rel="apple-touch-icon" href="brand_assets/favicon-180.png?v=ep1" />
+  <link rel="icon" type="image/svg+xml" href="brand_assets/favicon.svg?v=ep2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="brand_assets/favicon-32.png?v=ep2" />
+  <link rel="apple-touch-icon" href="brand_assets/favicon-180.png?v=ep2" />
   <meta name="theme-color" content="#0F0F12" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","@id":"https://www.evolvepearlestates.co.ke/#organization","name":"Evolve Pearl Estates","url":"https://www.evolvepearlestates.co.ke/","description":"A progressive, proactive agency handling residential and commercial sales, rentals and property management in and around Nairobi — from the first viewing to the keys.","logo":"https://www.evolvepearlestates.co.ke/brand_assets/favicon-512.png","image":"","telephone":"+254725880133","email":"evolvepearl@gmail.com","address":[{"@type":"PostalAddress","addressLocality":"Nairobi","addressRegion":"Kenya","addressCountry":"KE"}],"areaServed":[{"@type":"Place","name":"Westlands, Nairobi"},{"@type":"Place","name":"Kilimani, Nairobi"},{"@type":"Place","name":"Lavington, Nairobi"},{"@type":"Place","name":"Kileleshwa, Nairobi"},{"@type":"Place","name":"Upper Hill, Nairobi"},{"@type":"Place","name":"Karen, Nairobi"}],"openingHours":["Mo-Fr 08:30-17:30","Sa 09:00-13:00"],"sameAs":["https://www.facebook.com/people/Evolve-Pearl-Estates/61594471690172/"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Evolve Pearl Estates","url":"https://www.evolvepearlestates.co.ke/","publisher":{"@id":"https://www.evolvepearlestates.co.ke/#organization"}}</script>
@@ -33,9 +33,9 @@
   <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesizes="100vw" imagesrcset="brand_assets/optimized/ivy-living-hero-768.avif 768w, brand_assets/optimized/ivy-living-hero-1152.avif 1152w, brand_assets/optimized/ivy-living-hero-1152.avif 1152w, brand_assets/optimized/ivy-living-hero-1152.avif 1152w" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Montserrat-var-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Inter-var-latin.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/fonts.css?v=ep1" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=ep1" />
-  <link rel="stylesheet" href="assets/components.css?v=ep1" />
+  <link rel="stylesheet" href="assets/fonts.css?v=ep2" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=ep2" />
+  <link rel="stylesheet" href="assets/components.css?v=ep2" />
   <style>
     ::selection { background: #16161A; color: #FBF9F5; }
     body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -56,6 +56,143 @@
       transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .img-reveal.is-revealed img { transform: scale(1); }
+
+    /* ===== Buying off-plan — scroll-scrubbed build sequence =====
+       How an off-plan payment plan maps onto a building going up. Same pinned stage as the
+       sections around it: progress is a pure function of scroll, so scrubbing back reverses the
+       climb exactly. Frames are pre-extracted WebP stills (see extract-frames.mjs) — no
+       video-seek stutter and no HTTP Range dependency. The clip is reversed at extraction, so
+       scrolling down climbs the tower from its hoarding to the crane over the roof.
+       The stage runs near-black: it is the one dark beat between the light sections either side,
+       and the footage's warm bronze sits on it the way the brand's gold sits on its plate. */
+    .build-scroll { position: relative; height: 340vh; background: #0F0F12; }
+    .build-stage {
+      position: sticky; top: 0; height: 100vh; overflow: hidden; background: #0F0F12;
+      /* Stacked, never overlapping: the copy keeps its own air above the frame. On wide
+         screens it moves beside the tower instead, which is the only place a 3:4 frame and a
+         paragraph both fit at full size. */
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(20px, 2.6vh, 34px);
+      padding: 7vh clamp(20px, 4vw, 48px) 15vh;
+    }
+    .build-frame-wrap {
+      /* Height-capped, not width-capped: a 3:4 frame on a short screen would otherwise grow
+         tall enough to run under the stage list beneath it. 0.75 is the frame's own ratio. */
+      width: min(86vw, 430px, calc((60vh - 20px) * 0.75)); flex: none;
+      opacity: var(--build-fo, 1);
+      transform: translateY(var(--build-fy, 0px)) scale(var(--build-fs, 1));
+      will-change: opacity, transform;
+    }
+    .build-frame {
+      position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(227,221,208,0.14); background: #1A1813;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5),
+                  0 28px 64px -26px rgba(0,0,0,0.72),
+                  0 60px 130px -54px rgba(0,0,0,0.8);
+    }
+    .build-canvas, .build-poster {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    /* default (before JS / static): show the finished tower */
+    .build-canvas { display: none; }
+    .build-poster { display: block; }
+    /* Scrub mode layers the (transparent-until-drawn) canvas OVER the poster, so while the
+       frames stream in the poster stays visible underneath — the section never flashes a
+       blank frame. Once a frame is decoded and drawn, the opaque canvas covers it. */
+    .build-mode-scrub .build-canvas { display: block; }
+    .build-grade {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to bottom, rgba(8,8,10,0.55) 0%, rgba(8,8,10,0) 26%, rgba(8,8,10,0) 64%, rgba(8,8,10,0.5) 100%);
+    }
+    .build-overlay {
+      max-width: 62ch; text-align: center; color: #FBF9F5; pointer-events: none;
+    }
+    .build-eyebrow {
+      font-family: Inter, sans-serif; text-transform: uppercase; font-weight: 600;
+      letter-spacing: 0.32em; font-size: 12px; color: #C3A456;
+    }
+    .build-headline {
+      font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; font-weight: 300;
+      font-size: clamp(30px, 3.9vw, 54px); line-height: 1.06; letter-spacing: -0.035em;
+      margin-top: 12px;
+    }
+    .build-headline em { font-style: normal; font-weight: 800; color: #C3A456; }
+    .build-sub {
+      margin: 14px auto 0; max-width: 58ch;
+      font-family: Inter, sans-serif; font-size: 15px; line-height: 1.65; color: rgba(251,249,245,0.76);
+      text-shadow: 0 1px 14px rgba(8,8,10,0.6);
+    }
+    .build-captions {
+      position: absolute; left: 0; right: 0; bottom: 7vh;
+      display: flex; justify-content: center; gap: clamp(22px, 5vw, 68px);
+      font-family: Inter, sans-serif; font-size: 14px; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase; pointer-events: none;
+    }
+    /* Stages that are not current stay legible on the near-black — a light ink at full weight,
+       their figure the same ink. The current stage flips to paper white with a gold figure, so
+       it reads as the one focal label. */
+    .build-cap {
+      display: inline-flex; align-items: center; gap: 10px; opacity: 1;
+      color: rgba(251,249,245,0.74); transition: color 0.35s ease;
+    }
+    .build-cap i {
+      font-style: normal; font-weight: 700; font-size: 13px; color: currentColor;
+      opacity: 0.72; transition: color 0.35s ease, opacity 0.35s ease;
+    }
+    .build-cap.is-on { color: #FBF9F5; font-weight: 700; }
+    .build-cap.is-on i { color: #C3A456; opacity: 1; }
+    .build-progress {
+      position: absolute; left: 50%; bottom: 3.75vh; transform: translateX(-50%);
+      width: min(58vw, 500px); height: 2px; border-radius: 2px; overflow: hidden;
+      background: rgba(251,249,245,0.16);
+    }
+    .build-progress-bar {
+      display: block; height: 100%; width: 100%; background: #C3A456;
+      transform: scaleX(0); transform-origin: left center; will-change: transform;
+    }
+    /* Collapsed layout — the non-pinned modes (reduced motion / screenshot tooling).
+       Stack title, framed still and stage list in normal flow so there is no tall empty
+       scroll region and nothing overlaps. */
+    .build-scroll.build-mode-static { height: auto; }
+    .build-mode-static .build-stage {
+      position: static; height: auto;
+      display: flex; flex-direction: column; align-items: center;
+      padding: clamp(52px, 7vw, 92px) 24px; gap: clamp(24px, 3vw, 34px);
+    }
+    .build-mode-static .build-overlay { margin: 0; }
+    .build-mode-static .build-frame-wrap { width: min(86vw, 420px); }
+    .build-mode-static .build-captions { position: static; bottom: auto; flex-wrap: wrap; justify-content: center; }
+    .build-mode-static .build-cap { opacity: 1; }
+    .build-mode-static .build-progress { display: none; }
+
+    @media (min-width: 1024px) {
+      /* Copy left, tower right. The frame is the tallest thing on the stage, so it sets the
+         height and the copy centres against it. */
+      .build-stage {
+        flex-direction: row; justify-content: center; align-items: center;
+        gap: clamp(44px, 5vw, 96px); padding: 10vh clamp(40px, 6vw, 96px) 16vh;
+      }
+      .build-overlay { text-align: left; max-width: 36rem; }
+      .build-headline { font-size: clamp(32px, 2.9vw, 44px); }
+      .build-sub { margin-left: 0; margin-right: 0; }
+      .build-frame-wrap { width: min(38vw, 470px, calc((74vh - 40px) * 0.75)); }
+    }
+
+    @media (max-width: 1023px) {
+      /* Mobile scrubs a lighter frame set over a shorter pinned run. Setting the pin height
+         here (not via JS) means the pre-JS layout already matches the scrub, so there is no
+         tall-then-collapse jump before the deferred script runs. */
+      .build-scroll { height: 220vh; }
+      .build-frame-wrap { width: min(74vw, 330px, calc((56vh - 10px) * 0.75)); }
+      .build-headline { font-size: clamp(28px, 7.5vw, 44px); }
+      .build-sub { font-size: 14px; }
+      .build-captions {
+        left: 0; right: 0; bottom: 8vh;
+        flex-direction: row; flex-wrap: wrap; gap: 8px 22px;
+        font-size: 12px; padding: 0 20px;
+      }
+      .build-progress { bottom: 4vh; }
+    }
 
     /* Hero load-in sequence */
     .hero-in {
@@ -610,24 +747,25 @@
     <!-- The featured development. Swap the image in optimize-images.mjs;
          the caption, figures and link in the band below follow the listing marked with a hero image. -->
     <picture>
-      <source type="image/avif" sizes="100vw" srcset="brand_assets/optimized/ivy-living-hero-768.avif 768w, brand_assets/optimized/ivy-living-hero-1152.avif 1152w, brand_assets/optimized/ivy-living-hero-1152.avif 1152w, brand_assets/optimized/ivy-living-hero-1152.avif 1152w" />
-      <img src="brand_assets/optimized/ivy-living-hero-1152.webp" sizes="100vw" srcset="brand_assets/optimized/ivy-living-hero-768.webp 768w, brand_assets/optimized/ivy-living-hero-1152.webp 1152w, brand_assets/optimized/ivy-living-hero-1152.webp 1152w, brand_assets/optimized/ivy-living-hero-1152.webp 1152w" width="1152" height="520" alt="Open living room with a curved sofa, floor-to-ceiling glass and a view over the treetops" fetchpriority="high"
-           class="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[60%_50%] lg:object-[50%_50%]" />
+      <source type="image/avif" sizes="100vw" srcset="brand_assets/optimized/ivy-dining-hero-768.avif 768w, brand_assets/optimized/ivy-dining-hero-1152.avif 1152w, brand_assets/optimized/ivy-dining-hero-1440.avif 1440w" />
+      <img src="brand_assets/optimized/ivy-dining-hero-1440.webp" sizes="100vw" srcset="brand_assets/optimized/ivy-dining-hero-768.webp 768w, brand_assets/optimized/ivy-dining-hero-1152.webp 1152w, brand_assets/optimized/ivy-dining-hero-1440.webp 1440w" width="1440" height="650" alt="Dining room at LuckInn Ivy: a stone table under floor-to-ceiling glass, open to the treetops and rooftops of Westlands" fetchpriority="high"
+           class="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[40%_50%] lg:object-[26%_50%]" />
     </picture>
 
-    <!-- Colour treatment: brand navy, deepest where the copy sits, clearing toward the picture.
-         Phones stack the copy over the top of the picture; desktop sets it left. -->
+    <!-- Colour treatment. The photograph already carries a dark stone panel down its left edge,
+         so the desktop scrim only has to deepen that side a little and then get out of the way:
+         it clears to almost nothing across the glazing, which is what makes the room read as
+         daylight rather than a tinted plate. Phones stack the copy over the top of the picture. -->
     <div class="pointer-events-none absolute inset-0 -z-10 lg:hidden" aria-hidden="true"
-         style="background:linear-gradient(180deg, rgba(8,8,10,0.95) 0%, rgba(8,8,10,0.84) 34%, rgba(8,8,10,0.4) 66%, rgba(8,8,10,0.78) 100%)"></div>
+         style="background:linear-gradient(180deg, rgba(8,8,10,0.9) 0%, rgba(8,8,10,0.72) 40%, rgba(8,8,10,0.24) 72%, rgba(8,8,10,0.74) 100%)"></div>
     <div class="pointer-events-none absolute inset-0 -z-10 hidden lg:block" aria-hidden="true"
-         style="background:linear-gradient(90deg, rgba(8,8,10,0.96) 0%, rgba(8,8,10,0.86) 30%, rgba(8,8,10,0.45) 52%, rgba(8,8,10,0.18) 72%, rgba(8,8,10,0.3) 100%), linear-gradient(180deg, rgba(8,8,10,0.55) 0%, rgba(8,8,10,0) 22%, rgba(8,8,10,0) 70%, rgba(8,8,10,0.6) 100%)"></div>
-    <div class="pointer-events-none absolute inset-0 -z-10 mix-blend-multiply" aria-hidden="true" style="background:rgba(22,22,26,0.16)"></div>
+         style="background:linear-gradient(90deg, rgba(8,8,10,0.9) 0%, rgba(8,8,10,0.76) 30%, rgba(8,8,10,0.44) 50%, rgba(8,8,10,0.1) 70%, rgba(8,8,10,0.24) 100%), linear-gradient(180deg, rgba(8,8,10,0.5) 0%, rgba(8,8,10,0) 20%, rgba(8,8,10,0) 62%, rgba(8,8,10,0.66) 100%)"></div>
 
     <!-- NAV -->
     <!-- GEN:header -->
 <header class="site-header--hero relative z-40">
       <div class="mx-auto flex h-24 max-w-[1400px] items-center justify-between px-6 lg:px-10">
-        <a href="index.html" class="brand-plate" aria-label="Evolve Pearl Estates — home"><img src="brand_assets/mark.svg?v=ep1" width="40" height="40" alt="" class="brand-mark" /><span class="brand-words"><span class="brand-name">Evolve Pearl Estates</span><span class="brand-desc">Nairobi Real Estate</span></span></a>
+        <a href="index.html" class="brand-plate" aria-label="Evolve Pearl Estates — home"><img src="brand_assets/mark.svg?v=ep2" width="40" height="40" alt="" class="brand-mark" /><span class="brand-words"><span class="brand-name">Evolve Pearl Estates</span><span class="brand-desc">Nairobi Real Estate</span></span></a>
         <nav class="hidden items-center gap-8 lg:flex xl:gap-10" aria-label="Primary">
           <a href="properties.html" class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] text-white/80 hover:text-white">Properties</a>
           <a href="developments.html" class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] text-white/80 hover:text-white">Developments</a>
@@ -783,7 +921,7 @@
           <!-- GEN:proj-cards -->
 <a href="listing-luckinn-ivy-residence.html" class="proj-card group" aria-label="LuckInn Ivy Residence, Westlands — From KES 18.2M">
             <div class="proj-media">
-              <picture><source type="image/avif" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" srcset="brand_assets/optimized/ivy-balcony-p-480.avif 480w, brand_assets/optimized/ivy-balcony-p-800.avif 800w" /><img class="proj-img" src="brand_assets/optimized/ivy-balcony-p-800.webp" srcset="brand_assets/optimized/ivy-balcony-p-480.webp 480w, brand_assets/optimized/ivy-balcony-p-800.webp 800w" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" width="800" height="1000" alt="Covered balcony with a timber-lined ceiling, rattan armchairs and sliding glass into the living room" loading="lazy" decoding="async" /></picture>
+              <picture><source type="image/avif" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" srcset="brand_assets/optimized/ivy-balcony-p-480.avif 480w, brand_assets/optimized/ivy-balcony-p-800.avif 800w, brand_assets/optimized/ivy-balcony-p-1152.avif 1152w" /><img class="proj-img" src="brand_assets/optimized/ivy-balcony-p-800.webp" srcset="brand_assets/optimized/ivy-balcony-p-480.webp 480w, brand_assets/optimized/ivy-balcony-p-800.webp 800w, brand_assets/optimized/ivy-balcony-p-1152.webp 1152w" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" width="1152" height="1440" alt="Covered balcony with a timber-lined ceiling, rattan armchairs and sliding glass into the living room" loading="lazy" decoding="async" /></picture>
               <div class="proj-tint" aria-hidden="true"></div>
               <div class="proj-scrim" aria-hidden="true"></div>
               <span class="proj-status" data-status="type">Completing December 2026 &middot; Westlands</span>
@@ -801,7 +939,7 @@
 
       <div class="projects-note" data-reveal>
         <div class="projects-emblem" aria-hidden="true">
-          <img src="brand_assets/mark-ink.svg?v=ep1" width="40" height="40" alt="" class="h-[28px] w-auto" loading="lazy" />
+          <img src="brand_assets/mark-ink.svg?v=ep2" width="40" height="40" alt="" class="h-[28px] w-auto" loading="lazy" />
         </div>
         <div class="projects-note-row">
           <span class="projects-note-rule" aria-hidden="true"></span>
@@ -810,6 +948,35 @@
         </div>
       </div>
 
+    </div>
+  </section>
+
+  <!-- ============ BUYING OFF-PLAN (scroll-scrubbed build) ============ -->
+  <section data-build-scroll class="build-scroll" aria-label="Buying off-plan: paying in stages as the building goes up">
+    <div class="build-stage">
+      <div class="build-overlay">
+        <p class="build-eyebrow">Buying off-plan</p>
+        <h2 class="build-headline">Buy as it rises.<br /><em>Move in when it&rsquo;s done.</em></h2>
+        <p class="build-sub">Reserve a home before it is finished and pay as the building goes up. On the
+          developments we are selling off-plan that is 20% down, with the balance spread over
+          12 to 24 months &mdash; cash, instalments or a mortgage.</p>
+      </div>
+
+      <div class="build-frame-wrap">
+        <div class="build-frame">
+          <img class="build-poster" src="brand_assets/build-frames/frame-119.webp" alt="A residential tower under construction, its crane over the top floors (stock footage)" loading="lazy" width="660" height="880" />
+          <canvas class="build-canvas" aria-hidden="true"></canvas>
+          <div class="build-grade" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="build-captions" aria-hidden="true">
+        <span class="build-cap" data-build-cap="0"><i>20%</i>Deposit</span>
+        <span class="build-cap" data-build-cap="1"><i>80%</i>Over 12&ndash;24 months</span>
+        <span class="build-cap" data-build-cap="2"><i>Keys</i>On completion</span>
+      </div>
+
+      <div class="build-progress" aria-hidden="true"><span class="build-progress-bar"></span></div>
     </div>
   </section>
 
@@ -828,7 +995,7 @@
         <!-- GEN:prop-cards -->
 <a href="listing-luckinn-ivy-3-bed-170.html" class="dev-card" data-dev-card data-purpose="sale" data-location="westlands" data-type="apartment" data-beds="3" data-reveal style="--reveal-delay:0ms" aria-label="LuckInn Ivy — 3 Bed + DSQ, 170 m², Apartment in Westlands — KES 18.2M. View the property.">
           <div class="dev-media">
-            <picture><source type="image/avif" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" srcset="brand_assets/optimized/ivy-bedroom-balcony-640.avif 640w, brand_assets/optimized/ivy-bedroom-balcony-1080.avif 1080w" /><img class="dev-img" src="brand_assets/optimized/ivy-bedroom-balcony-640.webp" srcset="brand_assets/optimized/ivy-bedroom-balcony-640.webp 640w, brand_assets/optimized/ivy-bedroom-balcony-1080.webp 1080w" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="1080" height="720" alt="Bedroom seen from its balcony, with a timber feature wall behind the bed and a lounger outside" loading="lazy" decoding="async" /></picture>
+            <picture><source type="image/avif" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" srcset="brand_assets/optimized/ivy-bedroom-balcony-640.avif 640w, brand_assets/optimized/ivy-bedroom-balcony-1080.avif 1080w, brand_assets/optimized/ivy-bedroom-balcony-1440.avif 1440w" /><img class="dev-img" src="brand_assets/optimized/ivy-bedroom-balcony-640.webp" srcset="brand_assets/optimized/ivy-bedroom-balcony-640.webp 640w, brand_assets/optimized/ivy-bedroom-balcony-1080.webp 1080w, brand_assets/optimized/ivy-bedroom-balcony-1440.webp 1440w" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="1440" height="960" alt="Bedroom seen from its balcony, with a timber feature wall behind the bed and a lounger outside" loading="lazy" decoding="async" /></picture>
             <span class="card-badge" data-tone="sale">For sale</span>
           </div>
           <div class="dev-body">
@@ -849,7 +1016,7 @@
 
         <a href="listing-luckinn-ivy-3-bed-176.html" class="dev-card" data-dev-card data-purpose="sale" data-location="westlands" data-type="apartment" data-beds="3" data-reveal style="--reveal-delay:80ms" aria-label="LuckInn Ivy — 3 Bed + DSQ, 176 m², Apartment in Westlands — KES 22.2M. View the property.">
           <div class="dev-media">
-            <picture><source type="image/avif" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" srcset="brand_assets/optimized/ivy-dining-640.avif 640w, brand_assets/optimized/ivy-dining-1080.avif 1080w" /><img class="dev-img" src="brand_assets/optimized/ivy-dining-640.webp" srcset="brand_assets/optimized/ivy-dining-640.webp 640w, brand_assets/optimized/ivy-dining-1080.webp 1080w" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="1080" height="720" alt="Dining room with a long oval table, upholstered chairs and a sculptural pendant light" loading="lazy" decoding="async" /></picture>
+            <picture><source type="image/avif" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" srcset="brand_assets/optimized/ivy-dining-640.avif 640w, brand_assets/optimized/ivy-dining-1080.avif 1080w, brand_assets/optimized/ivy-dining-1440.avif 1440w" /><img class="dev-img" src="brand_assets/optimized/ivy-dining-640.webp" srcset="brand_assets/optimized/ivy-dining-640.webp 640w, brand_assets/optimized/ivy-dining-1080.webp 1080w, brand_assets/optimized/ivy-dining-1440.webp 1440w" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="1440" height="960" alt="Dining room with a long oval table, upholstered chairs and a sculptural pendant light" loading="lazy" decoding="async" /></picture>
             <span class="card-badge" data-tone="sale">For sale</span>
           </div>
           <div class="dev-body">
@@ -1211,7 +1378,7 @@
     <div class="mx-auto max-w-[1280px] px-6 pb-10 pt-20 lg:px-10">
       <div class="grid gap-14 pb-16 sm:grid-cols-2 lg:grid-cols-12 [&>div]:min-w-0">
         <div class="sm:col-span-2 lg:col-span-4">
-          <a href="index.html" class="brand-lockup brand-lockup--footer" aria-label="Evolve Pearl Estates — home"><img src="brand_assets/mark.svg?v=ep1" width="40" height="40" alt="" class="brand-mark" /><span class="brand-words"><span class="brand-name">Evolve Pearl Estates</span><span class="brand-desc">Nairobi Real Estate</span></span></a>
+          <a href="index.html" class="brand-lockup brand-lockup--footer" aria-label="Evolve Pearl Estates — home"><img src="brand_assets/mark.svg?v=ep2" width="40" height="40" alt="" class="brand-mark" /><span class="brand-words"><span class="brand-name">Evolve Pearl Estates</span><span class="brand-desc">Nairobi Real Estate</span></span></a>
           <p class="mt-7 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">Residential sales <span class="mx-1.5 text-white/30">&middot;</span> Commercial sales <span class="mx-1.5 text-white/30">&middot;</span> Rentals &amp; leasing <span class="mx-1.5 text-white/30">&middot;</span> Property management</p>
           <p class="mt-5 max-w-sm text-sm leading-[1.8] text-white/60">A progressive, proactive agency handling residential and commercial sales, rentals and property management in and around Nairobi — from the first viewing to the keys.</p>
         </div>
@@ -1258,6 +1425,6 @@
   </footer>
 <!-- /GEN:footer -->
 
-  <script src="assets/site.min.js?v=ep1" defer></script>
+  <script src="assets/site.min.js?v=ep2" defer></script>
 </body>
 </html>

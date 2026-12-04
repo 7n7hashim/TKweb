@@ -33,6 +33,12 @@ listing, so the site carries exactly that:
   beside them are the universal demo's and are no longer referenced by `JOBS`.
 - Still a placeholder: `BRAND.siteUrl` (set the real domain before launch) and `BRAND.hours`
   (an assumption — confirm with the client).
+- **Not yet on the site:** three more developments they have published unit tables and prices for
+  — Syokimau (near Gateway Mall), Diamond Ivy Apartments (Mandera Rd, Kileleshwa) and the
+  Kileleshwa Mandera Rd ready-to-occupy homes — plus four individually-priced ready units. The
+  figures are traceable; their **photographs are not**. The only images they publish for these are
+  reel stills that carry no caption saying which development they belong to, so assigning one
+  would invent a fact. Ask the client for the photo sets, then add the listings.
 
 ## The generator — edit data, not pages
 - Pages: `index.html` (anchors `#about`, `#properties`, `#why`, `#services`, `#team` — now the
@@ -81,9 +87,13 @@ listing, so the site carries exactly that:
 - Photos are **the client's own**, from their Facebook page: `brand_assets/stock-source/ivy-*.jpg`
   (8 shots of the LuckInn Ivy apartments, 1440px). Alts describe what the photo shows. No visible
   signage, brand names or people; check new crops on a contact sheet.
-- The homepage build-scrub section was **removed** on this branch: it sold a staged payment plan
-  the client has not published, over stock footage of a suburban house. `brand_assets/build-frames/`
-  is now unused.
+- The homepage build-scrub section is **back**, after the developments showcase, rebuilt around a
+  tower instead of a house: 120 portrait (660×880) WebP frames in `brand_assets/build-frames/`,
+  extracted by `node extract-frames.mjs` from a free Pexels clip of a residential tower under
+  construction (`brand_assets/video of a tower being built.mp4`, gitignored). The clip is
+  **reversed** at extraction, so scrolling down climbs the tower. It is labelled stock footage in
+  the alt text — it is not the client's building. Its copy states only the terms the client has
+  published off-plan (20% deposit, balance over 12–24 months); do not add stages they have not.
 
 ## Design system
 - Palette (from the client's logo): `forest #16161A` (near-black) · `deep #0F0F12` ·
@@ -99,6 +109,10 @@ listing, so the site carries exactly that:
   (`assets/fonts.css`, `fetch-fonts.mjs`). Display is light (300) with heavy (800) emphasis — any
   `<em>/<strong>/<b>` in a heading goes 800, never italic (rule in `assets/tw-input.css`).
 - **Brand plate:** the lockup hangs on a near-black plate from the top of the header (`.brand-plate`).
+- **Homepage opening:** the hero photograph is `ivy-dining` (hero crop), set so the room's dark
+  stone panel falls under the copy — which is why the desktop scrim can clear to ~0.1 across the
+  glazing instead of flattening the picture. The `-hero`/`-g`/`-p` crops are emitted at the
+  source's own width (1440/1152) as well as the ladder widths, so nothing is upscaled.
 - **Signature: the spec strip** (`.spec`, in `assets/tw-input.css`): a lead line ("FOR SALE IN
   WESTLANDS") over three figures — beds | area | price. On the homepage hero band, under every listing
   hero, and (compact, beds | baths | area) on every card. Keep it to those.
@@ -116,8 +130,9 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep1` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep2` (in the four hand-written pages, and
   `V` in the generator).
+- After changing the build-scrub footage: `node extract-frames.mjs` (needs ffmpeg + the mp4).
 
 ## Local Server
 - `PORT=3002 node serve.mjs`, or the `site` config in `.claude/launch.json`.
