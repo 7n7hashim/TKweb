@@ -26,6 +26,11 @@ const SHAPES = {
   gallery: { ratio: 1080 / 920, widths: [640, 1080], avif: true },
   portrait: { ratio: 4 / 5, widths: [480, 800], avif: true },
   hero: { ratio: 1920 / 866, widths: [768, 1152, 1536, 1920], avif: true },
+  // The homepage hero. Square, because the sources are square: it hands the browser every
+  // pixel the client's photograph has, and the hero's own column crops it with object-fit.
+  // Encoded richer than the rest — it is the first thing anyone sees, and the one image on
+  // the site that is asked to hold up at full size.
+  square: { ratio: 1, widths: [540, 760, 1000, 1280, 1440], avif: true, q: { webp: 88, avif: 62 } },
 };
 
 // [source, shape, { fx, fy, zoom }]  →  output slug: source (cover), source-g, source-p, source-hero
@@ -36,7 +41,7 @@ const JOBS = [
   // LuckInn Ivy Residence, Westlands — the firm's own photographs of the apartments
   C('ivy-living'), ['ivy-living', 'hero', { fy: 0.52 }], G('ivy-living'),
   C('ivy-balcony'), P('ivy-balcony', { fx: 0.56 }), G('ivy-balcony'),
-  C('ivy-dining'), ['ivy-dining', 'hero', { fy: 0.5 }], G('ivy-dining'),
+  C('ivy-dining'), ['ivy-dining', 'square', {}], G('ivy-dining'),
   C('ivy-bedroom-balcony', { fx: 0.52 }),
   P('ivy-bedroom-rose', { fx: 0.46 }), G('ivy-bedroom-rose'),
   G('ivy-bedroom-main'),
@@ -56,7 +61,7 @@ const JOBS = [
 ];
 
 const kb = (p) => (statSync(p).size / 1024).toFixed(0) + 'KB';
-const suffix = { cover: '', gallery: '-g', portrait: '-p', hero: '-hero' };
+const suffix = { cover: '', gallery: '-g', portrait: '-p', hero: '-hero', square: '-sq' };
 const manifest = {};
 const written = new Set();
 let total = 0;
@@ -64,7 +69,9 @@ let total = 0;
 for (const [src, shape, { fx = 0.5, fy = 0.5, zoom = 1 }] of JOBS) {
   const file = `${SRC}/${src}.jpg`;
   const { width: W, height: H } = await sharp(file).metadata();
-  const { ratio, widths, avif } = SHAPES[shape];
+  const { ratio, widths, avif, q } = SHAPES[shape];
+  const webpOpts = { ...WEBP, ...(q ? { quality: q.webp } : {}) };
+  const avifOpts = { ...AVIF, ...(q ? { quality: q.avif } : {}) };
   let cw = Math.min(W, H * ratio) * zoom;
   let ch = cw / ratio;
   cw = Math.round(cw); ch = Math.round(ch);
@@ -82,12 +89,12 @@ for (const [src, shape, { fx = 0.5, fy = 0.5, zoom = 1 }] of JOBS) {
   for (const w of ws) {
     const base = crop.clone().resize({ width: w });
     const wp = `${OUT}/${slug}-${w}.webp`;
-    await base.clone().webp(WEBP).toFile(wp);
+    await base.clone().webp(webpOpts).toFile(wp);
     written.add(wp); total += statSync(wp).size;
     let line = `${slug}-${w}: webp ${kb(wp)}`;
     if (avif) {
       const a = `${OUT}/${slug}-${w}.avif`;
-      await base.clone().avif(AVIF).toFile(a);
+      await base.clone().avif(avifOpts).toFile(a);
       written.add(a); total += statSync(a).size;
       line += `  avif ${kb(a)}`;
     }

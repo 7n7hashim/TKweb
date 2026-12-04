@@ -747,20 +747,24 @@
 
     <!-- The featured development. Swap the image in optimize-images.mjs;
          the caption, figures and link in the band below follow the listing marked with a hero image. -->
-    <picture>
-      <source type="image/avif" sizes="100vw" srcset="brand_assets/optimized/ivy-dining-hero-768.avif 768w, brand_assets/optimized/ivy-dining-hero-1152.avif 1152w, brand_assets/optimized/ivy-dining-hero-1440.avif 1440w" />
-      <img src="brand_assets/optimized/ivy-dining-hero-1440.webp" sizes="100vw" srcset="brand_assets/optimized/ivy-dining-hero-768.webp 768w, brand_assets/optimized/ivy-dining-hero-1152.webp 1152w, brand_assets/optimized/ivy-dining-hero-1440.webp 1440w" width="1440" height="650" alt="Dining room at LuckInn Ivy: a stone table under floor-to-ceiling glass, open to the treetops and rooftops of Westlands" fetchpriority="high"
-           class="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[40%_50%] lg:object-[26%_50%]" />
-    </picture>
-
-    <!-- Colour treatment. The photograph already carries a dark stone panel down its left edge,
-         so the desktop scrim only has to deepen that side a little and then get out of the way:
-         it clears to almost nothing across the glazing, which is what makes the room read as
-         daylight rather than a tinted plate. Phones stack the copy over the top of the picture. -->
-    <div class="pointer-events-none absolute inset-0 -z-10 lg:hidden" aria-hidden="true"
-         style="background:linear-gradient(180deg, rgba(8,8,10,0.9) 0%, rgba(8,8,10,0.72) 40%, rgba(8,8,10,0.24) 72%, rgba(8,8,10,0.74) 100%)"></div>
-    <div class="pointer-events-none absolute inset-0 -z-10 hidden lg:block" aria-hidden="true"
-         style="background:linear-gradient(90deg, rgba(8,8,10,0.9) 0%, rgba(8,8,10,0.76) 30%, rgba(8,8,10,0.44) 50%, rgba(8,8,10,0.1) 70%, rgba(8,8,10,0.24) 100%), linear-gradient(180deg, rgba(8,8,10,0.5) 0%, rgba(8,8,10,0) 20%, rgba(8,8,10,0) 62%, rgba(8,8,10,0.66) 100%)"></div>
+    <!-- The photograph is 1440px square — all the client's own channels will give — so on
+         desktop it is given a column rather than the whole width: at ~52vw it renders at close
+         to its own pixel size instead of being stretched across the viewport, which is the
+         whole reason it reads sharp. Phones are narrow enough to take it full-bleed. -->
+    <div class="hero-media pointer-events-none absolute inset-0 -z-20 overflow-hidden lg:left-auto lg:right-0 lg:w-[47%] xl:w-[53%]" aria-hidden="true">
+      <picture>
+        <source type="image/avif" sizes="(min-width: 1024px) 50vw, 100vw" srcset="brand_assets/optimized/ivy-dining-sq-540.avif 540w, brand_assets/optimized/ivy-dining-sq-760.avif 760w, brand_assets/optimized/ivy-dining-sq-1000.avif 1000w, brand_assets/optimized/ivy-dining-sq-1280.avif 1280w, brand_assets/optimized/ivy-dining-sq-1440.avif 1440w" />
+        <img src="brand_assets/optimized/ivy-dining-sq-1280.webp" sizes="(min-width: 1024px) 50vw, 100vw" srcset="brand_assets/optimized/ivy-dining-sq-540.webp 540w, brand_assets/optimized/ivy-dining-sq-760.webp 760w, brand_assets/optimized/ivy-dining-sq-1000.webp 1000w, brand_assets/optimized/ivy-dining-sq-1280.webp 1280w, brand_assets/optimized/ivy-dining-sq-1440.webp 1440w" width="1440" height="1440" alt="Dining room at LuckInn Ivy: a stone table under floor-to-ceiling glass, open to the treetops and rooftops of Westlands" fetchpriority="high"
+             class="h-full w-full object-cover object-[46%_52%] lg:object-[50%_50%]" />
+      </picture>
+      <!-- Phones read the copy over the top of the picture, so they keep the full scrim. -->
+      <div class="absolute inset-0 lg:hidden"
+           style="background:linear-gradient(180deg, rgba(8,8,10,0.9) 0%, rgba(8,8,10,0.72) 40%, rgba(8,8,10,0.24) 72%, rgba(8,8,10,0.74) 100%)"></div>
+      <!-- Desktop keeps the picture clear and only works the edges: the seam into the plate on
+           the left, a little weight under the nav, and a settle at the foot for the spec strip. -->
+      <div class="absolute inset-0 hidden lg:block"
+           style="background:linear-gradient(90deg, rgba(15,15,18,1) 0%, rgba(15,15,18,0.82) 7%, rgba(15,15,18,0) 26%), linear-gradient(180deg, rgba(8,8,10,0.76) 0%, rgba(8,8,10,0.34) 11%, rgba(8,8,10,0) 24%, rgba(8,8,10,0) 68%, rgba(8,8,10,0.55) 100%)"></div>
+    </div>
 
     <!-- NAV -->
     <!-- GEN:header -->
@@ -796,11 +800,11 @@
       <p class="hero-in text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E8DCA8] sm:text-[12px] sm:tracking-[0.32em]" style="--d:100ms">
         Homes <span class="mx-1.5 font-normal text-white/40 sm:mx-3">&middot;</span> Developments <span class="mx-1.5 font-normal text-white/40 sm:mx-3">&middot;</span> Land <span class="mx-1.5 font-normal text-white/40 sm:mx-3">&middot;</span> Commercial
       </p>
-      <h1 class="hero-in mt-5 font-display text-white" style="--d:220ms">
-        <span class="block text-[31px] leading-[1.06] tracking-[-0.035em] sm:text-[48px] lg:text-[58px] xl:text-[66px]">Buy, sell, rent</span>
-        <strong class="block text-[31px] leading-[1.06] tracking-[-0.035em] text-gold sm:text-[48px] lg:text-[58px] xl:text-[66px]">and invest in Nairobi.</strong>
+      <h1 class="hero-in mt-5 font-display text-white lg:max-w-[clamp(22rem,42vw,38rem)]" style="--d:220ms">
+        <span class="block text-[31px] leading-[1.06] tracking-[-0.035em] sm:text-[48px] lg:text-[42px] xl:text-[48px] 2xl:text-[54px]">Buy, sell, rent</span>
+        <strong class="block text-[31px] leading-[1.06] tracking-[-0.035em] text-gold sm:text-[48px] lg:text-[42px] xl:text-[48px] 2xl:text-[54px]">and invest in Nairobi.</strong>
       </h1>
-      <p class="hero-in mx-auto mt-6 max-w-2xl text-[15px] leading-[1.75] text-white/80 sm:text-base lg:mx-0 lg:max-w-[34rem]" style="--d:340ms">
+      <p class="hero-in mx-auto mt-6 max-w-2xl text-[15px] leading-[1.75] text-white/80 sm:text-base lg:mx-0 lg:max-w-[clamp(22rem,40vw,32rem)]" style="--d:340ms">
         A progressive, proactive agency handling residential and commercial sales, rentals and
         property management in and around Nairobi &mdash; one desk, from the first viewing to the keys.
       </p>

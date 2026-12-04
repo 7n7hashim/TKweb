@@ -115,10 +115,18 @@ listing, so the site carries exactly that:
   (`assets/fonts.css`, `fetch-fonts.mjs`). Display is light (300) with heavy (800) emphasis — any
   `<em>/<strong>/<b>` in a heading goes 800, never italic (rule in `assets/tw-input.css`).
 - **Brand plate:** the lockup hangs on a near-black plate from the top of the header (`.brand-plate`).
-- **Homepage opening:** the hero photograph is `ivy-dining` (hero crop), set so the room's dark
-  stone panel falls under the copy — which is why the desktop scrim can clear to ~0.1 across the
-  glazing instead of flattening the picture. The `-hero`/`-g`/`-p` crops are emitted at the
-  source's own width (1440/1152) as well as the ladder widths, so nothing is upscaled.
+- **Homepage opening:** a split hero — copy on the near-black plate, the photograph
+  (`ivy-dining`, `square` shape) in its own column from `lg` (47%, 53% from `xl`). **That split
+  is a resolution decision, not only a layout one:** every photograph the client has is 1440px
+  square (Facebook's own photo viewer serves no more — don't go looking again), so a full-bleed
+  hero was being upscaled ~2.8× on a retina laptop and read soft. In a ~53vw column it renders
+  at ~1.25×, which is why it now looks sharp. Keep the photo out of full-bleed, and keep the
+  `square` shape's richer encoding (webp 88 / avif 62). Crops are also emitted at the source's
+  own width as well as the ladder widths, so nothing else is upscaled either. The desktop scrim
+  only works the edges — the seam into the plate, a little weight under the nav — so the room
+  reads as daylight; phones keep the full vertical scrim because the copy sits over the picture.
+  The h1 is capped to the plate's width and drops to two lines below 1280; re-measure if the
+  headline text changes.
 - **Signature: the spec strip** (`.spec`, in `assets/tw-input.css`): a lead line ("FOR SALE IN
   WESTLANDS") over three figures — beds | area | price. On the homepage hero band, under every listing
   hero, and (compact, beds | baths | area) on every card. Keep it to those.
