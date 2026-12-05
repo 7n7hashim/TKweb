@@ -12,12 +12,12 @@
  */
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import {
-  BRAND, LOCATIONS, REGIONS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES,
+  BRAND, LOCATIONS, REGIONS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES, BUDGETS,
   waLink, count,
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep2'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep4'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -66,6 +66,17 @@ const typeKey = (l) => {
 };
 export const TYPE_FILTERS = [['apartment', 'Apartments'], ['house', 'Houses & villas'], ['penthouse', 'Penthouses'], ['office', 'Offices & commercial'], ['land', 'Land']];
 const maxBeds = (l) => Math.max(0, ...String(l.beds || '0').match(/\d+/g).map(Number));
+/* Cheapest and dearest price a listing actually offers, in millions of KES, for the budget
+   filter. A development's headline price is its "from" figure, so a block whose units run
+   7M to 40M would be invisible above 25M if we filtered on that alone — read the unit table
+   where there is one, and fall back to the headline price where there is not. */
+const priceRange = (l) => {
+  const nums = (l.units || []).map((u) => parseFloat(String(u.price || '').replace(/[^\d.]/g, '')))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const head = parseFloat(l.price.num);
+  if (Number.isFinite(head)) nums.push(head);
+  return nums.length ? [Math.min(...nums), Math.max(...nums)] : [0, 0];
+};
 const ctaWord = (l) => (isDev(l) ? 'development' : l.category === 'land' ? 'plot' : l.category === 'commercial' ? 'space' : 'property');
 const leadText = (l) => `${isDev(l) ? 'New development' : l.purpose === 'rent' ? 'To let' : 'For sale'} in ${locLabel(l)}`;
 const priceCell = (l) => [l.price.num, l.price.unit, l.price.note, l.price.pre || BRAND.currency];
@@ -121,7 +132,7 @@ export function headMeta(title, description, { path = '', image = '', type = 'we
   return `<title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${abs(path)}" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="robots" content="${BRAND.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:url" content="${abs(path)}" />
   <meta property="og:title" content="${esc(title)}" />
@@ -136,10 +147,11 @@ export function headMeta(title, description, { path = '', image = '', type = 'we
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
   <meta name="whatsapp" content="${BRAND.whatsapp}" />
+  <meta name="budgets" content="${esc(BUDGETS.map((b) => `${b.value}|${b.label}`).join(','))}" />
   <link rel="icon" type="image/svg+xml" href="brand_assets/favicon.svg?v=${V}" />
   <link rel="icon" type="image/png" sizes="32x32" href="brand_assets/favicon-32.png?v=${V}" />
   <link rel="apple-touch-icon" href="brand_assets/favicon-180.png?v=${V}" />
-  <meta name="theme-color" content="#0F0F12" />
+  <meta name="theme-color" content="#1B352E" />
   ${[orgLd(), ...ld].map(ldScript).join('\n  ')}`;
 }
 
@@ -151,10 +163,7 @@ function orgLd() {
     name: BRAND.name, url: abs(), description: BRAND.summary,
     logo: abs('brand_assets/favicon-512.png'), image: shareImg('cove-aerial'),
     telephone: BRAND.phoneTel, email: BRAND.email,
-    address: BRAND.office.map((o) => {
-      const [locality, city] = o.split(',').map((x) => x.trim());
-      return { '@type': 'PostalAddress', addressLocality: locality, addressRegion: city, addressCountry: 'KE' };
-    }),
+    address: [{ '@type': 'PostalAddress', ...BRAND.postal, addressCountry: 'KE' }],
     areaServed: Object.values(LOCATIONS).map((a) => ({ '@type': 'Place', name: `${a.label}, ${a.city}` })),
     openingHours: ['Mo-Fr 08:30-17:30', 'Sa 09:00-13:00'],
     sameAs: Object.values(BRAND.social).filter(Boolean),
@@ -236,15 +245,20 @@ const NAV = [
 ];
 const VIEWING = 'contact.html?intent=viewing#enquire';
 
+/* variant: 'light'      — solid white bar with a rule, for pages that open on their own content
+            'hero'       — transparent over a DARK hero, white links
+            'hero-light' — transparent over a LIGHT hero, dark links (the homepage)
+   `overlay` decides whether the bar has a ground of its own; `hero` decides the ink. */
 export function header(current, variant = 'light') {
+  const overlay = variant === 'hero' || variant === 'hero-light';
   const hero = variant === 'hero';
-  const link = hero ? 'text-white/80 hover:text-white' : 'text-[#33322C]';
+  const link = hero ? 'text-white/80 hover:text-white' : 'text-[#2F5248]';
   // the brand plate is the desktop link home; "Home" stays in the mobile panel and the footer
   const desk = NAV.filter(([, , key]) => key !== 'home').map(([href, label, key]) =>
     `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}</a>`).join('\n          ');
   const mob = NAV.map(([href, label, key]) =>
     `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="text-sm font-medium uppercase tracking-[0.08em] ${hero ? (key === current ? 'text-gold' : 'text-white/80') : (key === current ? 'text-forest' : 'text-ink/70')}">${label}</a>`).join('\n          ');
-  return `<header class="${hero ? 'site-header--hero relative z-40' : 'relative z-40 border-b border-line bg-white'}">
+  return `<header class="${overlay ? 'site-header--hero relative z-40' : 'relative z-40 border-b border-line bg-white'}">
       <div class="mx-auto flex h-24 max-w-[1400px] items-center justify-between px-6 lg:px-10">
         <a href="index.html" class="brand-plate" aria-label="${esc(BRAND.name)} — home">${lockup()}</a>
         <nav class="hidden items-center gap-8 lg:flex xl:gap-10" aria-label="Primary">
@@ -340,7 +354,7 @@ export function projCard(l) {
 /* Every property and development: image, status, type, location, three figures, price. */
 export function propCard(l, i = 0, { reveal = true } = {}) {
   const im = img(l, l.images.cover);
-  return `<a href="listing-${l.slug}.html" class="dev-card" data-dev-card data-purpose="${purposeKey(l)}" data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''} aria-label="${esc(l.name)}, ${esc(l.type)} in ${esc(locLabel(l))} — ${esc(l.price.label)}. View the ${ctaWord(l)}.">
+  return `<a href="listing-${l.slug}.html" class="dev-card" data-dev-card data-purpose="${purposeKey(l)}" data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''} aria-label="${esc(l.name)}, ${esc(l.type)} in ${esc(locLabel(l))} — ${esc(l.price.label)}. View the ${ctaWord(l)}.">
           <div class="dev-media">
             <img class="dev-img" src="${src(im, 640)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
             <span class="card-badge" data-tone="${tone(l)}">${esc(l.status)}</span>
@@ -802,6 +816,7 @@ function stats() {
 /* ---------- options for the search forms ---------- */
 const locationOptions = () => Object.entries(REGIONS).map(([rk, rl]) =>
   `<optgroup label="${esc(rl)}">${Object.entries(LOCATIONS).filter(([, a]) => a.region === rk).map(([k, a]) => `<option value="${k}">${esc(a.label)}</option>`).join('')}</optgroup>`).join('\n                  ');
+const budgetOptions = (indent = '                  ') => BUDGETS.map((b) => `<option value="${b.value}">${esc(b.label)}</option>`).join('\n' + indent);
 const typeOptions = () => TYPE_FILTERS.filter(([k]) => LISTINGS.some((l) => typeKey(l) === k)).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('\n                  ');
 
 const locationCards = () => Object.entries(LOCATIONS).filter(([k]) => count(k)).map(([key, a], i) =>
@@ -846,27 +861,33 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   const pageKey = { 'index.html': 'home', 'properties.html': 'properties', 'developments.html': 'developments', 'contact.html': 'contact' };
   for (const [file, key] of Object.entries(pageKey)) {
     inject(file, 'head', '\n  ' + headMeta(PAGES[file].title, PAGES[file].description, { path: file, image: PAGES[file].image, ld: PAGE_LD[file]() }) + '\n  ');
-    inject(file, 'header', '\n' + header(key, key === 'home' ? 'hero' : 'light') + '\n');
+    inject(file, 'header', '\n' + header(key, key === 'home' ? 'hero-light' : 'light') + '\n');
     inject(file, 'footer', '\n' + footer() + '\n');
     injectInline(file, 'brand-name', esc(BRAND.name));
     injectInline(file, 'phone', BRAND.phone);
     injectInline(file, 'email', BRAND.email);
     syncContacts(file);
   }
-  inject('index.html', 'hero-caption', `\n          <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">In the picture</p>
-          <p class="mt-2 font-display text-[19px] font-bold tracking-[-0.02em] text-white sm:text-[22px]">${esc(hero.name)} <span class="font-light text-white/70">&middot; ${esc(locLabel(hero))}</span></p>\n        `);
-  inject('index.html', 'hero-spec', '\n' + spec(bandCells(hero), { variant: 'dark' }) + '\n');
-  inject('index.html', 'hero-link', `\n        <a href="listing-${hero.slug}.html" class="rule-link inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-white">View the development <span class="arrow" aria-hidden="true">&#10230;</span></a>\n        `);
+  inject('index.html', 'hero-caption', `\n          <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage">Featured development</p>
+          <p class="mt-2 font-display text-[19px] font-bold tracking-[-0.02em] text-forest sm:text-[22px]">${esc(hero.name)} <span class="font-light text-sage">&middot; ${esc(locLabel(hero))}</span></p>\n        `);
+  inject('index.html', 'hero-spec', '\n' + spec(bandCells(hero), { variant: 'light' }) + '\n');
+  inject('index.html', 'hero-link', `\n        <a href="listing-${hero.slug}.html" class="rule-link inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-forest">View the development <span class="arrow" aria-hidden="true">&#10230;</span></a>\n        `);
   inject('index.html', 'proj-cards', '\n' + DEVELOPMENTS.filter((l) => l.featured).map(projCard).join('\n\n          ') + '\n');
   inject('index.html', 'prop-cards', '\n' + PROPERTIES.filter((l) => l.featured).slice(0, 6).map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
   inject('index.html', 'stats', '\n' + stats() + '\n');
   inject('properties.html', 'search-locations', '\n                  ' + locationOptions() + '\n                  ');
   inject('properties.html', 'search-types', '\n                  ' + typeOptions() + '\n                  ');
+  inject('properties.html', 'search-budgets', '\n                  ' + budgetOptions() + '\n                  ');
+  // the homepage search band feeds properties.html, so it carries the same three option lists
+  inject('index.html', 'home-search-locations', '\n              ' + locationOptions().replace(/\n {18}/g, '\n              ') + '\n              ');
+  inject('index.html', 'home-search-types', '\n              ' + typeOptions().replace(/\n {18}/g, '\n              ') + '\n              ');
+  inject('index.html', 'home-search-budgets', '\n              ' + budgetOptions('              ') + '\n              ');
   inject('properties.html', 'dev-cards', '\n' + [...PROPERTIES, ...DEVELOPMENTS].map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
   injectInline('properties.html', 'listing-count', String(LISTINGS.length));
   inject('developments.html', 'dev-showcase', '\n' + DEVELOPMENTS.map(devShowcase).join('\n\n        ') + '\n');
   inject('contact.html', 'listing-options', '\n                  ' + LISTINGS.map((l) => `<option value="${l.slug}">${esc(l.name)} (${esc(locLabel(l))})</option>`).join('\n                  ') + '\n                  ');
   inject('contact.html', 'location-cards', '\n' + locationCards() + '\n');
+  inject('contact.html', 'budget-options', '\n                  ' + budgetOptions('                  ') + '\n                  ');
   inject('contact.html', 'hours', BRAND.hours.map(esc).join('<br />'));
   inject('contact.html', 'office', BRAND.office.map(esc).join('<br />'));
   inject('contact.html', 'social', '\n            ' + socialLinks('inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line text-sage transition-[transform,color,background-color,border-color] duration-300 hover:-translate-y-0.5 hover:border-goldtext hover:bg-goldtext/10 hover:text-goldtext active:translate-y-0') + '\n            ');
@@ -885,6 +906,8 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
 ${urls.map(([p, pr, cf]) => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n')}
 </urlset>
 `);
-  writeFileSync('robots.txt', `User-agent: *\nAllow: /\nDisallow: /scripts/\n\nSitemap: ${abs('sitemap.xml')}\n`);
+  writeFileSync('robots.txt', BRAND.noindex
+    ? `# Pitch demo. Not the official site of ${BRAND.name}. Not for indexing.\nUser-agent: *\nDisallow: /\n`
+    : `User-agent: *\nAllow: /\nDisallow: /scripts/\n\nSitemap: ${abs('sitemap.xml')}\n`);
   console.log(`wrote sitemap.xml (${urls.length} URLs) and robots.txt`);
 }

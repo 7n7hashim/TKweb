@@ -19,15 +19,15 @@
      whatever the page behind it. Lockup details are in assets/components.css. */
   .brand-plate {
     display: inline-flex; align-items: center; gap: 12px;
-    align-self: flex-start; background: #16161A; color: #fff;
+    align-self: flex-start; background: #24433B; color: #fff;
     padding: 24px 16px 16px; border-radius: 0 0 10px 10px; min-width: 0;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 16px 30px -16px rgba(15,15,18,0.6);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 16px 30px -16px rgba(27,53,46,0.6);
     transition: background-color 0.3s ease, transform 0.45s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s ease;
   }
   @media (min-width: 1024px) {
     .brand-plate { padding: 28px 20px 18px; gap: 14px; }
   }
-  .brand-plate:hover { background: #0F0F12; transform: translateY(2px); box-shadow: 0 20px 36px -16px rgba(15,15,18,0.7); }
+  .brand-plate:hover { background: #1B352E; transform: translateY(2px); box-shadow: 0 20px 36px -16px rgba(27,53,46,0.7); }
   .brand-plate:active { transform: translateY(3px); }
   .brand-plate:focus-visible { outline: 2px solid #C3A456; outline-offset: 3px; }
 
@@ -67,10 +67,10 @@
   .spec--dark .spec-num small { color: #C3A456; }
   .spec--dark .spec-note { color: rgba(255,255,255,0.66); }
   /* On a light card: navy figures, gold-ink units */
-  .spec--light { color: #16161A; --spec-rule: rgba(22,22,26,0.18); }
+  .spec--light { color: #24433B; --spec-rule: rgba(36,67,59,0.18); }
   .spec--light .spec-lead { color: #6F5A1C; }
   .spec--light .spec-num small { color: #6F5A1C; }
-  .spec--light .spec-note { color: #595245; }
+  .spec--light .spec-note { color: #566B63; }
   .spec--compact .spec-num { font-size: 23px; }
   .spec--compact .spec-cell { padding: 0 10px; }
   .spec--compact .spec-cell:first-child { padding-left: 0; }
@@ -81,7 +81,7 @@
   /* ===== WhatsApp / call buttons ===== */
   .btn-gold {
     display: inline-flex; align-items: center; gap: 10px; border-radius: 6px;
-    background: #C3A456; color: #0F0F12; font-size: 12.5px; font-weight: 600;
+    background: #C3A456; color: #1B352E; font-size: 12.5px; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; padding: 15px 26px;
     box-shadow: 0 14px 30px -14px rgba(111,90,28,0.55);
     transition: background-color 0.3s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1);
@@ -91,19 +91,31 @@
   .btn-gold svg, .btn-navy svg, .btn-ghost svg { width: 17px; height: 17px; flex: none; }
   .btn-navy {
     display: inline-flex; align-items: center; gap: 10px; border-radius: 6px;
-    background: #16161A; color: #fff; font-size: 12.5px; font-weight: 600;
+    background: #24433B; color: #fff; font-size: 12.5px; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; padding: 15px 26px;
-    box-shadow: 0 14px 30px -14px rgba(15,15,18,0.6);
+    box-shadow: 0 14px 30px -14px rgba(27,53,46,0.6);
     transition: background-color 0.3s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1);
   }
-  .btn-navy:hover { background: #0F0F12; transform: translateY(-2px); }
+  .btn-navy:hover { background: #1B352E; transform: translateY(-2px); }
   .btn-navy:active { transform: translateY(0); }
+  /* Outline button for LIGHT grounds — the light hero's second action. btn-ghost is its
+     white-on-dark twin; keep the two in step. */
+  .btn-line {
+    display: inline-flex; align-items: center; gap: 10px; border-radius: 6px;
+    border: 1px solid rgba(36,67,59,0.3); color: #24433B; font-size: 12.5px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 24px;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+  .btn-line svg { width: 17px; height: 17px; flex: none; }
+  .btn-line:hover { background: #24433B; border-color: #24433B; color: #F8FBF8; }
+  .btn-line:active { background: #1B352E; }
+  .btn-line:focus-visible { outline: 2px solid #6F5A1C; outline-offset: 3px; }
   .btn-ghost {
     display: inline-flex; align-items: center; gap: 10px; border-radius: 6px;
     border: 1px solid rgba(255,255,255,0.4); color: #fff; font-size: 12.5px; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 24px;
     transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   }
-  .btn-ghost:hover { background: #fff; border-color: #fff; color: #0F0F12; }
-  .btn-ghost:active { background: #EEF1E9; }
+  .btn-ghost:hover { background: #fff; border-color: #fff; color: #1B352E; }
+  .btn-ghost:active { background: #EDF3EB; }
 }

@@ -34,9 +34,20 @@ export const BRAND = {
   whatsapp: '254725880133',                       // digits only, country code first
   email: 'evolvepearl@gmail.com',
   // TODO before launch: point this at the live domain. Canonical URLs, share images, structured
-  // data and sitemap.xml are all built from it.
-  siteUrl: 'https://www.evolvepearlestates.co.ke',
-  office: ['Nairobi, Kenya'],
+  // data and sitemap.xml are all built from it. Right now it is the Vercel pitch deployment,
+  // which is NOT the firm's domain — see `noindex` below.
+  siteUrl: 'https://evolve-pearl-estates-demo.vercel.app',
+  // This build is a pitch demo hosted on someone else's behalf: it carries a real firm's name,
+  // logo, photographs and phone number but is not their official site. `noindex` makes every
+  // page emit `noindex, nofollow` and robots.txt disallow everything, so a search engine can
+  // never present it as Evolve Pearl's own site. Turn it off ONLY when the client has engaged
+  // and siteUrl is their real domain.
+  noindex: true,
+  // Office, as the firm gave it on 2026-12-05. `office` is the display block (footer, contact
+  // page); `postal` is the same address typed out for schema.org, because splitting a display
+  // line on commas guesses the parts wrong.
+  office: ['Next Gen Mall, Mombasa Road', 'Nairobi, Kenya'],
+  postal: { streetAddress: 'Next Gen Mall, Mombasa Road', addressLocality: 'Nairobi', addressRegion: 'Nairobi County' },
   hours: ['Monday to Friday, 8:30 to 17:30', 'Saturday, 9:00 to 13:00'],
   social: {
     facebook: 'https://www.facebook.com/people/Evolve-Pearl-Estates/61594471690172/',
@@ -54,44 +65,58 @@ export const emailDomain = BRAND.email.split('@')[1];
    brand colour (nav, buttons, dark grounds), `accent` the gold. scripts/apply-theme.mjs rewrites
    every stylesheet, page and script from the last applied palette to this one;
    scripts/check-contrast.mjs then proves the text pairs still read. */
+/* Light and fresh (2026-12-05): the near-black grounds became a deep garden green, taken from
+   the olive branch in the firm's own logo rather than invented, and the page sits on a green
+   off-white. The champagne gold is untouched — it is the one colour sampled straight from their
+   mark, and brass on deep green is what keeps this from reading like a generic mint template. */
 export const THEME = {
-  primary: '#16161A',       // nav, buttons, surfaces            (tailwind: forest)
-  primaryDeep: '#0F0F12',   // footer, dark sections             (deep)
-  primaryDarkest: '#08080A',// hero scrims                       (darkest)
-  primaryHover: '#33322C',  // nav links on white
-  ink: '#1A1813',           // body text
-  muted: '#595245',         // secondary text                    (sage)
+  primary: '#24433B',       // nav, buttons, surfaces            (tailwind: forest)
+  primaryDeep: '#1B352E',   // footer, dark sections             (deep)
+  primaryDarkest: '#102320',// hero scrims                       (darkest)
+  primaryHover: '#2F5248',  // nav links on white
+  ink: '#1B2A26',           // body text
+  muted: '#566B63',         // secondary text                    (sage)
   accent: '#C3A456',        // rules, icons, accents on dark     (gold)
   accentText: '#6F5A1C',    // accent as text on light grounds   (goldtext)
   accentLight: '#E8DCA8',   // champagne, sampled from the logo  (lightGold)
   accentHover: '#D4B872',   // gold button hover
-  accentWash: '#F6F1E2',    // accent tint ground                (goldsoft)
-  ground: '#F0EDE5',        // pale section ground               (limestone)
-  paper: '#FBF9F5',         // page base — pearl                 (paper)
-  line: '#E3DDD0',          // hairlines                         (line)
+  accentWash: '#F5F1E1',    // accent tint ground                (goldsoft)
+  ground: '#EAF0E9',        // pale section ground               (limestone)
+  paper: '#F8FBF8',         // page base — pearl                 (paper)
+  line: '#DBE4D9',          // hairlines                         (line)
   cool: '#B2C3A6',          // olive, dark grounds only          (clay)
-  coolText: '#4A5B41',      // olive as text on light            (claydeep)
-  coolWash: '#EEF1E9',      // pale card ground                  (claysoft)
+  coolText: '#3F5C4C',      // olive as text on light            (claydeep)
+  coolWash: '#EDF3EB',      // pale card ground                  (claysoft)
   /* literals the design uses outside the roles above — carried through the same rewrite */
-  eyebrow: '#585243',
-  buildCap: '#3A352A',
-  hint: '#5F5849',
-  readonlyBg: '#F1EEE7',
-  rule1: '#EAE5DA',
-  rule2: '#DCD5C7',
-  rule3: '#C2BAA8',
-  greyDecor: '#A8A194',
-  goldTint: '#EADFBC',
-  rule4: '#EAE7DF',
-  rule5: '#E8E3D8',
+  eyebrow: '#4F6159',
+  buildCap: '#2D3C36',
+  hint: '#55665F',
+  readonlyBg: '#EFF4EE',
+  rule1: '#E4ECE2',
+  rule2: '#CFDBCC',
+  rule3: '#B3C2AE',
+  greyDecor: '#9BA89A',
+  goldTint: '#E6E0BE',
+  rule4: '#E6EDE4',
+  rule5: '#E3EBE1',
   goldMid: '#D9BE75',
-  rule6: '#D9D2C4',
-  goldSoftHover: '#D3C7A4',
-  rule7: '#D1C9B8',
+  rule6: '#D3DED0',
+  goldSoftHover: '#CBD2BC',
+  rule7: '#C9D6C5',
   goldHoverTint: '#E5D7AC',
 };
 
 /* ---------- 3. LOCATIONS ---------- */
+/* Budget bands for the search filters, in millions of KES. A listing matches a band when any
+   of its unit prices falls inside it — not just its headline "from" price, or a development
+   whose units run 7M to 40M would never appear under "25M and above". `max: null` = no ceiling. */
+export const BUDGETS = [
+  { value: '0-5',   label: 'Under KES 5M',     min: 0,  max: 5 },
+  { value: '5-15',  label: 'KES 5M \u2013 15M',    min: 5,  max: 15 },
+  { value: '15-25', label: 'KES 15M \u2013 25M',   min: 15, max: 25 },
+  { value: '25-',   label: 'KES 25M and above', min: 25, max: null },
+];
+
 export const REGIONS = { nairobi: 'Nairobi' };
 export const LOCATIONS = {
   westlands: { label: 'Westlands', region: 'nairobi', city: 'Nairobi', blurb: 'Nairobi’s business and dining district, ten minutes from the CBD.' },

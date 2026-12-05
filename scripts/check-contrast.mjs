@@ -8,14 +8,14 @@
 import { readFileSync, globSync } from 'node:fs';
 
 const T = {
-  forest: '#16161A', deep: '#0F0F12', darkest: '#08080A', ink: '#1A1813',
-  sage: '#595245', paper: '#FBF9F5', limestone: '#F0EDE5', goldsoft: '#F6F1E2',
-  claysoft: '#EEF1E9', line: '#E3DDD0',
+  forest: '#24433B', deep: '#1B352E', darkest: '#102320', ink: '#1B2A26',
+  sage: '#566B63', paper: '#F8FBF8', limestone: '#EAF0E9', goldsoft: '#F5F1E1',
+  claysoft: '#EDF3EB', line: '#DBE4D9',
   gold: '#C3A456', goldtext: '#6F5A1C', goldHover: '#D4B872', lightGold: '#E8DCA8',
-  clay: '#B2C3A6', claydeep: '#4A5B41',
-  navLink: '#33322C', eyebrow: '#585243', goldDeepHover: '#564518',
-  buildCap: '#3A352A', cardMeta: '#2A251A', hint: '#5F5849', readonlyBg: '#F1EEE7',
-  white: '#FFFFFF', greyDecorative: '#A8A194',
+  clay: '#B2C3A6', claydeep: '#3F5C4C',
+  navLink: '#2F5248', eyebrow: '#4F6159', goldDeepHover: '#564518',
+  buildCap: '#2D3C36', cardMeta: '#2A251A', hint: '#55665F', readonlyBg: '#EFF4EE',
+  white: '#FFFFFF', greyDecorative: '#9BA89A',
 };
 const lum = (h) => {
   const [r, g, b] = [1, 3, 5]

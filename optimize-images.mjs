@@ -30,7 +30,7 @@ const SHAPES = {
   // pixel the client's photograph has, and the hero's own column crops it with object-fit.
   // Encoded richer than the rest — it is the first thing anyone sees, and the one image on
   // the site that is asked to hold up at full size.
-  square: { ratio: 1, widths: [540, 760, 1000, 1280, 1440], avif: true, q: { webp: 88, avif: 62 } },
+  square: { ratio: 1, widths: [540, 760, 1000, 1280, 1440, 1700], avif: true, q: { webp: 88, avif: 62 } },
 };
 
 // [source, shape, { fx, fy, zoom }]  →  output slug: source (cover), source-g, source-p, source-hero
@@ -38,10 +38,16 @@ const C = (src, o = {}) => [src, 'cover', o];
 const G = (src, o = {}) => [src, 'gallery', o];
 const P = (src, o = {}) => [src, 'portrait', o];
 const JOBS = [
+  // Homepage hero. The ONE photograph on the site that is not the client's: their own shots
+  // top out at 1440px (Facebook's ceiling) and read soft at hero size, so the opening picture
+  // is a licensed Nairobi skyline instead — Unsplash photo-1669333490889-194e8f46a766, cropped
+  // 1700x1700 from (120, 0) to keep the signage ("GRAFFINS COLLEGE", a shopfront at the right
+  // edge) out of frame. Nothing on the page calls it one of their buildings.
+  ['nairobi-skyline', 'square', {}],
   // LuckInn Ivy Residence, Westlands — the firm's own photographs of the apartments
   C('ivy-living'), ['ivy-living', 'hero', { fy: 0.52 }], G('ivy-living'),
   C('ivy-balcony'), P('ivy-balcony', { fx: 0.56 }), G('ivy-balcony'),
-  C('ivy-dining'), ['ivy-dining', 'square', {}], G('ivy-dining'),
+  C('ivy-dining'), G('ivy-dining'),
   C('ivy-bedroom-balcony', { fx: 0.52 }),
   P('ivy-bedroom-rose', { fx: 0.46 }), G('ivy-bedroom-rose'),
   G('ivy-bedroom-main'),

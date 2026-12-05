@@ -2,9 +2,13 @@
 
 > This branch (`evolve-pearl-estates`) is the site **set up for a real prospect: Evolve Pearl
 > Estates**, an estate agency in Nairobi (Facebook page + `evolvepearl.merlin.site`; no real
-> website). It is a **localhost-only pitch** — do not deploy it, and do not touch the Vercel demo.
+> website). It is a **pitch**, not a launch — and do not touch the universal Vercel demo.
 > (`universal-demo` holds the universal "Your Company Name" demo; `blu-main` holds Blu Real
 > Estate. Don't mix them.)
+>
+> **Update 2026-12-04:** at the user's request it is now also deployed, as a **non-indexed**
+> pitch demo at `https://evolve-pearl-estates-demo.vercel.app` — see Hard Rules. The Vercel
+> demo of the universal site is a separate project and is still untouched.
 
 ## The client
 - **Evolve Pearl Estates** — "Estate agent", Nairobi. Logo reads *evolve / Pearl Realty*:
@@ -51,8 +55,9 @@ listing, so the site carries exactly that:
   Nav: Properties · Developments · Services · Contact on desktop (the brand plate links home;
   "Home" is in the mobile panel and footer); header CTA "Book a viewing" from `xl`.
 - **`scripts/site-data.mjs`** is the single place for: `BRAND` (name, descriptor, logo, mark,
-  phone, WhatsApp, email, offices, hours, socials, disclaimer), `THEME` (colours), `LOCATIONS`,
-  `LISTINGS` (kind `development` | `property`), and `PAGES` (titles/descriptions).
+  phone, WhatsApp, email, office + `postal`, hours, socials, disclaimer), `THEME` (colours),
+  `LOCATIONS`, `BUDGETS` (the search/enquiry price bands), `LISTINGS` (kind `development` |
+  `property`), and `PAGES` (titles/descriptions).
 - **`node scripts/build-pages.mjs`** writes every `listing-*.html` (no inline
   `<style>`; their CSS is `assets/components.css` + `assets/listing-sections.css`) and injects
   head meta, header, footer, cards, search options, stats, contact details and the brand name
@@ -63,6 +68,20 @@ listing, so the site carries exactly that:
 - Floor plans are schematic SVGs from `scripts/floor-plans.mjs` (keys: studio, 1br, 2br, 3br,
   4br, villa), labelled "illustrative" on the page. No per-room areas (they'd be invented precision).
 - `site.js` reads the WhatsApp number from `<meta name="whatsapp">` (written by the generator).
+
+## Enquiry capture (what the client asked for, 2026-12-05)
+- Every listing page's enquiry modal and the contact form now take **name, phone, budget,
+  paying by (cash / mortgage / instalments) and preferred viewing date**, and write them into
+  the WhatsApp message one per line under the sentence. Blank fields are left out, never sent
+  as "not specified".
+- **Budget bands live in `BUDGETS` in site-data.mjs** and reach the modal through
+  `<meta name="budgets" content="value|label,...">`, written by the generator — the modal is
+  built at runtime by site.js, so this is what stops the form and the filters drifting apart.
+  A listing matches a band when its **unit price range overlaps** it (`data-pmin`/`data-pmax`
+  on each card, from `priceRange()`), not when its headline "from" price falls inside it:
+  Diamond Ivy runs 7M–40M and must appear under both "5M – 15M" and "25M and above".
+- **Nothing is stored.** These forms hand off to WhatsApp; there is no server and no database,
+  so there is no lead list and no counts. That is the line between this and the paid dashboard.
 
 ## SEO (all generated — set `BRAND.siteUrl` to the live domain before launch)
 - Every page: one `<title>`, one `<h1>`, meta description, `rel=canonical`, robots meta, Open Graph +
@@ -91,40 +110,67 @@ listing, so the site carries exactly that:
 - Photos are **the client's own**, from their Facebook page: `brand_assets/stock-source/ivy-*.jpg`
   (8 shots of the LuckInn Ivy apartments, 1440px). Alts describe what the photo shows. No visible
   signage, brand names or people; check new crops on a contact sheet.
-- The homepage build-scrub section is **back**, after the developments showcase, and the footage
-  is **drawn rather than filmed**: `node scripts/render-build.mjs` renders a 23-storey tower
-  assembling itself (site → core → frame → glazing → lit windows) in Three.js under headless
-  Chrome and writes 120 portrait 660×880 WebP frames to `brand_assets/build-frames/` (~1.6MB,
-  ~12s to render). No stock building stands in for the client's, and the whole set is a third the
-  weight of the photographic one. The alt text calls it an illustration. Its copy states only the
-  terms the client has published off-plan (20% deposit, balance over 12–24 months); do not add
-  stages they have not. The frame URLs carry `?v=` in **`assets/site.js`** — bump it when you
-  re-render.
+- **One exception, by the user's decision: the homepage hero.** Their own photographs top out at
+  1440px and read soft at hero size, so the opening picture is a licensed Unsplash skyline —
+  `brand_assets/stock-source/nairobi-skyline.jpg`, 1700×1700, cropped from
+  photo-1669333490889-194e8f46a766 to keep signage out of frame. It is Nairobi residential
+  towers, nothing the client owns, and **nothing on the page claims otherwise**: the band under
+  the hero is headed "Featured development" (not "In the picture") and names LuckInn Ivy, which
+  is what its spec strip and link are about. If you ever change that photo, keep both true — no
+  caption may present a stock image as one of their buildings.
+- The homepage build-scrub section sits after the developments showcase, and its footage is
+  **generated, not filmed and not the client's**: a 5s AI clip (Kling, supplied by the user) of a
+  tower going up — cleared site → crane → concrete frame → glazing → finished building at dusk.
+  The source clip is 1280×720 and carries two watermarks (an "AI" badge top-left, "KlingAI 4.0"
+  bottom-right), so it is **cropped to 1182×665 at offset (60, 0)** — that crop is what removes
+  both; do not re-cut it looser. The 120 frames in `brand_assets/build-frames/` are 960×540 WebP
+  q70 (~4.5MB; desktop streams 80 of them, mobile 40), plus `poster.webp` at the crop's own
+  1182×665 q82 for the at-rest/no-JS still. The frame is **16:9** — `.build-frame` is
+  `aspect-ratio: 1182 / 665` and the stage stacks copy over frame at every width (no two-column
+  variant). The building is nobody's real project: the alt text calls it an illustration, and
+  the copy states only the terms the client has published off-plan (20% deposit, balance over
+  12–24 months) — do not add stages they have not. The frame URLs carry `?v=` in
+  **`assets/site.js`** (currently `ep3`, independent of the pages' `ep2`) — bump it when the set
+  changes. `scripts/render-build.mjs` (a Three.js tower rendered under headless Chrome) still
+  works and is kept as a fallback, but it no longer produces the shipped frames.
 
 ## Design system
-- Palette (from the client's logo): `forest #16161A` (near-black) · `deep #0F0F12` ·
-  `darkest #08080A` · `ink #1A1813` · `sage #595245` · `gold #C3A456` (**dark grounds /
-  decorative only**, 2.28:1 on paper) · `goldtext #6F5A1C` (gold for text on light) ·
-  `goldsoft #F6F1E2` · `limestone #F0EDE5` · `paper #FBF9F5` (pearl) · `line #E3DDD0` ·
-  `clay #B2C3A6` olive (dark only) / `claydeep #4A5B41` / `claysoft #EEF1E9`.
-  Light gold `#E8DCA8` — the logo's champagne — is dark-ground only. Token names are inherited
-  misnomers (see tailwind.config.js).
+- Palette. **Light and fresh (2026-12-05): the near-black grounds are gone.** The user asked to
+  drop the black vibe, so `primary`/`primaryDeep`/`primaryDarkest` are now a deep garden green
+  taken from the olive branch in the firm's logo — not invented, and not a generic mint:
+  `forest #24433B` · `deep #1B352E` · `darkest #102320` · `navLink #2F5248` · `ink #1B2A26` ·
+  `sage #566B63` · `gold #C3A456` (**dark grounds / decorative only**) · `goldtext #6F5A1C`
+  (gold for text on light) · `goldsoft #F5F1E1` · `limestone #EAF0E9` · `paper #F8FBF8`
+  (green off-white) · `line #DBE4D9` · `clay #B2C3A6` (dark only) / `claydeep #3F5C4C` /
+  `claysoft #EDF3EB`. Light gold `#E8DCA8` is dark-ground only. The champagne gold is the one
+  colour sampled straight from their mark — **do not change it**; brass on deep green is what
+  keeps this from reading like a template. Token names are inherited misnomers (forest, navy,
+  limestone: see tailwind.config.js).
 - **Contrast is enforced:** `node scripts/check-contrast.mjs` (token pairs, banned-colour scan with
   a reviewed dark-ground allowlist, per-rule bg+text pairs). Exit code must be 0.
 - **Type:** Montserrat (display) + Inter (body), self-hosted, one variable woff2 per subset
   (`assets/fonts.css`, `fetch-fonts.mjs`). Display is light (300) with heavy (800) emphasis — any
   `<em>/<strong>/<b>` in a heading goes 800, never italic (rule in `assets/tw-input.css`).
 - **Brand plate:** the lockup hangs on a near-black plate from the top of the header (`.brand-plate`).
-- **Homepage opening:** a split hero — copy on the near-black plate, the photograph
-  (`ivy-dining`, `square` shape) in its own column from `lg` (47%, 53% from `xl`). **That split
+- **Homepage opening:** a split hero — **the plate is light now** (2026-12-05): the copy sits on
+  `paper` in dark ink with `goldtext` emphasis, and the header uses the generator's third
+  variant, **`hero-light`** (transparent bar, dark links) — `hero` is for a DARK hero and would
+  put white links on white. The second action is `.btn-line` (dark outline), the light twin of
+  `.btn-ghost`; keep the two in step. The hero scrims are **paper gradients, not black** — on
+  phones the copy still sits over the picture, so that scrim is heavy (0.96 → 0.46 → 0.9) and
+  the photo reads as texture. The spec band under it is `spec--light` on translucent paper.
+  The only dark surfaces left are the brand plate, the footer, the build-scrub stage and the
+  "Speak to us" band — that is deliberate; don't let more creep back in. The photograph
+  (`nairobi-skyline`, `square` shape) in its own column from `lg` (47%, 53% from `xl`). **That split
   is a resolution decision, not only a layout one:** every photograph the client has is 1440px
   square (Facebook's own photo viewer serves no more — don't go looking again), so a full-bleed
-  hero was being upscaled ~2.8× on a retina laptop and read soft. In a ~53vw column it renders
-  at ~1.25×, which is why it now looks sharp. Keep the photo out of full-bleed, and keep the
-  `square` shape's richer encoding (webp 88 / avif 62). Crops are also emitted at the source's
-  own width as well as the ladder widths, so nothing else is upscaled either. The desktop scrim
-  only works the edges — the seam into the plate, a little weight under the nav — so the room
-  reads as daylight; phones keep the full vertical scrim because the copy sits over the picture.
+  hero was being upscaled ~2.8× on a retina laptop and read soft. That is also why the hero
+  photo is now the licensed skyline rather than one of theirs (see Imagery): at 1700px in a
+  ~53vw column it renders at ~2.2×. Keep the photo out of full-bleed, and keep the
+  `square` shape's richer encoding (webp 88 / avif 62) and its 1700 ladder step. Crops are also
+  emitted at the source's own width as well as the ladder widths, so nothing else is upscaled
+  either. The desktop scrim only works the edges — the seam into the plate, a little weight
+  under the nav — so the skyline reads as daylight; phones keep the full vertical scrim because the copy sits over the picture.
   The h1 is capped to the plate's width and drops to two lines below 1280; re-measure if the
   headline text changes.
 - **Signature: the spec strip** (`.spec`, in `assets/tw-input.css`): a lead line ("FOR SALE IN
@@ -144,10 +190,11 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep2` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep4` (in the four hand-written pages, and
   `V` in the generator).
-- After changing the build-scrub animation: `node scripts/render-build.mjs` (needs network for
-  three.js the first time), then bump the `?v=` in `assets/site.js` and re-minify.
+- After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
+  60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster
+  `src` in `index.html`, and re-minify.
 
 ## Local Server
 - `PORT=3002 node serve.mjs`, or the `site` config in `.claude/launch.json`.
@@ -166,8 +213,13 @@ listing, so the site carries exactly that:
 - Test the WhatsApp hand-offs (listing enquiry, viewing booking with date/time, contact form with
   `?intent=&listing=` pre-fill): they build a `wa.me` URL with the message written out.
   `window.open` must not get `'noopener'` as a feature (it returns null).
-- Test the properties search: purpose buttons, location/type/beds selects, URL params
+- Test the properties search: purpose buttons, location/type/beds/**budget** selects, URL params
   (e.g. `properties.html?location=nyali` from the footer), empty state and "Clear filters".
+- Test the **homepage search band** (`[data-search-home]`, under the hero): it is a plain GET
+  form pointed at properties.html, NOT `[data-search]` — giving it that attribute would make
+  the in-place filter rewrite the homepage URL. Check a submission lands on
+  `properties.html?purpose=&location=&type=&beds=&budget=` with the defaults stripped, and that
+  it still submits with JavaScript off.
 
 ## Anti-Generic Guardrails
 - **Colors:** never the default Tailwind palette — the THEME tokens only.
@@ -184,8 +236,17 @@ listing, so the site carries exactly that:
 - **Nothing invented.** Every listing, price, area, amenity and contact detail must be traceable
   to the client's own channels. If they have not published it, the site leaves it out.
 - Do not hand-edit inside `<!-- GEN:… -->` blocks or the generated `listing-*` pages.
-- **Do not deploy this branch.** It carries a real firm's name, logo and photographs; it is for a
-  localhost pitch only.
+- **This branch is deployed, as a non-indexed pitch demo only.**
+  `https://evolve-pearl-estates-demo.vercel.app` (Vercel project `evolve-pearl-estates-demo`,
+  pushed with `vercel deploy --prod`; `.vercelignore` keeps `node_modules`, `scripts/` and
+  `brand_assets/stock-source/` out of the upload). The user asked for this on 2026-12-04,
+  overriding the earlier localhost-only rule. It carries a real firm's name, logo, photographs,
+  phone number and email, so **`BRAND.noindex` must stay `true`** — it drives `noindex, nofollow`
+  on every page and a `Disallow: /` robots.txt, so no search engine can present it as Evolve
+  Pearl's own site. Turn it off only when the client has engaged and `BRAND.siteUrl` is their
+  real domain. Do not point it at a domain that looks like theirs before then.
+- **Do not touch the Vercel project `developer_website`** (`realestate-web-five.vercel.app`) —
+  that is the universal demo.
 - Do not use `transition-all`.
 - Do not put `gold`, light gold or `clay` text on a light ground — use `goldtext`.
 - Do not set display emphasis in italic — heavy weight only.

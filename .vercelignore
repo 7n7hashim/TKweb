@@ -1,0 +1,18 @@
+# Build-time only — the deployment is the generated static site, nothing else.
+node_modules
+scripts
+.claude
+.agents
+.superpowers
+brand_assets/stock-source
+brand_assets/evolve-pearl-logo.webp
+serve.mjs
+verify-pages.mjs
+optimize-images.mjs
+measure-load.mjs
+fetch-fonts.mjs
+package.json
+package-lock.json
+CLAUDE.md
+README.md
+.DS_Store

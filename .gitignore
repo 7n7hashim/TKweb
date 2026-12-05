@@ -15,3 +15,5 @@ npm-debug.log*
 
 # Source footage, if any is ever used again (the build-scrub frames are rendered, not filmed)
 brand_assets/*.mp4
+.vercel
+.env*
