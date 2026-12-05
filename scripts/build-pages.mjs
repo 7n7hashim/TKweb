@@ -828,8 +828,10 @@ function stats() {
    (TESTIMONIALS, empty until they supply them). With neither, nothing renders. */
 function trust() {
   const t = BRAND.track;
-  const quotes = (TESTIMONIALS || []).filter((q) => q && q.quote && q.name);
-  if (!t && !quotes.length) return '';
+  const entries = (TESTIMONIALS || []).filter((q) => q && ((q.quote && q.name) || q.placeholder));
+  const quotes = entries.filter((q) => q.quote && q.name);
+  const waiting = entries.filter((q) => !(q.quote && q.name));
+  if (!t && !entries.length) return '';
 
   const record = t ? `<div class="record" data-reveal>
           <p class="record-num">${esc(String(t.deals))}</p>
@@ -839,14 +841,27 @@ function trust() {
           </div>
         </div>` : '';
 
-  const said = quotes.length ? `<div class="quote-grid">
-        ${quotes.map((q, i) => `<figure class="quote-card" data-reveal${i ? ` style="--reveal-delay:${i * 90}ms"` : ''}>
+  /* A real quote renders as a quote. One still waiting renders as the slot it will fill —
+     never as words put in the mouth of a person who does not exist. */
+  const card = (q, i) => q.quote && q.name
+    ? `<figure class="quote-card" data-reveal${i ? ` style="--reveal-delay:${i * 90}ms"` : ''}>
           <blockquote class="quote-text">${esc(q.quote)}</blockquote>
           <figcaption class="quote-by">
             <span class="quote-name">${esc(q.name)}</span>
             ${q.role ? `<span class="quote-role">${esc(q.role)}</span>` : ''}
           </figcaption>
-        </figure>`).join('\n        ')}
+        </figure>`
+    : `<figure class="quote-card is-waiting" data-reveal${i ? ` style="--reveal-delay:${i * 90}ms"` : ''}>
+          <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+          <p class="quote-slot">Your client&rsquo;s own words go here.</p>
+          <figcaption class="quote-by">
+            <span class="quote-role">${esc(q.context || 'A client of yours')}</span>
+          </figcaption>
+        </figure>`;
+
+  const said = entries.length ? `${waiting.length ? `<p class="quote-note" data-reveal>Send us three clients who would say a line about working with you, and their words replace these.</p>` : ''}
+      <div class="quote-grid">
+        ${entries.map(card).join('\n        ')}
       </div>` : '';
 
   return `<section class="bg-limestone" aria-labelledby="record-heading">

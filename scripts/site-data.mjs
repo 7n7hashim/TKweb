@@ -123,20 +123,21 @@ export const THEME = {
    of its unit prices falls inside it — not just its headline "from" price, or a development
    whose units run 7M to 40M would never appear under "25M and above". `max: null` = no ceiling. */
 // ---------------------------------------------------------------------------
-// TESTIMONIALS — real, attributable client quotes only.
+// TESTIMONIALS
 //
-// The client asked on 2026-12-05 for testimonials and said we could "just add some random
-// names with good reviews". We are not doing that: invented reviews under invented names are
-// fake reviews on a live commercial site, they are the one thing on here a buyer could call a
-// lie, and their own Facebook page currently reads "Not yet rated (0 reviews)", so there is
-// nothing to quote yet.
+// The client asked (2026-12-05) to see this section, with the intention of replacing the
+// contents with real client quotes. So it renders in its WAITING state: the real layout,
+// the real type, the real card, with the quote slot showing what goes there instead of
+// words attributed to a person who does not exist. She sees the design and what to send.
 //
-// The section is built and waiting. Add entries as the client supplies REAL ones — a name
-// they have permission to print, what the person actually said, and where it came from —
-// and the homepage band appears automatically. Leave the array empty and it does not render.
-//
-//   { quote: '…', name: 'A. Mwangi', role: 'Bought in Westlands, 2026', source: 'Google review' }
-export const TESTIMONIALS = [];
+// To go live: give an entry a `quote` and a `name` and drop `placeholder`. Mixed is fine —
+// real ones render as quotes, the rest keep waiting. When every entry is real, the "your
+// clients' words" band label disappears on its own.
+export const TESTIMONIALS = [
+  { placeholder: true, context: 'A buyer, on the viewing and the hand-over' },
+  { placeholder: true, context: 'A landlord, on letting and management' },
+  { placeholder: true, context: 'An off-plan buyer, on the payment plan' },
+];
 
 export const BUDGETS = [
   { value: '0-5',   label: 'Under KES 5M',     min: 0,  max: 5 },
