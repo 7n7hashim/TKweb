@@ -51,7 +51,19 @@ export const BRAND = {
   hours: ['Monday to Friday, 8:30 to 17:30', 'Saturday, 9:00 to 13:00'],
   social: {
     facebook: 'https://www.facebook.com/people/Evolve-Pearl-Estates/61594471690172/',
+    // The client asked (2026-12-05) to connect Instagram and TikTok. They have not given the
+    // handles and neither could be found from their own channels or a search, so these stay
+    // null: a guessed URL would send their buyers to a stranger's account. Paste the real
+    // profile URLs here and rebuild — the footer, contact page and JSON-LD sameAs all read
+    // this object and render whatever is set.
+    instagram: null,
+    tiktok: null,
   },
+
+  // Their own claim about their track record, given by the client on WhatsApp 2026-12-05.
+  // It is their figure, not ours, and it is not verifiable from any channel they publish —
+  // if it is wrong, change the number here and rebuild. Set to null to drop the band.
+  track: { deals: 989, label: 'Completed transactions', note: 'Sales, lettings and management hand-overs since the firm opened' },
   currency: 'KES',
   disclaimer: 'Prices, availability and specifications are subject to change. Images are for illustration.',
 };
@@ -110,6 +122,22 @@ export const THEME = {
 /* Budget bands for the search filters, in millions of KES. A listing matches a band when any
    of its unit prices falls inside it — not just its headline "from" price, or a development
    whose units run 7M to 40M would never appear under "25M and above". `max: null` = no ceiling. */
+// ---------------------------------------------------------------------------
+// TESTIMONIALS — real, attributable client quotes only.
+//
+// The client asked on 2026-12-05 for testimonials and said we could "just add some random
+// names with good reviews". We are not doing that: invented reviews under invented names are
+// fake reviews on a live commercial site, they are the one thing on here a buyer could call a
+// lie, and their own Facebook page currently reads "Not yet rated (0 reviews)", so there is
+// nothing to quote yet.
+//
+// The section is built and waiting. Add entries as the client supplies REAL ones — a name
+// they have permission to print, what the person actually said, and where it came from —
+// and the homepage band appears automatically. Leave the array empty and it does not render.
+//
+//   { quote: '…', name: 'A. Mwangi', role: 'Bought in Westlands, 2026', source: 'Google review' }
+export const TESTIMONIALS = [];
+
 export const BUDGETS = [
   { value: '0-5',   label: 'Under KES 5M',     min: 0,  max: 5 },
   { value: '5-15',  label: 'KES 5M \u2013 15M',    min: 5,  max: 15 },

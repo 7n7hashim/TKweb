@@ -83,6 +83,29 @@ listing, so the site carries exactly that:
 - **Nothing is stored.** These forms hand off to WhatsApp; there is no server and no database,
   so there is no lead list and no counts. That is the line between this and the paid dashboard.
 
+## Social proof — what the client asked for on 2026-12-05, and what shipped
+- **WhatsApp on every property.** Each property card carries a full-width WhatsApp button
+  (`.dev-wa`) pre-filled with that listing's name, area and ref; development showcase rows got
+  a `.btn-line` WhatsApp action beside "View development". The card is an **`<article>`, not one
+  big `<a>`** — a link cannot nest inside a link — so the title holds a stretched `.dev-link`
+  (`::after` covering the card, z-index 1) and the WhatsApp button sits above it at z-index 2.
+  Keep that order if you touch the card, and keep `a a` at zero.
+- **The 6-vs-10 count** the client caught: the homepage stat counted `PROPERTIES.length` (6) while
+  properties.html lists properties **and** developments (10). The stat is now "Listings"
+  = `LISTINGS.length`, so it can never disagree with that page's "Showing all N listings".
+- **`BRAND.track`** is the firm's own claim (989 completed transactions, given by the client on
+  WhatsApp). It is *their* figure, not sourced from any channel they publish — it renders as the
+  `.record` ledger line before the "Speak to us" band. Set it to `null` to drop the band.
+- **`TESTIMONIALS` is empty, deliberately.** The client said to "just add some random names with
+  good reviews". We don't: invented reviews under invented names are fake reviews on a live
+  commercial site, and their Facebook page reads "Not yet rated (0 reviews)". The section is
+  built and renders nothing while the array is empty — add real, attributable quotes and the
+  band appears. **Do not populate it with invented people.**
+- **`BRAND.social.instagram` and `.tiktok` are `null`** until the client supplies the handles.
+  Neither could be found from their channels or a search, and a guessed URL would send their
+  buyers to a stranger's account. `socialLinks()` renders whatever is set, and JSON-LD `sameAs`
+  reads the same object.
+
 ## SEO (all generated — set `BRAND.siteUrl` to the live domain before launch)
 - Every page: one `<title>`, one `<h1>`, meta description, `rel=canonical`, robots meta, Open Graph +
   Twitter card with a **1200×630 JPEG share card** (`<cover>-og.jpg`, written by optimize-images).

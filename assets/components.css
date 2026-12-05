@@ -66,14 +66,19 @@ picture { display: contents; }
 @media (min-width: 640px) { .dev-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .dev-grid { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
 
-.dev-card { display: flex; flex-direction: column; min-width: 0; text-decoration: none; color: inherit;
+.dev-card { position: relative; display: flex; flex-direction: column; min-width: 0; text-decoration: none; color: inherit;
   background: #F8FBF8; border: 1px solid rgba(36,67,59,0.10); border-radius: 8px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(0,30,72,0.06), 0 26px 52px -30px rgba(0,26,62,0.30);
   transition: transform 0.55s cubic-bezier(0.22,1,0.36,1), box-shadow 0.55s cubic-bezier(0.22,1,0.36,1); }
 .dev-card:hover { transform: translateY(-8px);
   box-shadow: 0 6px 14px rgba(0,30,72,0.10), 0 46px 92px -38px rgba(0,26,62,0.46); }
 .dev-card:active { transform: translateY(-3px); }
-.dev-card:focus-visible { outline: 2px solid #6F5A1C; outline-offset: 4px; }
+.dev-card:focus-within { transform: translateY(-8px); }
+.dev-link { color: inherit; text-decoration: none; outline: none; }
+/* The card is an <article> so it can hold a second link (WhatsApp). The title's link is
+   stretched over the whole card to keep the old click target, and takes the focus ring. */
+.dev-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 8px; }
+.dev-link:focus-visible::after { outline: 2px solid #6F5A1C; outline-offset: 4px; }
 
 .dev-media { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #1B352E; }
 .dev-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02);
@@ -118,6 +123,19 @@ picture { display: contents; }
   font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #24433B; }
 .dev-explore .arrow { transition: transform 0.45s cubic-bezier(0.22,1,0.36,1); }
 .dev-card:hover .dev-explore .arrow { transform: translateX(6px); }
+
+/* WhatsApp on every card — the client's own first channel, so it gets a real button rather
+   than an icon. Sits above the stretched title link, which is why it needs the z-index. */
+.dev-wa { position: relative; z-index: 2; margin-top: 18px; display: inline-flex; align-items: center;
+  justify-content: center; gap: 9px; width: 100%; padding: 13px 18px; border-radius: 6px;
+  background: #24433B; color: #fff; text-decoration: none;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  box-shadow: 0 12px 26px -16px rgba(27,53,46,0.65);
+  transition: background-color 0.3s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1); }
+.dev-wa svg { width: 16px; height: 16px; flex: none; }
+.dev-wa:hover { background: #1B352E; transform: translateY(-2px); }
+.dev-wa:active { transform: translateY(0); }
+.dev-wa:focus-visible { outline: 2px solid #6F5A1C; outline-offset: 3px; }
 
 /* Filtering — matching cards glide back in; hidden ones leave the flow */
 [data-dev-card].is-hidden { display: none; }
@@ -368,3 +386,39 @@ picture { display: contents; }
 }
 .no-anim .dev-img { transform: none; }
 .no-anim [data-dev-card].just-in { animation: none; }
+
+
+/* ============================================================
+   TRACK RECORD + TESTIMONIALS
+   The figure is the firm's own claim; the quotes render only when real ones exist.
+   ============================================================ */
+.record-head { max-width: 640px; }
+.record-title { font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; font-weight: 300;
+  font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -0.03em; color: #1B352E; }
+.record-title span { font-weight: 800; }
+.record-lead { margin-top: 14px; font-size: 16px; line-height: 1.7; color: #566B63; }
+
+/* A ledger line, not a hero numeral: figure, hairline, what it counts. */
+.record { margin-top: 38px; display: flex; flex-direction: column; gap: 18px;
+  border-top: 1px solid #CFDBCC; border-bottom: 1px solid #CFDBCC; padding: 28px 0; }
+@media (min-width: 640px) { .record { flex-direction: row; align-items: center; gap: 30px; } }
+.record-num { font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; font-weight: 800;
+  font-size: clamp(54px, 7vw, 86px); line-height: 0.92; letter-spacing: -0.045em; color: #24433B;
+  font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) { .record-body { border-left: 1px solid #CFDBCC; padding-left: 30px; } }
+.record-label { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #6F5A1C; }
+.record-note { margin-top: 8px; max-width: 42ch; font-size: 15px; line-height: 1.7; color: #566B63; }
+
+.quote-grid { margin-top: 36px; display: grid; gap: 20px; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .quote-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .quote-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+.quote-card { display: flex; flex-direction: column; gap: 18px; padding: 28px;
+  background: #F8FBF8; border: 1px solid rgba(36,67,59,0.10); border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0,30,72,0.06), 0 22px 44px -32px rgba(0,26,62,0.28); }
+.quote-text { flex: 1 1 auto; font-size: 16px; line-height: 1.75; color: #1B2A26; }
+.quote-text::before { content: '\201C'; }
+.quote-text::after { content: '\201D'; }
+.quote-by { display: flex; flex-direction: column; gap: 3px; padding-top: 16px; border-top: 1px solid #E4ECE2; }
+.quote-name { font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; font-weight: 800;
+  font-size: 14px; letter-spacing: -0.01em; color: #1B352E; }
+.quote-role { font-size: 13px; color: #566B63; }

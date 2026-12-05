@@ -12,7 +12,7 @@
  */
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import {
-  BRAND, LOCATIONS, REGIONS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES, BUDGETS,
+  BRAND, LOCATIONS, REGIONS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES, BUDGETS, TESTIMONIALS,
   waLink, count,
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
@@ -102,10 +102,11 @@ const ICON = {
   prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
   instagram: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none"/></svg>',
+  tiktok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v9.4a3.4 3.4 0 1 1-2.8-3.35"/><path d="M14 4a4.6 4.6 0 0 0 4.4 4.3"/></svg>',
   facebook: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V9a.5.5 0 0 1 .5-.5Z"/></svg>',
   linkedin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 10.5V16M8 7.6v.3M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1 1 2.1 2.6V16"/></svg>',
 };
-const SOCIAL_LABEL = { instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn' };
+const SOCIAL_LABEL = { instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn', tiktok: 'TikTok' };
 
 /* ---------- brand lockup ---------- */
 export function lockup(where = 'header') {
@@ -351,10 +352,14 @@ export function projCard(l) {
           </a>`;
 }
 
-/* Every property and development: image, status, type, location, three figures, price. */
+/* Every property and development: image, status, type, location, three figures, price,
+   and its own WhatsApp button (the client asked for one on every property, 2026-12-05).
+   The card is an <article>, not one big <a>: a link cannot be nested inside a link, so the
+   title carries a stretched link that covers the card and the WhatsApp button sits above it. */
 export function propCard(l, i = 0, { reveal = true } = {}) {
   const im = img(l, l.images.cover);
-  return `<a href="listing-${l.slug}.html" class="dev-card" data-dev-card data-purpose="${purposeKey(l)}" data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''} aria-label="${esc(l.name)}, ${esc(l.type)} in ${esc(locLabel(l))} — ${esc(l.price.label)}. View the ${ctaWord(l)}.">
+  const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
+  return `<article class="dev-card" data-dev-card data-purpose="${purposeKey(l)}" data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
           <div class="dev-media">
             <img class="dev-img" src="${src(im, 640)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
             <span class="card-badge" data-tone="${tone(l)}">${esc(l.status)}</span>
@@ -364,7 +369,7 @@ export function propCard(l, i = 0, { reveal = true } = {}) {
               <span class="dev-status"><i aria-hidden="true"></i>${esc(l.type)} &middot; ${esc(locLabel(l))}</span>
               <span class="dev-open" aria-hidden="true">${ICON.arrowUp}</span>
             </div>
-            <h3 class="dev-name">${esc(l.name)}</h3>
+            <h3 class="dev-name"><a class="dev-link" href="listing-${l.slug}.html" aria-label="${esc(l.name)}, ${esc(l.type)} in ${esc(locLabel(l))} — ${esc(l.price.label)}. View the ${ctaWord(l)}.">${esc(l.name)}</a></h3>
             <p class="dev-loc">${ICON.pin}${esc(l.address)}</p>
             <div class="dev-divider" aria-hidden="true"></div>
             ${spec(l.facts, { variant: 'light', compact: true })}
@@ -372,8 +377,9 @@ export function propCard(l, i = 0, { reveal = true } = {}) {
               <p class="dev-price">${esc(l.price.label)}</p>
               <span class="dev-explore">View ${ctaWord(l)} <span class="arrow" aria-hidden="true">&#10230;</span></span>
             </div>
+            <a class="dev-wa" href="${wa}" target="_blank" rel="noopener" aria-label="Ask about ${esc(l.name)} on WhatsApp">${ICON.chat}Ask about this on WhatsApp</a>
           </div>
-        </a>`;
+        </article>`;
 }
 
 /* Developments page: one wide showcase row per development, with its build progress. */
@@ -403,6 +409,7 @@ export function devShowcase(l, i) {
             </dl>
             <div class="show-actions">
               <a href="listing-${l.slug}.html" class="btn-navy">View development ${ICON.arrow}</a>
+              <a href="${waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `)}" target="_blank" rel="noopener" class="btn-line" aria-label="Ask about ${esc(l.name)} on WhatsApp">${ICON.chat}WhatsApp</a>
               <a href="contact.html?intent=development&amp;listing=${l.slug}#enquire" class="rule-link inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-forest" data-enquire-open data-development="${esc(l.name)}">Register interest <span class="arrow" aria-hidden="true">&#10230;</span></a>
             </div>
           </div>
@@ -806,11 +813,52 @@ function stats() {
           <p class="stat-cap">${cap}</p>
         </a>`;
   return [
-    card('properties.html', 'Properties', PROPERTIES.length, 'Homes, land and offices for sale and to let', ICON.home, 0),
+    // Counts every card the properties page shows (properties + developments), so this figure
+    // and that page's own "Showing all N listings" can never disagree — the client caught them
+    // saying 6 and 10 on 2026-12-05.
+    card('properties.html', 'Listings', LISTINGS.length, 'Homes, land and offices for sale and to let', ICON.home, 0),
     card('developments.html', 'Developments', DEVELOPMENTS.length, `${DEVELOPMENTS.reduce((n, l) => n + l.units.length, 0)} home ${DEVELOPMENTS.reduce((n, l) => n + l.units.length, 0) === 1 ? 'type' : 'types'} to choose from`, ICON.crane, 1),
     card(`listing-${cheapest.slug}.html`, 'Homes from', `<small>${BRAND.currency}</small>${cheapest.price.num}${cheapest.price.unit}`, esc(`${cheapest.name}, ${locLabel(cheapest)}`), ICON.tag, 2),
     card('contact.html#areas', 'Areas', Object.keys(LOCATIONS).length, `Across ${Object.values(REGIONS).join(' and ').replace('The ', 'the ')}, with one number to call`, ICON.pin, 3, true),
   ].join('\n\n        ');
+}
+
+/* ---------- track record + testimonials ----------
+   The figure is the client's own claim (BRAND.track), the quotes are real ones only
+   (TESTIMONIALS, empty until they supply them). With neither, nothing renders. */
+function trust() {
+  const t = BRAND.track;
+  const quotes = (TESTIMONIALS || []).filter((q) => q && q.quote && q.name);
+  if (!t && !quotes.length) return '';
+
+  const record = t ? `<div class="record" data-reveal>
+          <p class="record-num">${esc(String(t.deals))}</p>
+          <div class="record-body">
+            <p class="record-label">${esc(t.label)}</p>
+            ${t.note ? `<p class="record-note">${esc(t.note)}</p>` : ''}
+          </div>
+        </div>` : '';
+
+  const said = quotes.length ? `<div class="quote-grid">
+        ${quotes.map((q, i) => `<figure class="quote-card" data-reveal${i ? ` style="--reveal-delay:${i * 90}ms"` : ''}>
+          <blockquote class="quote-text">${esc(q.quote)}</blockquote>
+          <figcaption class="quote-by">
+            <span class="quote-name">${esc(q.name)}</span>
+            ${q.role ? `<span class="quote-role">${esc(q.role)}</span>` : ''}
+          </figcaption>
+        </figure>`).join('\n        ')}
+      </div>` : '';
+
+  return `<section class="bg-limestone" aria-labelledby="record-heading">
+    <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
+      <div class="record-head" data-reveal>
+        <h2 id="record-heading" class="record-title">Hand-overs, <span>not just listings</span></h2>
+        <p class="record-lead">${esc(BRAND.name)} has been placing buyers and tenants in Nairobi property since the firm opened.</p>
+      </div>
+      ${record}
+      ${said}
+    </div>
+  </section>`;
 }
 
 /* ---------- options for the search forms ---------- */
@@ -875,6 +923,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   inject('index.html', 'proj-cards', '\n' + DEVELOPMENTS.filter((l) => l.featured).map(projCard).join('\n\n          ') + '\n');
   inject('index.html', 'prop-cards', '\n' + PROPERTIES.filter((l) => l.featured).slice(0, 6).map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
   inject('index.html', 'stats', '\n' + stats() + '\n');
+  inject('index.html', 'trust', '\n' + trust() + '\n');
   inject('properties.html', 'search-locations', '\n                  ' + locationOptions() + '\n                  ');
   inject('properties.html', 'search-types', '\n                  ' + typeOptions() + '\n                  ');
   inject('properties.html', 'search-budgets', '\n                  ' + budgetOptions() + '\n                  ');
