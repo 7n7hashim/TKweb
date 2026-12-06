@@ -1,6 +1,8 @@
 # Build-time only — the deployment is the generated static site, nothing else.
+# scripts/ and package.json are NOT ignored: Vercel runs `npm run vercel-build`, which is the
+# generator, so the dashboard's Publish (a commit to scripts/content.json) actually rebuilds the
+# pages. Without them the push would redeploy the previous HTML unchanged.
 node_modules
-scripts
 .claude
 .agents
 .superpowers
@@ -14,8 +16,6 @@ verify-pages.mjs
 optimize-images.mjs
 measure-load.mjs
 fetch-fonts.mjs
-package.json
-package-lock.json
 CLAUDE.md
 README.md
 .DS_Store
