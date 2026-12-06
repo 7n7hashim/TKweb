@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/build-pages.mjs && npx tailwindcss -i assets/tw-input.css -o assets/tailwind.css --minify",
+  "installCommand": "npm install --no-audit --no-fund",
+  "outputDirectory": ".",
+  "cleanUrls": false,
+  "trailingSlash": false
+}
