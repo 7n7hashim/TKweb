@@ -1,6 +1,9 @@
 {
- "listings": {},
+ "listings": {
+  "luckinn-ivy-residence": {
+   "status": "Completing in December 2026"
+  }
+ },
  "removed": [],
- "note": "Written by the dashboard (dashboard/server.mjs). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over the listings in site-data.mjs; 'added' holds whole listings created in the dashboard; 'removed' hides a slug from the site without deleting it.",
  "added": []
 }
