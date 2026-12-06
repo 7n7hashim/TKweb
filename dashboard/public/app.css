@@ -150,3 +150,18 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
 .sheet .step { font-size: 13.5px; font-weight: 700; font-family: var(--display); }
 .sheet .step[data-ok="false"] { color: var(--warn); }
 .sheet form { display: flex; justify-content: flex-end; }
+
+/* ---------- add a property ---------- */
+.add-btn { display: block; width: calc(100% - 28px); margin: 4px 14px 12px; padding: 11px;
+  border: 1px dashed rgba(36,67,59,.35); border-radius: 6px; color: var(--forest);
+  font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  transition: border-color .25s ease, background-color .25s ease; }
+.add-btn:hover { border-color: var(--forest); background: rgba(195,164,86,.12); }
+.add-btn:focus-visible { outline: 2px solid var(--goldtext); outline-offset: 2px; }
+
+/* a listing created here but with no photograph yet: kept off the site until it has one */
+.side li .draft-tag { color: var(--goldtext); }
+.draft-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; padding: 14px 16px;
+  background: rgba(195,164,86,.14); border: 1px solid rgba(195,164,86,.45); border-radius: 7px;
+  font-size: 13.5px; color: var(--ink); }
+.draft-note strong { font-size: 13.5px; }

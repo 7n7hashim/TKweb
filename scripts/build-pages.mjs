@@ -75,16 +75,28 @@ const typeKey = (l) => {
   return 'apartment';
 };
 export const TYPE_FILTERS = [['apartment', 'Apartments'], ['house', 'Houses & villas'], ['penthouse', 'Penthouses'], ['office', 'Offices & commercial'], ['land', 'Land']];
-const maxBeds = (l) => Math.max(0, ...String(l.beds || '0').match(/\d+/g).map(Number));
+// `|| []` matters: land and commercial listings can carry a bed count with no digits in it
+const maxBeds = (l) => Math.max(0, ...(String(l.beds || '0').match(/\d+/g) || ['0']).map(Number));
 /* Cheapest and dearest price a listing actually offers, in millions of KES, for the budget
    filter. A development's headline price is its "from" figure, so a block whose units run
    7M to 40M would be invisible above 25M if we filtered on that alone — read the unit table
    where there is one, and fall back to the headline price where there is not. */
+// BUDGETS are in millions, so every figure has to reach this in millions. A unit price string
+// carries its own unit ("KES 250K a month"); the headline price carries it in price.unit. Until
+// the dashboard could create listings everything on the site was in M and this never mattered —
+// without it a 250K rental reads as 250M and lands in the top budget band.
+const inMillions = (n, unit) => (/^k$/i.test(unit || '') ? n / 1000 : n);
+const unitOf = (s) => (/\d\s*k\b/i.test(s) ? 'K' : 'M');
 const priceRange = (l) => {
-  const nums = (l.units || []).map((u) => parseFloat(String(u.price || '').replace(/[^\d.]/g, '')))
+  const nums = (l.units || [])
+    .map((u) => {
+      const str = String(u.price || '');
+      const n = parseFloat(str.replace(/[^\d.]/g, ''));
+      return Number.isFinite(n) && n > 0 ? inMillions(n, unitOf(str)) : NaN;
+    })
     .filter((n) => Number.isFinite(n) && n > 0);
   const head = parseFloat(l.price.num);
-  if (Number.isFinite(head)) nums.push(head);
+  if (Number.isFinite(head)) nums.push(inMillions(head, l.price.unit));
   return nums.length ? [Math.min(...nums), Math.max(...nums)] : [0, 0];
 };
 const ctaWord = (l) => (isDev(l) ? 'development' : l.category === 'land' ? 'plot' : l.category === 'commercial' ? 'space' : 'property');
@@ -733,7 +745,7 @@ export function listingPage(l) {
       <div class="welcome-grid">
         <div data-reveal>
           <p class="wel-eyebrow">${esc(locLabel(l))} &middot; ${esc(l.status)}</p>
-          <h2 class="wel-title">${esc(l.headline[0])} <span>${esc(l.headline[1])}</span></h2>
+          <h2 class="wel-title">${esc(l.headline[0])}${l.headline[1] ? ` <span>${esc(l.headline[1])}</span>` : ''}</h2>
           <div class="wel-rule" aria-hidden="true"></div>
           <p class="wel-lead">${esc(l.intro)}</p>
           ${l.about.map((p) => `<p class="wel-lead">${esc(p)}</p>`).join('\n          ')}

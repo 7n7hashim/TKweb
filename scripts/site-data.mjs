@@ -590,7 +590,14 @@ const EDITS = (() => {
   catch { return { listings: {}, removed: [] }; }
 })();
 
-export const LISTINGS = BASE_LISTINGS
+/* A listing created in the dashboard before it has a photograph is a DRAFT: the generator
+   dereferences images.cover without guarding, and a card with no picture looks broken anyway.
+   It stays in content.json and stays visible in the dashboard, marked as not yet on the site;
+   it joins the site the moment a cover photo is set. */
+const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
+
+export const LISTINGS = [...BASE_LISTINGS, ...(EDITS.added || [])]
+  .filter(ready)
   .filter((l) => !(EDITS.removed || []).includes(l.slug))
   .map((l) => {
     const e = (EDITS.listings || {})[l.slug];

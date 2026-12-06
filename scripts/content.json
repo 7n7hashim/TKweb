@@ -1,5 +1,6 @@
 {
-  "listings": {},
-  "removed": [],
-  "note": "Written by the dashboard (dashboard/server.mjs). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over LISTINGS in site-data.mjs; 'removed' hides a slug without deleting it from site-data.mjs."
+ "listings": {},
+ "removed": [],
+ "note": "Written by the dashboard (dashboard/server.mjs). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over the listings in site-data.mjs; 'added' holds whole listings created in the dashboard; 'removed' hides a slug from the site without deleting it.",
+ "added": []
 }

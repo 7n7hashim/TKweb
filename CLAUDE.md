@@ -237,8 +237,21 @@ listing, so the site carries exactly that:
 - Guards: a photo in use cannot be deleted (it names the listing), JOBS photos cannot be deleted
   there at all, the main photo cannot be removed before another is promoted, `/api/listing`
   accepts only the fields the dashboard owns, and uploads are never upscaled.
+- **Creating a listing** is in the dashboard: `buildListing()` in `dashboard/server.mjs` fills
+  EVERY field the generator dereferences from the handful the form asks for (the generator
+  guards almost nothing, so a half-filled listing breaks the build rather than rendering oddly).
+  New listings live in `content.json` under `added`, and are edited **in place** there, not
+  through the overrides layer — two copies of the same field would drift.
+- **A created listing with no cover photo is a DRAFT**: `ready()` in site-data.mjs keeps it off
+  the site (`images.cover` is dereferenced unguarded, and a pictureless card looks broken), while
+  the dashboard still lists it as "Needs a photograph". Uploading a cover promotes it.
+  `/api/listing` therefore has to look in `added` as well as `LISTINGS`, or a draft could never
+  be given the photo that would promote it.
+- **Prices must reach `priceRange()` in millions.** `BUDGETS` are in millions; `inMillions()`
+  divides a `K` figure by 1000. Before the dashboard could create listings everything was in M
+  and this never mattered — without it a 250K rental reads as 250M and lands in the top band.
 - Before a client relies on it: sessions are in memory, there is one shared password and no audit
-  trail, and creating a brand-new listing is still a `site-data.mjs` edit.
+  trail.
 
 ## Local Server
 - `PORT=3002 node serve.mjs`, or the `site` config in `.claude/launch.json`.

@@ -22,6 +22,11 @@ one before this is on any host that is not your own machine.
   site serves (3:2 card, 1080:920 gallery, 4:5 portrait), as WebP *and* AVIF, plus the 1200×630
   JPEG that WhatsApp and Facebook show in a link preview. Set which is the main photo, which are
   in the gallery, and write the alt text for each.
+- **Add a property** — name and price are the only two things it cannot work out for you;
+  everything else has a sensible default you can change afterwards. A new listing stays **off the
+  website until it has a photograph** (it shows as "Needs a photograph" in the list), because a
+  card with no picture looks broken. Upload a cover and it goes live at the next Publish.
+  Listings created here can also be **deleted outright**; the hand-authored ones only hide.
 - **Hide a listing** — takes its page and every card off the site without deleting anything. It
   moves to the bottom of the list, and one tap puts it back.
 - **Publish** — rebuilds every page and the stylesheet, and shows what each step said.
@@ -72,5 +77,7 @@ unchanged.
   move to a signed cookie or KV before there are several.
 - One shared password, no per-person accounts and no audit trail of who changed what.
 - No undo beyond "undo my changes" per listing, which reverts to `site-data.mjs` wholesale.
-- Adding a brand-new listing still happens in `site-data.mjs` — the dashboard edits the ten that
-  exist and manages their photos. Full create is the next piece.
+- A created listing gets sensible defaults for the fields the form does not ask for (`about`,
+  `features`, `nearby`, `units` for a development). They are empty or derived from the
+  description, so those sections on its page are thin until someone fills them in — in
+  `content.json` under `added`, or by us.

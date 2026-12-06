@@ -53,10 +53,82 @@ const AVIF = { quality: 52, effort: 5 };
 /* ---------- small io ---------- */
 const readJson = (p, fallback) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return fallback; } };
 const writeJson = (p, v) => writeFileSync(p, JSON.stringify(v, null, 1) + '\n');
-const content = () => { const c = readJson(CONTENT, {}); c.listings ||= {}; c.removed ||= []; return c; };
+const content = () => { const c = readJson(CONTENT, {}); c.listings ||= {}; c.removed ||= []; c.added ||= []; return c; };
 const upManifest = () => readJson(UP_MANIFEST, {});
 
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
+/* ---------- building a brand-new listing ----------
+   The generator dereferences a lot of a listing without guarding, so a half-filled one breaks
+   the build rather than rendering oddly. This fills EVERY field it reads, from the handful the
+   form actually asks for. Anything derived is marked so, and the agency can edit it afterwards
+   like any other listing. */
+const LOCATION_KEYS = ['westlands', 'kilimani', 'lavington', 'kileleshwa', 'upper-hill', 'karen', 'syokimau'];
+const TYPES = {
+  apartment: { label: 'Apartment', plural: 'Apartments', category: 'residential' },
+  house: { label: 'House', plural: 'Houses', category: 'residential' },
+  penthouse: { label: 'Penthouse', plural: 'Penthouses', category: 'residential' },
+  office: { label: 'Office', plural: 'Offices', category: 'commercial' },
+  land: { label: 'Land', plural: 'Land', category: 'land' },
+};
+
+function buildListing(form, existingSlugs) {
+  const name = String(form.name || '').trim();
+  if (!name) throw new Error('Give the property a name.');
+
+  const typeKey = TYPES[form.type] ? form.type : 'apartment';
+  const t = TYPES[typeKey];
+  const kind = form.kind === 'development' ? 'development' : 'property';
+  const purpose = form.purpose === 'rent' ? 'rent' : 'sale';
+  const location = LOCATION_KEYS.includes(form.location) ? form.location : 'westlands';
+
+  let slug = slugify(name);
+  if (!slug) throw new Error('That name has no letters or numbers in it.');
+  let n = 2; const base = slug;
+  while (existingSlugs.includes(slug)) slug = `${base}-${n++}`;
+
+  const num = String(form.priceNum || '').replace(/[^\d.]/g, '');
+  if (!num || !(parseFloat(num) > 0)) throw new Error('Give the price as a number, for example 18.2.');
+  const unit = ['M', 'K', ''].includes(form.priceUnit) ? form.priceUnit : 'M';
+  const label = String(form.priceLabel || '').trim() || `KES ${num}${unit}${purpose === 'rent' ? ' a month' : ''}`;
+
+  const beds = String(form.beds ?? '').trim() || '0';
+  const baths = String(form.baths ?? '').trim() || '0';
+  const area = String(form.area ?? '').trim();
+  const intro = String(form.intro || '').trim()
+    || `${t.label} ${purpose === 'rent' ? 'to let' : 'for sale'} in ${location.replace(/-/g, ' ')}, Nairobi.`;
+
+  // three figures for the spec strip; land and offices have no bedrooms to show
+  const facts = t.category === 'residential'
+    ? [[beds, 'BR', beds === '1' ? 'bedroom' : 'bedrooms'], [baths, '', baths === '1' ? 'bathroom' : 'bathrooms'], [area || '—', '', area ? 'm²' : 'area on request']]
+    : [[area || '—', '', area ? 'm²' : 'area on request'], ['', '', t.label], [num, unit, purpose === 'rent' ? 'a month' : 'asking']];
+
+  const l = {
+    slug, kind, name,
+    purpose, type: kind === 'development' ? t.plural : t.label,
+    category: t.category,
+    location,
+    address: String(form.address || '').trim() || `${location.replace(/-/g, ' ')}, Nairobi`,
+    status: String(form.status || '').trim() || (purpose === 'rent' ? 'To let' : 'For sale'),
+    featured: !!form.featured,
+    ref: String(form.ref || '').trim().toUpperCase() || `EP-${String(Date.now()).slice(-5)}`,
+    intro,
+    // the listing page sets the second part in heavy weight, so it needs two
+    headline: [name.split(/[,—–-]/)[0].trim() || name, `in ${location.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}.`],
+    about: [intro],
+    price: { label, num, unit, note: purpose === 'rent' ? 'a month' : 'asking price', ...(kind === 'development' ? { from: true } : {}) },
+    beds, baths, area: area || '—', areaUnit: 'm²',
+    facts,
+    nearby: [],
+    images: { cover: null, gallery: [] },
+    alt: {},
+    createdInDashboard: true,
+  };
+
+  if (kind === 'development') { l.units = []; l.highlights = []; l.amenities = []; l.completion = l.status; }
+  else { l.tenure = purpose === 'rent' ? 'Rental' : 'Sale'; l.features = []; }
+  return l;
+}
 
 /* ---------- sessions ---------- */
 const sessions = new Set();
@@ -198,14 +270,21 @@ createServer(async (req, res) => {
       const c = content();
       const man = { ...readJson(join(ROOT, 'brand_assets/optimized/manifest.json'), {}), ...upManifest() };
       const up = upManifest();
+      // drafts are created-but-photoless, so site-data.mjs keeps them off the site — but the
+      // dashboard must still show them, or they would be invisible and unfinishable
+      const live = LISTINGS.map((l) => l.slug);
+      const all = [...LISTINGS, ...c.added.filter((l) => !live.includes(l.slug))];
       return json(res, 200, {
-        listings: LISTINGS.map((l) => ({
+        listings: all.map((l) => ({
           slug: l.slug, name: l.name, kind: l.kind, type: l.type, location: l.location,
           address: l.address, status: l.status, featured: !!l.featured, ref: l.ref,
           price: l.price, intro: l.intro, images: l.images, alt: l.alt || {},
           edited: !!c.listings[l.slug],
+          mine: c.added.some((a) => a.slug === l.slug),
+          draft: !live.includes(l.slug),
         })),
         removed: c.removed,
+        options: { locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
         photos: Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({
           key: k, dir: up[k] ? 'uploads' : 'optimized', uploaded: !!up[k], w: man[k].w, h: man[k].h,
         })),
@@ -217,20 +296,51 @@ createServer(async (req, res) => {
       const patch = JSON.parse((await body(req)).toString('utf8') || '{}');
       const { slug } = patch;
       if (!slug) return json(res, 400, { error: 'Which listing?' });
-      const { LISTINGS } = await listings();
-      const base = LISTINGS.find((l) => l.slug === slug);
-      if (!base) return json(res, 404, { error: 'No listing with that reference.' });
-
       const c = content();
-      const cur = c.listings[slug] || {};
-      const next = { ...cur };
+      const mine = c.added.find((l) => l.slug === slug);
+      const { LISTINGS } = await listings();
+      // a listing the dashboard created may be a draft, so it is not in LISTINGS yet
+      if (!mine && !LISTINGS.some((l) => l.slug === slug)) return json(res, 404, { error: 'No listing with that reference.' });
+
       // only the fields the dashboard owns — never a blind merge of whatever was posted
-      for (const f of ['status', 'intro', 'featured', 'images', 'alt', 'price']) {
-        if (patch[f] !== undefined) next[f] = patch[f];
+      const FIELDS = ['status', 'intro', 'featured', 'images', 'alt', 'price'];
+      if (mine) {
+        // edit the created listing in place; an overrides layer on top of it would be a
+        // second copy of the same fields and they would drift
+        for (const f of FIELDS) if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
+        if (patch.price) mine.price = { ...mine.price, ...patch.price };
+      } else {
+        const next = { ...(c.listings[slug] || {}) };
+        for (const f of FIELDS) if (patch[f] !== undefined) next[f] = patch[f];
+        c.listings[slug] = next;
       }
-      c.listings[slug] = next;
       writeJson(CONTENT, c);
-      return json(res, 200, { ok: true, slug, saved: Object.keys(next) });
+      return json(res, 200, { ok: true, slug, draft: !!(mine && !(mine.images && mine.images.cover)) });
+    }
+
+    /* --- create a brand-new listing --- */
+    if (path === '/api/listing/create' && req.method === 'POST') {
+      const form = JSON.parse((await body(req)).toString('utf8') || '{}');
+      const { LISTINGS } = await listings();
+      const c = content();
+      const taken = [...LISTINGS.map((l) => l.slug), ...c.added.map((l) => l.slug), ...c.removed];
+      const l = buildListing(form, taken);
+      c.added.push(l);
+      writeJson(CONTENT, c);
+      return json(res, 200, { ok: true, slug: l.slug, listing: l });
+    }
+
+    /* --- delete a listing the dashboard created (the hand-authored ones only hide) --- */
+    if (path === '/api/listing/delete' && req.method === 'POST') {
+      const { slug } = JSON.parse((await body(req)).toString('utf8') || '{}');
+      const c = content();
+      const at = c.added.findIndex((l) => l.slug === slug);
+      if (at < 0) return json(res, 400, { error: 'That listing was not created here, so it can only be hidden.' });
+      c.added.splice(at, 1);
+      delete c.listings[slug];
+      c.removed = c.removed.filter((s) => s !== slug);
+      writeJson(CONTENT, c);
+      return json(res, 200, { ok: true });
     }
 
     /* --- revert one listing to what site-data.mjs says --- */

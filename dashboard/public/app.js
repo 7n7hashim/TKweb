@@ -58,10 +58,11 @@
   }
 
   function renderList() {
-    $('[data-count]').textContent = `${data.listings.length} live`;
+    const drafts = data.listings.filter((l) => l.draft).length;
+    $('[data-count]').textContent = `${data.listings.length - drafts} live${drafts ? `, ${drafts} to finish` : ''}`;
     $('[data-list]').innerHTML = data.listings.map((l) => `
       <li><button type="button" data-open="${esc(l.slug)}" aria-current="${l.slug === current}">
-        <em>${l.kind === 'development' ? 'Development' : 'Property'}${l.edited ? ' · edited' : ''}</em>
+        <em class="${l.draft ? 'draft-tag' : ''}">${l.draft ? 'Needs a photograph' : (l.kind === 'development' ? 'Development' : 'Property') + (l.edited ? ' · edited' : '')}</em>
         <strong>${esc(l.name)}</strong>
         <span>${esc(l.price && l.price.label || '')}</span>
       </button></li>`).join('') +
@@ -92,11 +93,15 @@
           <p>${esc(l.type)} · ${esc(l.address)} · reference ${esc(l.ref)}</p>
         </div>
         <div class="head-actions">
-          <a class="ghost" href="/../listing-${esc(l.slug)}.html" target="_blank" rel="noopener">View on the site</a>
-          ${l.edited ? '<button type="button" class="ghost" data-revert>Undo my changes</button>' : ''}
-          <button type="button" class="danger" data-hide>Hide from the website</button>
+          ${l.draft ? '' : `<a class="ghost" href="/../listing-${esc(l.slug)}.html" target="_blank" rel="noopener">View on the site</a>`}
+          ${l.edited && !l.mine ? '<button type="button" class="ghost" data-revert>Undo my changes</button>' : ''}
+          ${l.draft ? '' : '<button type="button" class="danger" data-hide>Hide from the website</button>'}
+          ${l.mine ? '<button type="button" class="danger" data-delete>Delete for good</button>' : ''}
         </div>
       </div>
+      ${l.draft ? `<div class="draft-note"><div><strong>Not on the website yet.</strong>
+        Add a photograph below and press Save — it goes live at the next Publish. Until then
+        nobody can see it.</div></div>` : ''}
 
       <section class="card">
         <h3>Price and availability</h3>
@@ -220,6 +225,11 @@
         try { await api('/listing/revert', { slug: l.slug }); markDirty(l.slug); toast('Reverted.'); await load(); }
         catch (ex) { toast(ex.message, 'bad'); }
       }
+      if (b.hasAttribute('data-delete')) {
+        if (!confirm(`Delete "${l.name}" completely? This one was created here, so it is gone for good — not just hidden.`)) return;
+        try { await api('/listing/delete', { slug: l.slug }); markDirty(l.slug); current = null; toast('Deleted.'); await load(); $('[data-pane]').innerHTML = '<p class="empty">Choose a property on the left.</p>'; }
+        catch (ex) { toast(ex.message, 'bad'); }
+      }
       if (b.hasAttribute('data-hide')) {
         if (!confirm(`Take "${l.name}" off the website? Its page and all its cards disappear. You can put it back from the list.`)) return;
         try { await api('/listing/visibility', { slug: l.slug, hidden: true }); markDirty(l.slug); current = null; toast('Hidden. Press Publish to update the website.'); await load(); }
@@ -252,6 +262,118 @@
     ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
     drop.addEventListener('drop', (e) => upload(e.dataTransfer.files[0]));
   }
+
+  /* ---------- add a property ---------- */
+  const LOC_LABEL = (k) => k.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+  function renderNew() {
+    current = null;
+    renderList();
+    const o = data.options || { locations: [], types: [] };
+    $('[data-pane]').innerHTML = `
+      <div class="head">
+        <div>
+          <h2>Add a property</h2>
+          <p>Fill in what you know. Everything here can be changed afterwards.</p>
+        </div>
+      </div>
+
+      <section class="card">
+        <h3>The basics</h3>
+        <p class="hint">The name and the price are the only two we cannot work out for you.</p>
+        <div class="grid two">
+          <label class="field"><span>Name</span>
+            <input data-n="name" placeholder="Ivy Myst Residence" required />
+            <small>As it should read on the card and the page heading.</small>
+          </label>
+          <label class="field"><span>Where it is</span>
+            <select data-n="location">${o.locations.map((k) => `<option value="${k}">${esc(LOC_LABEL(k))}</option>`).join('')}</select>
+          </label>
+        </div>
+        <div class="grid three" style="margin-top:14px">
+          <label class="field"><span>What it is</span>
+            <select data-n="type">${o.types.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select>
+          </label>
+          <label class="field"><span>For sale or to let</span>
+            <select data-n="purpose"><option value="sale">For sale</option><option value="rent">To let</option></select>
+          </label>
+          <label class="field"><span>One home, or a whole development</span>
+            <select data-n="kind"><option value="property">A single property</option><option value="development">A development</option></select>
+          </label>
+        </div>
+        <label class="field" style="margin-top:14px"><span>Street address</span>
+          <input data-n="address" placeholder="Mandera Road, Kileleshwa, Nairobi" />
+          <small>Leave it blank and we will just say the area.</small>
+        </label>
+      </section>
+
+      <section class="card">
+        <h3>Price</h3>
+        <div class="grid three">
+          <label class="field"><span>Figure</span>
+            <input data-n="priceNum" placeholder="12.5" inputmode="decimal" required />
+            <small>Numbers only. The budget filter sorts on this.</small>
+          </label>
+          <label class="field"><span>Unit</span>
+            <select data-n="priceUnit"><option value="M">Millions (M)</option><option value="K">Thousands (K)</option><option value="">None</option></select>
+          </label>
+          <label class="field"><span>Price shown</span>
+            <input data-n="priceLabel" placeholder="From KES 12.5M" />
+            <small>Leave blank and we write it for you.</small>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>The home</h3>
+        <div class="grid three">
+          <label class="field"><span>Bedrooms</span><input data-n="beds" placeholder="2" inputmode="numeric" /></label>
+          <label class="field"><span>Bathrooms</span><input data-n="baths" placeholder="2" inputmode="numeric" /></label>
+          <label class="field"><span>Area in m²</span><input data-n="area" placeholder="120" inputmode="decimal" /></label>
+        </div>
+        <div class="grid two" style="margin-top:14px">
+          <label class="field"><span>Status</span>
+            <input data-n="status" placeholder="Off-plan" />
+            <small>The badge on the photograph. Blank uses "For sale" or "To let".</small>
+          </label>
+          <div class="field"><span>On the homepage</span>
+            <label class="check"><input type="checkbox" data-n="featured" /> Show among the featured properties</label>
+          </div>
+        </div>
+        <label class="field" style="margin-top:14px"><span>Description</span>
+          <textarea data-n="intro" rows="3" placeholder="What someone should know in one or two sentences."></textarea>
+        </label>
+      </section>
+
+      <div class="draft-note">
+        <div><strong>Photographs come next.</strong> Once this is created you will land on its page
+        and can add them. It stays off the website until it has at least one.</div>
+      </div>
+
+      <div class="head-actions" style="margin-top:22px">
+        <button type="button" class="primary" data-create>Create it</button>
+        <button type="button" class="ghost" data-cancel>Cancel</button>
+      </div>`;
+
+    const pane = $('[data-pane]');
+    pane.querySelector('[data-cancel]').addEventListener('click', () => {
+      $('[data-pane]').innerHTML = '<p class="empty">Choose a property on the left.</p>';
+    });
+    pane.querySelector('[data-create]').addEventListener('click', async (e) => {
+      const form = {};
+      pane.querySelectorAll('[data-n]').forEach((el) => { form[el.dataset.n] = el.type === 'checkbox' ? el.checked : el.value; });
+      e.currentTarget.disabled = true;
+      try {
+        const r = await api('/listing/create', form);
+        markDirty(r.slug);
+        toast('Created. Add a photograph and it goes on the website.');
+        await load();
+        renderOne(r.slug);
+      } catch (ex) { toast(ex.message, 'bad'); e.currentTarget.disabled = false; }
+    });
+  }
+
+  $('[data-new]').addEventListener('click', renderNew);
 
   /* ---------- list navigation ---------- */
   $('[data-list]').addEventListener('click', async (e) => {
