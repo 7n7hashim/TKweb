@@ -21,27 +21,37 @@ const V = 'ep4'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const MANIFEST = JSON.parse(readFileSync('brand_assets/optimized/manifest.json', 'utf8'));
-const imgPath = (slug, w) => `brand_assets/optimized/${slug}-${w}.webp`;
+// Two image sources, merged. `brand_assets/optimized` is written by optimize-images.mjs from
+// JOBS; `brand_assets/uploads` is written by the dashboard when the agency uploads a photo.
+// They are kept apart because optimize-images.mjs deletes every file in ITS folder that it did
+// not write — an upload living there would vanish on the next run. Each entry carries its own
+// `dir`, so a photo's origin never has to be guessed downstream.
+const readManifest = (dir) => {
+  try { return JSON.parse(readFileSync(`brand_assets/${dir}/manifest.json`, 'utf8')); }
+  catch { return {}; }
+};
+const tag = (man, dir) => Object.fromEntries(Object.entries(man).map(([k, v]) => [k, { ...v, dir }]));
+const MANIFEST = { ...tag(readManifest('optimized'), 'optimized'), ...tag(readManifest('uploads'), 'uploads') };
+const imgPath = (im, w) => `brand_assets/${im.dir || 'optimized'}/${im.slug}-${w}.webp`;
 const img = (l, name) => {
   const m = MANIFEST[name];
-  if (!m) throw new Error(`${l ? l.slug : '?'}: image "${name}" is not in manifest.json — run optimize-images.mjs`);
-  return { slug: name, widths: m.widths, w: m.w, h: m.h, avif: m.avif, alt: (l && l.alt && l.alt[name]) || (l ? l.name : '') };
+  if (!m) throw new Error(`${l ? l.slug : '?'}: image "${name}" is not in a manifest — run optimize-images.mjs, or re-upload it in the dashboard`);
+  return { slug: name, dir: m.dir, widths: m.widths, w: m.w, h: m.h, avif: m.avif, alt: (l && l.alt && l.alt[name]) || (l ? l.name : '') };
 };
-const srcset = (im) => im.widths.map((w) => `${imgPath(im.slug, w)} ${w}w`).join(', ');
-const src = (im, prefer = 1080) => imgPath(im.slug, im.widths.find((w) => w >= prefer) || im.widths[im.widths.length - 1]);
+const srcset = (im) => im.widths.map((w) => `${imgPath(im, w)} ${w}w`).join(', ');
+const src = (im, prefer = 1080) => imgPath(im, im.widths.find((w) => w >= prefer) || im.widths[im.widths.length - 1]);
 
 // Every photo ships as AVIF (~40% lighter than the WebP) with the WebP as the fallback: wrap each
 // optimized <img> in a <picture> with an AVIF <source>, and point image preloads at the AVIF set
 // so the preload and the picture fetch the same file. Runs over generated and hand-written pages;
 // idempotent — an <img> already inside a <picture>, or a typed preload, is left alone.
 const avifSet = (set) => set.replace(/\.webp(?= \d+w)/g, '.avif');
-const hasAvif = (set) => [...set.matchAll(/brand_assets\/optimized\/([^ ,]+)-\d+\.webp/g)].every(([, slug]) => MANIFEST[slug] && MANIFEST[slug].avif);
+const hasAvif = (set) => [...set.matchAll(/brand_assets\/(?:optimized|uploads)\/([^ ,]+)-\d+\.webp/g)].every(([, slug]) => MANIFEST[slug] && MANIFEST[slug].avif);
 const inPicture = (html, at) => html.lastIndexOf('<picture', at) > html.lastIndexOf('</picture>', at);
 const withAvif = (html) => html
   .replace(/<img\b[^>]*>/g, (m, at) => {
     const set = (m.match(/\bsrcset="([^"]+)"/) || [])[1];
-    if (inPicture(html, at) || !set || !/brand_assets\/optimized\/[^"]+\.webp/.test(set) || !hasAvif(set)) return m;
+    if (inPicture(html, at) || !set || !/brand_assets\/(?:optimized|uploads)\/[^"]+\.webp/.test(set) || !hasAvif(set)) return m;
     const sizes = (m.match(/\bsizes="([^"]+)"/) || [])[1];
     return `<picture><source type="image/avif"${sizes ? ` sizes="${sizes}"` : ''} srcset="${avifSet(set)}" />${m}</picture>`;
   })
@@ -124,8 +134,12 @@ export function lockup(where = 'header') {
 const SITE = BRAND.siteUrl.replace(/\/$/, '');
 const abs = (path = '') => `${SITE}/${path === 'index.html' ? '' : path}`;
 // share cards: the 1200×630 JPEG optimize-images.mjs writes for each cover; otherwise the largest webp
-const shareImg = (name) => (MANIFEST[`${name}-og`] ? abs(`brand_assets/optimized/${MANIFEST[`${name}-og`].file}`)
-  : MANIFEST[name] ? abs(imgPath(name, MANIFEST[name].widths[MANIFEST[name].widths.length - 1])) : '');
+const shareImg = (name) => {
+  const og = MANIFEST[`${name}-og`];
+  if (og) return abs(`brand_assets/${og.dir || 'optimized'}/${og.file}`);
+  const m = MANIFEST[name];
+  return m ? abs(imgPath({ slug: name, dir: m.dir }, m.widths[m.widths.length - 1])) : '';
+};
 const ldScript = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
 export function headMeta(title, description, { path = '', image = '', type = 'website', ld = [] } = {}) {
@@ -181,7 +195,7 @@ const RESIDENCE = { apartment: 'Apartment', house: 'SingleFamilyResidence', pent
 function listingLd(l) {
   const loc = LOCATIONS[l.location];
   const address = { '@type': 'PostalAddress', streetAddress: l.address.split(',')[0], addressLocality: loc.label, addressRegion: loc.city, addressCountry: 'KE' };
-  const big = (n) => (MANIFEST[n] ? abs(imgPath(n, MANIFEST[n].widths[MANIFEST[n].widths.length - 1])) : '');
+  const big = (n) => (MANIFEST[n] ? abs(imgPath({ slug: n, dir: MANIFEST[n].dir }, MANIFEST[n].widths[MANIFEST[n].widths.length - 1])) : '');
   const images = [shareImg(l.images.cover), ...l.images.gallery.map(big)].filter(Boolean);
   let offers;
   if (isDev(l)) {

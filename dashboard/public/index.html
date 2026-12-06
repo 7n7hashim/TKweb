@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Evolve Pearl Estates — Listings</title>
+  <link rel="icon" href="/brand_assets/favicon.svg" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+
+<div class="gate" data-gate>
+  <form class="gate-card" data-login>
+    <span class="gate-mark" aria-hidden="true"></span>
+    <h1>Evolve Pearl Estates</h1>
+    <p>Sign in to change what is on the website.</p>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required />
+    </label>
+    <button type="submit">Sign in</button>
+    <p class="gate-error" data-login-error hidden></p>
+  </form>
+</div>
+
+<div class="app" data-app hidden>
+  <header class="bar">
+    <div class="bar-left">
+      <span class="bar-mark" aria-hidden="true"></span>
+      <div>
+        <strong>Evolve Pearl Estates</strong>
+        <span>Listings</span>
+      </div>
+    </div>
+    <div class="bar-right">
+      <span class="pending" data-pending hidden></span>
+      <button type="button" class="ghost" data-logout>Sign out</button>
+      <button type="button" class="primary" data-publish>Publish to the website</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="side">
+      <div class="side-head">
+        <span>Your properties</span>
+        <em data-count></em>
+      </div>
+      <ul data-list></ul>
+    </nav>
+    <main class="pane" data-pane>
+      <p class="empty">Choose a property on the left.</p>
+    </main>
+  </div>
+</div>
+
+<div class="toast" data-toast hidden></div>
+
+<dialog class="sheet" data-log>
+  <h2>Publishing</h2>
+  <div data-log-body></div>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

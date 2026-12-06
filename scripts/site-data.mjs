@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 /* ============================================================================================
    SITE DATA — the one file to edit when this site is set up for a client.
 
@@ -172,7 +174,7 @@ export const LOCATIONS = {
 
    Source: Evolve Pearl Estates' own listing post for LuckInn Ivy Residence (1 December 2026) —
    layouts, areas, prices, amenities, location and completion date are quoted from it. */
-export const LISTINGS = [
+const BASE_LISTINGS = [
   /* ---------------- developments ---------------- */
   {
     slug: 'luckinn-ivy-residence',
@@ -575,6 +577,25 @@ export const LISTINGS = [
     },
   },
 ];
+
+/* ---------- the dashboard's edit layer ----------
+   scripts/content.json is written by dashboard/server.mjs when the agency changes a price,
+   a status or a set of photos. It is applied OVER the hand-authored listings above, so this
+   file stays the readable source of record and the dashboard never has to rewrite JavaScript.
+   A slug in `removed` is hidden from the site without being deleted here — put it back by
+   taking it out of that list. Shallow merge per listing, which is what the dashboard edits:
+   whole fields (price, status, images, alt, units), never half of one. */
+const EDITS = (() => {
+  try { return JSON.parse(readFileSync(new URL('./content.json', import.meta.url), 'utf8')); }
+  catch { return { listings: {}, removed: [] }; }
+})();
+
+export const LISTINGS = BASE_LISTINGS
+  .filter((l) => !(EDITS.removed || []).includes(l.slug))
+  .map((l) => {
+    const e = (EDITS.listings || {})[l.slug];
+    return e ? { ...l, ...e, alt: { ...l.alt, ...(e.alt || {}) } } : l;
+  });
 
 /* ---------- helpers ---------- */
 export const count = (loc) => LISTINGS.filter((l) => l.location === loc).length;

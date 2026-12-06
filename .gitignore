@@ -17,3 +17,12 @@ npm-debug.log*
 brand_assets/*.mp4
 .vercel
 .env*
+
+# The dashboard keeps the client's uploaded photographs and their derived sizes here. The
+# originals are theirs and can be large; the webp/avif/jpg are reproducible from them. Keep the
+# folders and the manifest so a fresh checkout still builds.
+brand_assets/uploads/*.webp
+brand_assets/uploads/*.avif
+brand_assets/uploads/*.jpg
+brand_assets/uploads/originals/*
+!brand_assets/uploads/originals/.gitkeep

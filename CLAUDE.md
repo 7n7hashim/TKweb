@@ -219,6 +219,27 @@ listing, so the site carries exactly that:
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster
   `src` in `index.html`, and re-minify.
 
+## The dashboard (`dashboard/`) — what the agency edits instead of messaging us
+- `DASH_PASSWORD=… node dashboard/server.mjs` → http://localhost:4000. Full notes in
+  `dashboard/README.md`. Edits price/status/featured/description, manages photographs with
+  automatic resizing, hides and restores listings, and has a Publish button that reruns the
+  generator and Tailwind.
+- **It never rewrites JavaScript.** Edits land in `scripts/content.json`, which `site-data.mjs`
+  merges over the hand-authored `BASE_LISTINGS` (shallow per listing, `alt` merged deeply);
+  `removed` hides a slug without deleting it. So `site-data.mjs` stays the readable record and a
+  bad edit is one JSON file to fix. **`LISTINGS` is now derived** — edit `BASE_LISTINGS`.
+- **Two image folders, merged at build time.** `brand_assets/optimized/` is optimize-images.mjs's;
+  `brand_assets/uploads/` is the dashboard's, with its own `manifest.json`. They are separate
+  because **optimize-images.mjs deletes every file in its own folder that it did not write** — an
+  upload living there would vanish on the next run. `build-pages.mjs` merges both manifests and
+  tags each entry with its `dir`; **`imgPath()` now takes the image object, not a slug string**
+  (passing a bare slug silently emits `undefined-<w>.webp`).
+- Guards: a photo in use cannot be deleted (it names the listing), JOBS photos cannot be deleted
+  there at all, the main photo cannot be removed before another is promoted, `/api/listing`
+  accepts only the fields the dashboard owns, and uploads are never upscaled.
+- Before a client relies on it: sessions are in memory, there is one shared password and no audit
+  trail, and creating a brand-new listing is still a `site-data.mjs` edit.
+
 ## Local Server
 - `PORT=3002 node serve.mjs`, or the `site` config in `.claude/launch.json`.
   **Ports 3000 and 3001 belong to other projects.** Confirm the title before trusting a result:

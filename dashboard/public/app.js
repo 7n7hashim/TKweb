@@ -1,0 +1,279 @@
+/* The dashboard's browser half. Talks to dashboard/server.mjs over JSON; no framework,
+   because the whole thing is one list and one form and it should load instantly on a phone. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const gate = $('[data-gate]'), app = $('[data-app]');
+  let data = { listings: [], removed: [], photos: [] };
+  let current = null;        // slug being edited
+  let dirty = new Set();     // slugs changed since the last publish
+
+  /* ---------- plumbing ---------- */
+  const api = async (path, body, method = 'POST') => {
+    const res = await fetch('/api' + path, body === undefined
+      ? { method: 'GET' }
+      : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || `Something went wrong (${res.status}).`);
+    return out;
+  };
+
+  let toastTimer;
+  const toast = (msg, tone = 'good') => {
+    const t = $('[data-toast]');
+    t.textContent = msg; t.dataset.tone = tone; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
+  };
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const markDirty = (slug) => {
+    dirty.add(slug);
+    const p = $('[data-pending]');
+    p.hidden = false;
+    p.textContent = `${dirty.size} change${dirty.size === 1 ? '' : 's'} not yet on the website`;
+  };
+  const clearDirty = () => { dirty.clear(); $('[data-pending]').hidden = true; };
+
+  /* ---------- sign in ---------- */
+  $('[data-login]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('[data-login-error]');
+    err.hidden = true;
+    try {
+      await api('/login', { password: new FormData(e.target).get('password') });
+      gate.hidden = true; app.hidden = false;
+      await load();
+    } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+  });
+
+  $('[data-logout]').addEventListener('click', async () => {
+    await api('/logout', {});
+    app.hidden = true; gate.hidden = false;
+  });
+
+  /* ---------- load ---------- */
+  async function load() {
+    data = await api('/listings');
+    renderList();
+    if (current) renderOne(current); else $('[data-pane]').innerHTML = '<p class="empty">Choose a property on the left.</p>';
+  }
+
+  function renderList() {
+    $('[data-count]').textContent = `${data.listings.length} live`;
+    $('[data-list]').innerHTML = data.listings.map((l) => `
+      <li><button type="button" data-open="${esc(l.slug)}" aria-current="${l.slug === current}">
+        <em>${l.kind === 'development' ? 'Development' : 'Property'}${l.edited ? ' · edited' : ''}</em>
+        <strong>${esc(l.name)}</strong>
+        <span>${esc(l.price && l.price.label || '')}</span>
+      </button></li>`).join('') +
+      data.removed.map((slug) => `
+      <li><button type="button" data-show="${esc(slug)}">
+        <em class="hidden-tag">Hidden from the website</em>
+        <strong>${esc(slug)}</strong>
+        <span>Tap to put it back</span>
+      </button></li>`).join('');
+  }
+
+  /* ---------- the editor for one listing ---------- */
+  function renderOne(slug) {
+    const l = data.listings.find((x) => x.slug === slug);
+    if (!l) { current = null; return load(); }
+    current = slug;
+
+    const gallery = (l.images && l.images.gallery) || [];
+    const roles = { cover: 'Main photo', portrait: 'Tall photo', hero: 'Page banner' };
+    const assigned = [];
+    for (const r of ['cover', 'portrait', 'hero']) if (l.images && l.images[r]) assigned.push([l.images[r], roles[r]]);
+    for (const k of gallery) assigned.push([k, 'In the gallery']);
+
+    $('[data-pane]').innerHTML = `
+      <div class="head">
+        <div>
+          <h2>${esc(l.name)}</h2>
+          <p>${esc(l.type)} · ${esc(l.address)} · reference ${esc(l.ref)}</p>
+        </div>
+        <div class="head-actions">
+          <a class="ghost" href="/../listing-${esc(l.slug)}.html" target="_blank" rel="noopener">View on the site</a>
+          ${l.edited ? '<button type="button" class="ghost" data-revert>Undo my changes</button>' : ''}
+          <button type="button" class="danger" data-hide>Hide from the website</button>
+        </div>
+      </div>
+
+      <section class="card">
+        <h3>Price and availability</h3>
+        <p class="hint">This is what shows on the card, the search results and the top of the property's own page.</p>
+        <div class="grid three">
+          <label class="field"><span>Price shown</span>
+            <input data-f="price.label" value="${esc(l.price && l.price.label || '')}" placeholder="From KES 18.2M" />
+            <small>Exactly as buyers should read it.</small>
+          </label>
+          <label class="field"><span>Figure</span>
+            <input data-f="price.num" value="${esc(l.price && l.price.num || '')}" placeholder="18.2" inputmode="decimal" />
+            <small>Numbers only — this is what the budget filter sorts on.</small>
+          </label>
+          <label class="field"><span>Unit</span>
+            <select data-f="price.unit">
+              ${['M', 'K', ''].map((u) => `<option value="${u}" ${((l.price && l.price.unit) || '') === u ? 'selected' : ''}>${u === 'M' ? 'Millions (M)' : u === 'K' ? 'Thousands (K)' : 'None'}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <div class="grid two" style="margin-top:14px">
+          <label class="field"><span>Status</span>
+            <input data-f="status" value="${esc(l.status)}" placeholder="Ready to occupy" />
+            <small>The badge on the photograph.</small>
+          </label>
+          <div class="field"><span>On the homepage</span>
+            <label class="check"><input type="checkbox" data-f="featured" ${l.featured ? 'checked' : ''} /> Show this among the featured properties</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Description</h3>
+        <p class="hint">The paragraph under the heading, on the card and in search results.</p>
+        <textarea data-f="intro" rows="3">${esc(l.intro)}</textarea>
+      </section>
+
+      <section class="card">
+        <h3>Photographs</h3>
+        <p class="hint">Drop a photo in and it is resized for phones, tablets and desktops automatically. Describe each one — that text is read aloud to people using a screen reader, and Google reads it too.</p>
+        <div class="shots">
+          ${assigned.map(([key, role]) => shot(key, role, l)).join('') || '<p class="empty">No photographs on this listing yet.</p>'}
+        </div>
+
+        <div class="drop" data-drop>
+          <strong>Add a photograph</strong>
+          <p>Drag one here, or choose a file. JPEG or PNG, as large as you have.</p>
+          <label class="ghost">Choose a file<input type="file" accept="image/*" data-file /></label>
+        </div>
+      </section>
+
+      <div class="head-actions" style="margin-top:22px">
+        <button type="button" class="primary" data-save>Save changes</button>
+      </div>`;
+
+    wire(l);
+  }
+
+  const shot = (key, role, l) => {
+    const p = data.photos.find((x) => x.key === key) || { dir: 'optimized' };
+    const w = (p.widths && p.widths[0]) || 640;
+    return `<figure class="shot" data-shot="${esc(key)}">
+      <img src="/brand_assets/${p.dir}/${esc(key)}-${w}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+      <div class="shot-body">
+        <span class="shot-role">${esc(role)}</span>
+        <span class="shot-key">${esc(key)}</span>
+        <textarea data-alt="${esc(key)}" placeholder="What is in this photograph?">${esc((l.alt || {})[key] || '')}</textarea>
+        <div class="shot-tools">
+          <button type="button" data-role-set="cover" data-key="${esc(key)}" aria-pressed="${l.images && l.images.cover === key}">Main</button>
+          <button type="button" data-role-set="gallery" data-key="${esc(key)}" aria-pressed="${(l.images && l.images.gallery || []).includes(key)}">Gallery</button>
+          <button type="button" data-remove="${esc(key)}">Take off</button>
+        </div>
+      </div>
+    </figure>`;
+  };
+
+  /* ---------- editing ---------- */
+  function wire(l) {
+    const pane = $('[data-pane]');
+    const draft = JSON.parse(JSON.stringify({
+      slug: l.slug, status: l.status, intro: l.intro, featured: l.featured,
+      price: l.price || {}, images: l.images || {}, alt: l.alt || {},
+    }));
+
+    pane.addEventListener('input', (e) => {
+      const f = e.target.dataset.f;
+      if (f) {
+        const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+        if (f.startsWith('price.')) draft.price[f.slice(6)] = v; else draft[f] = v;
+      }
+      if (e.target.dataset.alt) draft.alt[e.target.dataset.alt] = e.target.value;
+    });
+
+    pane.addEventListener('click', async (e) => {
+      const b = e.target.closest('button, a'); if (!b) return;
+
+      if (b.dataset.roleSet === 'cover') {
+        draft.images.cover = b.dataset.key;
+        pane.querySelectorAll('[data-role-set="cover"]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.key === b.dataset.key)));
+      }
+      if (b.dataset.roleSet === 'gallery') {
+        const g = draft.images.gallery = draft.images.gallery || [];
+        const at = g.indexOf(b.dataset.key);
+        if (at >= 0) g.splice(at, 1); else g.push(b.dataset.key);
+        b.setAttribute('aria-pressed', String(at < 0));
+      }
+      if (b.dataset.remove) {
+        const key = b.dataset.remove;
+        if (draft.images.cover === key) return toast('That is the main photo — make another one the main photo first.', 'bad');
+        draft.images.gallery = (draft.images.gallery || []).filter((k) => k !== key);
+        for (const r of ['portrait', 'hero']) if (draft.images[r] === key) delete draft.images[r];
+        b.closest('.shot').remove();
+        toast('Taken off this listing. Press Save, then Publish.');
+      }
+
+      if (b.dataset.save !== undefined || b.hasAttribute('data-save')) {
+        try { await api('/listing', draft); markDirty(l.slug); toast('Saved. Press Publish to put it on the website.'); await load(); }
+        catch (ex) { toast(ex.message, 'bad'); }
+      }
+      if (b.hasAttribute('data-revert')) {
+        if (!confirm('Undo every change made here and go back to what the website had?')) return;
+        try { await api('/listing/revert', { slug: l.slug }); markDirty(l.slug); toast('Reverted.'); await load(); }
+        catch (ex) { toast(ex.message, 'bad'); }
+      }
+      if (b.hasAttribute('data-hide')) {
+        if (!confirm(`Take "${l.name}" off the website? Its page and all its cards disappear. You can put it back from the list.`)) return;
+        try { await api('/listing/visibility', { slug: l.slug, hidden: true }); markDirty(l.slug); current = null; toast('Hidden. Press Publish to update the website.'); await load(); }
+        catch (ex) { toast(ex.message, 'bad'); }
+      }
+    });
+
+    /* uploads: drag-drop and the file button */
+    const drop = $('[data-drop]', pane);
+    const upload = async (file) => {
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('key', (l.slug + '-' + file.name.replace(/\.[^.]+$/, '')).toLowerCase());
+      fd.append('file', file);
+      toast('Resizing the photograph…');
+      const res = await fetch('/api/photo', { method: 'POST', body: fd });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) return toast(out.error || 'That upload did not work.', 'bad');
+      // a new photo joins the gallery; if the listing has no main photo, it becomes that
+      draft.images.gallery = draft.images.gallery || [];
+      if (!draft.images.cover) draft.images.cover = out.key; else draft.images.gallery.push(out.key + '-g');
+      await api('/listing', draft);
+      markDirty(l.slug);
+      toast(`Added — resized from ${out.w}×${out.h} into ${out.written.length} sizes.`);
+      await load();
+    };
+
+    $('[data-file]', pane).addEventListener('change', (e) => upload(e.target.files[0]));
+    ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
+    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
+    drop.addEventListener('drop', (e) => upload(e.dataTransfer.files[0]));
+  }
+
+  /* ---------- list navigation ---------- */
+  $('[data-list]').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.open) return renderOne(b.dataset.open);
+    if (b.dataset.show) {
+      try { await api('/listing/visibility', { slug: b.dataset.show, hidden: false }); markDirty(b.dataset.show); toast('Back on the website once you Publish.'); await load(); }
+      catch (ex) { toast(ex.message, 'bad'); }
+    }
+  });
+
+  /* ---------- publish ---------- */
+  $('[data-publish]').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true; btn.textContent = 'Publishing…';
+    try {
+      const r = await api('/publish', {});
+      $('[data-log-body]').innerHTML = r.steps.map((s) =>
+        `<p class="step" data-ok="${s.ok}">${s.ok ? '✓' : '✕'} ${esc(s.step)}</p><pre>${esc((s.out || '').trim() || 'nothing to report')}</pre>`).join('');
+      $('[data-log]').showModal();
+      if (r.ok) { clearDirty(); toast('The website is up to date.'); } else toast('Something failed — see the details.', 'bad');
+    } catch (ex) { toast(ex.message, 'bad'); }
+    btn.disabled = false; btn.textContent = 'Publish to the website';
+  });
+})();
