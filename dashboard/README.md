@@ -109,7 +109,7 @@ npx wrangler kv namespace create STATE
 | Name | What it is |
 |---|---|
 | `SITE_URL` | where the built site lives; the Worker reads `listings.json` from it |
-| `PUBLIC_MEDIA_BASE` | the public base for the R2 bucket. Written into every uploaded photo's manifest entry and becomes the `src` on the live pages, so it must be reachable from anywhere |
+| `PUBLIC_MEDIA_BASE` | the public base for the R2 bucket, with **no path** — the resized files are written at the bucket root. Written into every uploaded photo's manifest entry and becomes the `src` on the live pages, so it must be reachable from anywhere. `wrangler r2 bucket dev-url enable <bucket>` returns a usable `https://pub-….r2.dev` base |
 | `GITHUB_REPO` | `owner/name` the Publish button commits to |
 | `GITHUB_BRANCH` | the branch it commits to (`evolve-pearl-estates`) |
 

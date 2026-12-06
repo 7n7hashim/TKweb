@@ -27,14 +27,16 @@ bucket_name = "evolve-pearl-media"
 # Working state between publishes: the edit layer and the uploads manifest.
 [[kv_namespaces]]
 binding = "STATE"
-id = "replace-with-your-kv-namespace-id"
+id = "6dea6a2b364d4e068f61e04f8f371877"
 
 [vars]
 # Where the built site lives. The Worker reads <SITE_URL>/listings.json to know what is on it.
 SITE_URL = "https://evolve-pearl-estates-demo.vercel.app"
 # The public base for the R2 bucket above. This is written into every uploaded photo's manifest
 # entry, and becomes the src on the live pages — so it must be reachable from anywhere.
-PUBLIC_MEDIA_BASE = "https://media.evolvepearl.example/photos"
+# No path: ingest() writes the resized files at the bucket root (originals/ is the one prefix),
+# so this is the bucket's own public base and nothing more.
+PUBLIC_MEDIA_BASE = "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
 GITHUB_REPO = "7n7hashim/TKweb"
 GITHUB_BRANCH = "evolve-pearl-estates"
 
