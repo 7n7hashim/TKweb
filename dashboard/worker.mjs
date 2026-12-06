@@ -13,7 +13,7 @@
    Bindings and secrets are listed in dashboard/README.md and wrangler.toml.
    ============================================================================================ */
 import {
-  SHAPES, LOCATION_KEYS, TYPES, EDITABLE,
+  SHAPES, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE,
   slugify, buildListing, signSession, verifySession, sameSecret,
 } from './core.mjs';
 
@@ -34,6 +34,7 @@ const putJson = (env, key, v) => env.STATE.put(key, JSON.stringify(v));
 const content = async (env) => {
   const c = await getJson(env, CONTENT_KEY, {});
   c.listings ||= {}; c.removed ||= []; c.added ||= [];
+  c.note ||= CONTENT_NOTE;
   return c;
 };
 

@@ -22,6 +22,13 @@ const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
 export const EDITABLE = ['status', 'intro', 'featured', 'images', 'alt', 'price'];
 
+// The note that rides along in content.json, so whoever opens the file knows what it is and
+// who writes it. It lives here because both runtimes have to write the same one: the Node
+// server round-trips it with the file, but the Worker builds the object from KV, which starts
+// empty — without this the first Publish from Cloudflare silently dropped it.
+export const CONTENT_NOTE =
+  "Written by the dashboard (dashboard/server.mjs locally, dashboard/worker.mjs on Cloudflare). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over the listings in site-data.mjs; 'added' holds whole listings created in the dashboard; 'removed' hides a slug from the site without deleting it.";
+
 export { slugify };
 
 /* ---------- building a brand-new listing ----------
