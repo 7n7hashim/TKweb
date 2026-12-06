@@ -22,11 +22,12 @@
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync, statSync } from 'node:fs';
 import { execFile } from 'node:child_process';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
+import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, slugify, buildListing, signSession, verifySession, sameSecret } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -41,101 +42,18 @@ const MAX_UPLOAD = 25 * 1024 * 1024;
 
 mkdirSync(ORIGINALS, { recursive: true });
 
-/* ---------- the shapes a listing photo is used at, matching optimize-images.mjs ---------- */
-const SHAPES = {
-  cover:    { ratio: 3 / 2,        widths: [640, 1080, 1600], suffix: '' },
-  gallery:  { ratio: 1080 / 920,   widths: [640, 1080],       suffix: '-g' },
-  portrait: { ratio: 4 / 5,        widths: [480, 800],        suffix: '-p' },
-};
-const WEBP = { quality: 78, effort: 5 };
-const AVIF = { quality: 52, effort: 5 };
-
 /* ---------- small io ---------- */
 const readJson = (p, fallback) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return fallback; } };
 const writeJson = (p, v) => writeFileSync(p, JSON.stringify(v, null, 1) + '\n');
 const content = () => { const c = readJson(CONTENT, {}); c.listings ||= {}; c.removed ||= []; c.added ||= []; return c; };
 const upManifest = () => readJson(UP_MANIFEST, {});
 
-const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
-/* ---------- building a brand-new listing ----------
-   The generator dereferences a lot of a listing without guarding, so a half-filled one breaks
-   the build rather than rendering oddly. This fills EVERY field it reads, from the handful the
-   form actually asks for. Anything derived is marked so, and the agency can edit it afterwards
-   like any other listing. */
-const LOCATION_KEYS = ['westlands', 'kilimani', 'lavington', 'kileleshwa', 'upper-hill', 'karen', 'syokimau'];
-const TYPES = {
-  apartment: { label: 'Apartment', plural: 'Apartments', category: 'residential' },
-  house: { label: 'House', plural: 'Houses', category: 'residential' },
-  penthouse: { label: 'Penthouse', plural: 'Penthouses', category: 'residential' },
-  office: { label: 'Office', plural: 'Offices', category: 'commercial' },
-  land: { label: 'Land', plural: 'Land', category: 'land' },
-};
-
-function buildListing(form, existingSlugs) {
-  const name = String(form.name || '').trim();
-  if (!name) throw new Error('Give the property a name.');
-
-  const typeKey = TYPES[form.type] ? form.type : 'apartment';
-  const t = TYPES[typeKey];
-  const kind = form.kind === 'development' ? 'development' : 'property';
-  const purpose = form.purpose === 'rent' ? 'rent' : 'sale';
-  const location = LOCATION_KEYS.includes(form.location) ? form.location : 'westlands';
-
-  let slug = slugify(name);
-  if (!slug) throw new Error('That name has no letters or numbers in it.');
-  let n = 2; const base = slug;
-  while (existingSlugs.includes(slug)) slug = `${base}-${n++}`;
-
-  const num = String(form.priceNum || '').replace(/[^\d.]/g, '');
-  if (!num || !(parseFloat(num) > 0)) throw new Error('Give the price as a number, for example 18.2.');
-  const unit = ['M', 'K', ''].includes(form.priceUnit) ? form.priceUnit : 'M';
-  const label = String(form.priceLabel || '').trim() || `KES ${num}${unit}${purpose === 'rent' ? ' a month' : ''}`;
-
-  const beds = String(form.beds ?? '').trim() || '0';
-  const baths = String(form.baths ?? '').trim() || '0';
-  const area = String(form.area ?? '').trim();
-  const intro = String(form.intro || '').trim()
-    || `${t.label} ${purpose === 'rent' ? 'to let' : 'for sale'} in ${location.replace(/-/g, ' ')}, Nairobi.`;
-
-  // three figures for the spec strip; land and offices have no bedrooms to show
-  const facts = t.category === 'residential'
-    ? [[beds, 'BR', beds === '1' ? 'bedroom' : 'bedrooms'], [baths, '', baths === '1' ? 'bathroom' : 'bathrooms'], [area || '—', '', area ? 'm²' : 'area on request']]
-    : [[area || '—', '', area ? 'm²' : 'area on request'], ['', '', t.label], [num, unit, purpose === 'rent' ? 'a month' : 'asking']];
-
-  const l = {
-    slug, kind, name,
-    purpose, type: kind === 'development' ? t.plural : t.label,
-    category: t.category,
-    location,
-    address: String(form.address || '').trim() || `${location.replace(/-/g, ' ')}, Nairobi`,
-    status: String(form.status || '').trim() || (purpose === 'rent' ? 'To let' : 'For sale'),
-    featured: !!form.featured,
-    ref: String(form.ref || '').trim().toUpperCase() || `EP-${String(Date.now()).slice(-5)}`,
-    intro,
-    // the listing page sets the second part in heavy weight, so it needs two
-    headline: [name.split(/[,—–-]/)[0].trim() || name, `in ${location.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}.`],
-    about: [intro],
-    price: { label, num, unit, note: purpose === 'rent' ? 'a month' : 'asking price', ...(kind === 'development' ? { from: true } : {}) },
-    beds, baths, area: area || '—', areaUnit: 'm²',
-    facts,
-    nearby: [],
-    images: { cover: null, gallery: [] },
-    alt: {},
-    createdInDashboard: true,
-  };
-
-  if (kind === 'development') { l.units = []; l.highlights = []; l.amenities = []; l.completion = l.status; }
-  else { l.tenure = purpose === 'rent' ? 'Rental' : 'Sale'; l.features = []; }
-  return l;
-}
-
-/* ---------- sessions ---------- */
-const sessions = new Set();
-const safeEqual = (a, b) => {
-  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
-  return x.length === y.length && timingSafeEqual(x, y);
-};
+/* ---------- sessions ----------
+   The same signed cookie the Worker uses, so the tested code path is the one that runs in both
+   places — and a restart no longer signs the agency out. SESSION_SECRET is generated per run
+   when it is not set, which does sign everyone out on restart; set it to keep sessions. */
+const SESSION_SECRET = process.env.SESSION_SECRET || randomBytes(32).toString('hex');
 
 /* ---------- the live data, read fresh so Publish is reflected ---------- */
 async function listings() {
@@ -240,7 +158,7 @@ const body = (req) => new Promise((resolve, reject) => {
   req.on('error', reject);
 });
 
-const sessionOf = (req) => (/dash=([A-Za-z0-9]+)/.exec(req.headers.cookie || '') || [])[1];
+const sessionOf = (req) => (/dash=([^;]+)/.exec(req.headers.cookie || '') || [])[1];
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -250,19 +168,17 @@ createServer(async (req, res) => {
     /* --- sign in --- */
     if (path === '/api/login' && req.method === 'POST') {
       const { password } = JSON.parse((await body(req)).toString('utf8') || '{}');
-      if (!safeEqual(password || '', PASSWORD)) return json(res, 401, { error: 'That password is not right.' });
-      const sid = randomBytes(18).toString('hex');
-      sessions.add(sid);
-      return json(res, 200, { ok: true }, { 'set-cookie': `dash=${sid}; HttpOnly; SameSite=Strict; Path=/` });
+      if (!sameSecret(password || '', PASSWORD)) return json(res, 401, { error: 'That password is not right.' });
+      const token = await signSession(SESSION_SECRET);
+      return json(res, 200, { ok: true }, { 'set-cookie': `dash=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200` });
     }
     if (path === '/api/logout' && req.method === 'POST') {
-      sessions.delete(sessionOf(req));
       return json(res, 200, { ok: true }, { 'set-cookie': 'dash=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
     }
 
     /* --- the page and its assets are public; everything else needs a session --- */
     const isApi = path.startsWith('/api/');
-    if (isApi && !sessions.has(sessionOf(req))) return json(res, 401, { error: 'Please sign in again.' });
+    if (isApi && !(await verifySession(SESSION_SECRET, sessionOf(req)))) return json(res, 401, { error: 'Please sign in again.' });
 
     /* --- listings --- */
     if (path === '/api/listings' && req.method === 'GET') {
@@ -303,7 +219,7 @@ createServer(async (req, res) => {
       if (!mine && !LISTINGS.some((l) => l.slug === slug)) return json(res, 404, { error: 'No listing with that reference.' });
 
       // only the fields the dashboard owns — never a blind merge of whatever was posted
-      const FIELDS = ['status', 'intro', 'featured', 'images', 'alt', 'price'];
+      const FIELDS = EDITABLE;
       if (mine) {
         // edit the created listing in place; an overrides layer on top of it would be a
         // second copy of the same fields and they would drift

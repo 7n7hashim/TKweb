@@ -1,0 +1,138 @@
+/* ============================================================================================
+   DASHBOARD CORE — everything that does not care whether it is running on Node or on a
+   Cloudflare Worker: the image shapes, the slug rules, the listing factory, the field
+   whitelist, and the stateless session cookie.
+
+   dashboard/server.mjs (Node, local) and dashboard/worker.mjs (Cloudflare) both import this,
+   so the rules a listing is built by cannot drift between the two.
+   ============================================================================================ */
+
+/* ---------- the shapes a listing photo is used at, matching optimize-images.mjs ---------- */
+export const SHAPES = {
+  cover:    { ratio: 3 / 2,        widths: [640, 1080, 1600], suffix: '' },
+  gallery:  { ratio: 1080 / 920,   widths: [640, 1080],       suffix: '-g' },
+  portrait: { ratio: 4 / 5,        widths: [480, 800],        suffix: '-p' },
+};
+export const WEBP = { quality: 78, effort: 5 };
+export const AVIF = { quality: 52, effort: 5 };
+
+/* ---------- shared rules ---------- */
+const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
+/* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
+export const EDITABLE = ['status', 'intro', 'featured', 'images', 'alt', 'price'];
+
+export { slugify };
+
+/* ---------- building a brand-new listing ----------
+   The generator dereferences a lot of a listing without guarding, so a half-filled one breaks
+   the build rather than rendering oddly. This fills EVERY field it reads, from the handful the
+   form actually asks for. Anything derived is marked so, and the agency can edit it afterwards
+   like any other listing. */
+export const LOCATION_KEYS = ['westlands', 'kilimani', 'lavington', 'kileleshwa', 'upper-hill', 'karen', 'syokimau'];
+export const TYPES = {
+  apartment: { label: 'Apartment', plural: 'Apartments', category: 'residential' },
+  house: { label: 'House', plural: 'Houses', category: 'residential' },
+  penthouse: { label: 'Penthouse', plural: 'Penthouses', category: 'residential' },
+  office: { label: 'Office', plural: 'Offices', category: 'commercial' },
+  land: { label: 'Land', plural: 'Land', category: 'land' },
+};
+
+export function buildListing(form, existingSlugs) {
+  const name = String(form.name || '').trim();
+  if (!name) throw new Error('Give the property a name.');
+
+  const typeKey = TYPES[form.type] ? form.type : 'apartment';
+  const t = TYPES[typeKey];
+  const kind = form.kind === 'development' ? 'development' : 'property';
+  const purpose = form.purpose === 'rent' ? 'rent' : 'sale';
+  const location = LOCATION_KEYS.includes(form.location) ? form.location : 'westlands';
+
+  let slug = slugify(name);
+  if (!slug) throw new Error('That name has no letters or numbers in it.');
+  let n = 2; const base = slug;
+  while (existingSlugs.includes(slug)) slug = `${base}-${n++}`;
+
+  const num = String(form.priceNum || '').replace(/[^\d.]/g, '');
+  if (!num || !(parseFloat(num) > 0)) throw new Error('Give the price as a number, for example 18.2.');
+  const unit = ['M', 'K', ''].includes(form.priceUnit) ? form.priceUnit : 'M';
+  const label = String(form.priceLabel || '').trim() || `KES ${num}${unit}${purpose === 'rent' ? ' a month' : ''}`;
+
+  const beds = String(form.beds ?? '').trim() || '0';
+  const baths = String(form.baths ?? '').trim() || '0';
+  const area = String(form.area ?? '').trim();
+  const intro = String(form.intro || '').trim()
+    || `${t.label} ${purpose === 'rent' ? 'to let' : 'for sale'} in ${location.replace(/-/g, ' ')}, Nairobi.`;
+
+  // three figures for the spec strip; land and offices have no bedrooms to show
+  const facts = t.category === 'residential'
+    ? [[beds, 'BR', beds === '1' ? 'bedroom' : 'bedrooms'], [baths, '', baths === '1' ? 'bathroom' : 'bathrooms'], [area || '—', '', area ? 'm²' : 'area on request']]
+    : [[area || '—', '', area ? 'm²' : 'area on request'], ['', '', t.label], [num, unit, purpose === 'rent' ? 'a month' : 'asking']];
+
+  const l = {
+    slug, kind, name,
+    purpose, type: kind === 'development' ? t.plural : t.label,
+    category: t.category,
+    location,
+    address: String(form.address || '').trim() || `${location.replace(/-/g, ' ')}, Nairobi`,
+    status: String(form.status || '').trim() || (purpose === 'rent' ? 'To let' : 'For sale'),
+    featured: !!form.featured,
+    ref: String(form.ref || '').trim().toUpperCase() || `EP-${String(Date.now()).slice(-5)}`,
+    intro,
+    // the listing page sets the second part in heavy weight, so it needs two
+    headline: [name.split(/[,—–-]/)[0].trim() || name, `in ${location.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}.`],
+    about: [intro],
+    price: { label, num, unit, note: purpose === 'rent' ? 'a month' : 'asking price', ...(kind === 'development' ? { from: true } : {}) },
+    beds, baths, area: area || '—', areaUnit: 'm²',
+    facts,
+    nearby: [],
+    images: { cover: null, gallery: [] },
+    alt: {},
+    createdInDashboard: true,
+  };
+
+  if (kind === 'development') { l.units = []; l.highlights = []; l.amenities = []; l.completion = l.status; }
+  else { l.tenure = purpose === 'rent' ? 'Rental' : 'Sale'; l.features = []; }
+  return l;
+}
+
+
+/* ---------- stateless sessions ----------
+   The Node server can keep sessions in a Set because it is one process. A Worker cannot: each
+   request may hit a different isolate, and isolates are evicted freely. So the cookie carries
+   its own proof — "<expiry>.<HMAC(expiry)>" — and any isolate can check it with the secret.
+   Same function both sides, so signing out and expiry behave identically. */
+const enc = new TextEncoder();
+
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+async function hmac(secret, msg) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
+}
+
+export async function signSession(secret, ttlSeconds = 60 * 60 * 12) {
+  const exp = String(Date.now() + ttlSeconds * 1000);
+  return `${exp}.${await hmac(secret, exp)}`;
+}
+
+export async function verifySession(secret, token) {
+  if (!token || !token.includes('.')) return false;
+  const [exp, sig] = token.split('.');
+  if (!/^\d+$/.test(exp) || Number(exp) < Date.now()) return false;
+  const want = await hmac(secret, exp);
+  // constant-time compare, so a wrong signature cannot be guessed a character at a time
+  if (sig.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) diff |= sig.charCodeAt(i) ^ want.charCodeAt(i);
+  return diff === 0;
+}
+
+/* Comparing the password itself, same idea. */
+export function sameSecret(a, b) {
+  const x = String(a), y = String(b);
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return diff === 0;
+}

@@ -5,6 +5,9 @@ scripts
 .agents
 .superpowers
 brand_assets/stock-source
+# The dashboard is a separate application — it must never be served from the public site.
+# (listings.json IS deployed on purpose: the Cloudflare dashboard reads it to know what is live.)
+dashboard
 brand_assets/evolve-pearl-logo.webp
 serve.mjs
 verify-pages.mjs

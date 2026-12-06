@@ -1,0 +1,44 @@
+# The dashboard as a Cloudflare Worker. See dashboard/README.md for what each binding is for
+# and how to create it. Deploy from this folder:  npx wrangler deploy
+#
+# Nothing secret belongs in this file. The four secrets go in with `wrangler secret put`.
+
+name = "evolve-pearl-dashboard"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# The interface (index.html, app.css, app.js). Served for anything that is not /api/*.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Resizing. Replaces sharp, which is a native binary and will not run in a Worker.
+[images]
+binding = "IMAGES"
+
+# The photographs: every resized output, plus the originals under originals/.
+# The bucket needs public read access (or a custom domain) at PUBLIC_MEDIA_BASE, because the
+# built pages link straight to it.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "evolve-pearl-media"
+
+# Working state between publishes: the edit layer and the uploads manifest.
+[[kv_namespaces]]
+binding = "STATE"
+id = "replace-with-your-kv-namespace-id"
+
+[vars]
+# Where the built site lives. The Worker reads <SITE_URL>/listings.json to know what is on it.
+SITE_URL = "https://evolve-pearl-estates-demo.vercel.app"
+# The public base for the R2 bucket above. This is written into every uploaded photo's manifest
+# entry, and becomes the src on the live pages — so it must be reachable from anywhere.
+PUBLIC_MEDIA_BASE = "https://media.evolvepearl.example/photos"
+GITHUB_REPO = "7n7hashim/TKweb"
+GITHUB_BRANCH = "evolve-pearl-estates"
+
+# Secrets — set with `wrangler secret put <NAME>`, never in this file:
+#   DASH_PASSWORD   what the agency types to sign in
+#   SESSION_SECRET  a long random string; signs the session cookie
+#   GITHUB_TOKEN    a fine-grained token with Contents: read & write on GITHUB_REPO only

@@ -5,11 +5,14 @@ What the agency uses instead of messaging us when a price changes or a photo nee
 ## Running it
 
 ```
-DASH_PASSWORD=choose-something node dashboard/server.mjs
+DASH_PASSWORD=choose-something SESSION_SECRET=any-long-random-string node dashboard/server.mjs
 ```
 
 Then open http://localhost:4000. Without `DASH_PASSWORD` it falls back to a default — set a real
-one before this is on any host that is not your own machine.
+one before this is on any host that is not your own machine. `SESSION_SECRET` is optional
+locally; set it and sign-ins survive a restart, leave it and each restart signs you out.
+
+Tests for the rules both runtimes share: `node dashboard/core.test.mjs`.
 
 `PORT=4001` moves it. Ports 3000 and 3001 belong to other projects; 3002 is the site's own server.
 
@@ -58,24 +61,105 @@ inputs and reruns the build.
 - Uploads are capped at 25MB and must actually decode as an image.
 - Photos are never upscaled: ladder steps wider than the source are dropped.
 
-## Putting it on Cloudflare
+## On Cloudflare
 
-Two things here are Node-specific, and both are contained:
+`dashboard/worker.mjs` is the same dashboard as a Worker. It serves the same interface and obeys
+the same rules — both runtimes import `dashboard/core.mjs`, so the listing factory, the field
+whitelist, the slug rules and the session cookie cannot drift apart.
 
-1. **The resize** uses `sharp`, a native binary that will not run in a Worker. It becomes the
-   Cloudflare Images binding — same shapes, same widths, the call site is `ingest()`.
-2. **Publish** spawns the generator. On Cloudflare it becomes a commit to the repository, with
-   the host (Vercel today) building on push. `content.json` and the uploads manifest are already
-   the only state, so they are what gets committed; photos themselves belong in R2.
+Three things changed, and only three:
 
-Everything else — auth, the API, the whole interface — is plain HTTP and JSON and moves across
-unchanged.
+| | Local (`server.mjs`) | Cloudflare (`worker.mjs`) |
+|---|---|---|
+| Resize | `sharp` | the **Images** binding |
+| State | files on disk | **KV** (working state) + **R2** (the photographs) |
+| Publish | spawns the generator | **commits to GitHub**, the host rebuilds on push |
+
+### Why photographs are never committed
+
+An uploaded photo's manifest entry carries a `base` — the public R2 address. `build-pages.mjs`
+honours it, so the built pages link straight to R2 and only two small files are ever committed:
+`scripts/content.json` and `brand_assets/uploads/manifest.json`.
+
+### How the Worker knows what is on the site
+
+It cannot import `site-data.mjs` — that is JavaScript in this repo and the Worker runs elsewhere.
+So `build-pages.mjs` writes **`listings.json`** beside the site, and the Worker reads
+`<SITE_URL>/listings.json` (cached 60s). That is always in step with what is actually deployed,
+which a copy taken at deploy time would not be.
+
+### Bindings
+
+Declared in `dashboard/wrangler.toml`. Create them first, then put the KV id in that file.
+
+| Binding | Kind | What it is for |
+|---|---|---|
+| `ASSETS` | Assets (`./public`) | the interface — anything that is not `/api/*` |
+| `IMAGES` | Images | resizing; replaces `sharp` |
+| `MEDIA` | R2 bucket | every resized photo, plus `originals/`. **Needs public read** (or a custom domain) at `PUBLIC_MEDIA_BASE`, because the live pages link straight to it |
+| `STATE` | KV namespace | the edit layer and the uploads manifest between publishes |
+
+```
+npx wrangler r2 bucket create evolve-pearl-media
+npx wrangler kv namespace create STATE
+```
+
+### Variables (`[vars]` in wrangler.toml — not secret)
+
+| Name | What it is |
+|---|---|
+| `SITE_URL` | where the built site lives; the Worker reads `listings.json` from it |
+| `PUBLIC_MEDIA_BASE` | the public base for the R2 bucket. Written into every uploaded photo's manifest entry and becomes the `src` on the live pages, so it must be reachable from anywhere |
+| `GITHUB_REPO` | `owner/name` the Publish button commits to |
+| `GITHUB_BRANCH` | the branch it commits to (`evolve-pearl-estates`) |
+
+### Secrets (`wrangler secret put <NAME>` — never in the file)
+
+| Name | What it is |
+|---|---|
+| `DASH_PASSWORD` | what the agency types to sign in |
+| `SESSION_SECRET` | a long random string that signs the session cookie. Changing it signs everyone out |
+| `GITHUB_TOKEN` | a **fine-grained** token scoped to `GITHUB_REPO` only, with **Contents: read & write**. Nothing else |
+
+```
+npx wrangler secret put DASH_PASSWORD
+npx wrangler secret put SESSION_SECRET
+npx wrangler secret put GITHUB_TOKEN
+npx wrangler deploy
+```
+
+### Sessions
+
+A Worker has no shared memory — each request may reach a different isolate. So the cookie carries
+its own proof, `<expiry>.<HMAC(expiry)>`, which any isolate can check with `SESSION_SECRET`.
+Twelve hours, `HttpOnly`, `Secure`, `SameSite=Strict`. The local server now uses the same code,
+so sign-ins survive a restart there too.
+
+### What is tested and what is not
+
+Two suites, both runnable here:
+
+```
+node dashboard/core.test.mjs     # 42 checks — the rules both runtimes share
+node dashboard/worker.test.mjs   # 28 checks — the Worker's HTTP surface, against fake bindings
+```
+
+`core` covers the listing factory, the slug rules, the shape table and the session cookie,
+including forged signatures, tampered expiries and expired tokens. `worker` runs the real
+Worker against fakes for KV, R2, the site's `listings.json` and the GitHub contents API — so
+routing, auth, the field whitelist, draft handling and **the exact commit Publish makes** are
+all proved: two files, valid base64, right branch, no photographs.
+
+**The bindings themselves are not tested.** Images, R2, KV and a real GitHub token need a
+Cloudflare account, so the first deploy is where those are proved. Expect to iterate once on
+`PUBLIC_MEDIA_BASE` in particular — the bucket has to be publicly readable, or every photograph
+on the live site 404s.
 
 ## Still to do before a client relies on it
 
-- Sessions live in memory, so restarting the server signs everyone out. Fine for one user;
-  move to a signed cookie or KV before there are several.
 - One shared password, no per-person accounts and no audit trail of who changed what.
+- Publish commits as whoever owns `GITHUB_TOKEN`, so the history says the token's owner made
+  every change, not the person who actually did.
 - No undo beyond "undo my changes" per listing, which reverts to `site-data.mjs` wholesale.
 - A created listing gets sensible defaults for the fields the form does not ask for (`about`,
   `features`, `nearby`, `units` for a development). They are empty or derived from the

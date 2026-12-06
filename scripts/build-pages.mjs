@@ -32,11 +32,16 @@ const readManifest = (dir) => {
 };
 const tag = (man, dir) => Object.fromEntries(Object.entries(man).map(([k, v]) => [k, { ...v, dir }]));
 const MANIFEST = { ...tag(readManifest('optimized'), 'optimized'), ...tag(readManifest('uploads'), 'uploads') };
-const imgPath = (im, w) => `brand_assets/${im.dir || 'optimized'}/${im.slug}-${w}.webp`;
+// `base` lets a manifest entry live somewhere other than this repo — it is what the Cloudflare
+// dashboard writes, pointing at the R2 bucket the photographs are served from, so the uploads
+// never have to be committed. Local uploads have no base and resolve to a repo path as before.
+const imgPath = (im, w) => (im.base
+  ? `${String(im.base).replace(/\/$/, '')}/${im.slug}-${w}.webp`
+  : `brand_assets/${im.dir || 'optimized'}/${im.slug}-${w}.webp`);
 const img = (l, name) => {
   const m = MANIFEST[name];
   if (!m) throw new Error(`${l ? l.slug : '?'}: image "${name}" is not in a manifest — run optimize-images.mjs, or re-upload it in the dashboard`);
-  return { slug: name, dir: m.dir, widths: m.widths, w: m.w, h: m.h, avif: m.avif, alt: (l && l.alt && l.alt[name]) || (l ? l.name : '') };
+  return { slug: name, dir: m.dir, base: m.base, widths: m.widths, w: m.w, h: m.h, avif: m.avif, alt: (l && l.alt && l.alt[name]) || (l ? l.name : '') };
 };
 const srcset = (im) => im.widths.map((w) => `${imgPath(im, w)} ${w}w`).join(', ');
 const src = (im, prefer = 1080) => imgPath(im, im.widths.find((w) => w >= prefer) || im.widths[im.widths.length - 1]);
@@ -46,12 +51,12 @@ const src = (im, prefer = 1080) => imgPath(im, im.widths.find((w) => w >= prefer
 // so the preload and the picture fetch the same file. Runs over generated and hand-written pages;
 // idempotent — an <img> already inside a <picture>, or a typed preload, is left alone.
 const avifSet = (set) => set.replace(/\.webp(?= \d+w)/g, '.avif');
-const hasAvif = (set) => [...set.matchAll(/brand_assets\/(?:optimized|uploads)\/([^ ,]+)-\d+\.webp/g)].every(([, slug]) => MANIFEST[slug] && MANIFEST[slug].avif);
+const hasAvif = (set) => [...set.matchAll(/(?:brand_assets\/(?:optimized|uploads)|https?:\/\/[^ ,]*)\/([^ ,/]+)-\d+\.webp/g)].every(([, slug]) => MANIFEST[slug] && MANIFEST[slug].avif);
 const inPicture = (html, at) => html.lastIndexOf('<picture', at) > html.lastIndexOf('</picture>', at);
 const withAvif = (html) => html
   .replace(/<img\b[^>]*>/g, (m, at) => {
     const set = (m.match(/\bsrcset="([^"]+)"/) || [])[1];
-    if (inPicture(html, at) || !set || !/brand_assets\/(?:optimized|uploads)\/[^"]+\.webp/.test(set) || !hasAvif(set)) return m;
+    if (inPicture(html, at) || !set || !/(?:brand_assets\/(?:optimized|uploads)|https?:\/\/)[^"]+\.webp/.test(set) || !hasAvif(set)) return m;
     const sizes = (m.match(/\bsizes="([^"]+)"/) || [])[1];
     return `<picture><source type="image/avif"${sizes ? ` sizes="${sizes}"` : ''} srcset="${avifSet(set)}" />${m}</picture>`;
   })
@@ -148,9 +153,11 @@ const abs = (path = '') => `${SITE}/${path === 'index.html' ? '' : path}`;
 // share cards: the 1200×630 JPEG optimize-images.mjs writes for each cover; otherwise the largest webp
 const shareImg = (name) => {
   const og = MANIFEST[`${name}-og`];
-  if (og) return abs(`brand_assets/${og.dir || 'optimized'}/${og.file}`);
+  if (og) return og.base ? `${String(og.base).replace(/\/$/, '')}/${og.file}` : abs(`brand_assets/${og.dir || 'optimized'}/${og.file}`);
   const m = MANIFEST[name];
-  return m ? abs(imgPath({ slug: name, dir: m.dir }, m.widths[m.widths.length - 1])) : '';
+  if (!m) return '';
+  const p = imgPath({ slug: name, dir: m.dir, base: m.base }, m.widths[m.widths.length - 1]);
+  return m.base ? p : abs(p);
 };
 const ldScript = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
@@ -207,7 +214,12 @@ const RESIDENCE = { apartment: 'Apartment', house: 'SingleFamilyResidence', pent
 function listingLd(l) {
   const loc = LOCATIONS[l.location];
   const address = { '@type': 'PostalAddress', streetAddress: l.address.split(',')[0], addressLocality: loc.label, addressRegion: loc.city, addressCountry: 'KE' };
-  const big = (n) => (MANIFEST[n] ? abs(imgPath({ slug: n, dir: MANIFEST[n].dir }, MANIFEST[n].widths[MANIFEST[n].widths.length - 1])) : '');
+  const big = (n) => {
+    const m = MANIFEST[n];
+    if (!m) return '';
+    const p = imgPath({ slug: n, dir: m.dir, base: m.base }, m.widths[m.widths.length - 1]);
+    return m.base ? p : abs(p);
+  };
   const images = [shareImg(l.images.cover), ...l.images.gallery.map(big)].filter(Boolean);
   let offers;
   if (isDev(l)) {
@@ -965,6 +977,12 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   inject('index.html', 'prop-cards', '\n' + PROPERTIES.filter((l) => l.featured).slice(0, 6).map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
   inject('index.html', 'stats', '\n' + stats() + '\n');
   inject('index.html', 'trust', '\n' + trust() + '\n');
+
+  /* The Cloudflare dashboard cannot import site-data.mjs — it is JavaScript in this repo, and
+     the Worker runs elsewhere. So the build publishes the listings it just rendered as JSON for
+     the Worker to read. Same data that is already on the pages, and always in step with what is
+     actually deployed, which an environment variable copied at deploy time would not be. */
+  writeFileSync('listings.json', JSON.stringify(LISTINGS, null, 0) + '\n');
   inject('properties.html', 'search-locations', '\n                  ' + locationOptions() + '\n                  ');
   inject('properties.html', 'search-types', '\n                  ' + typeOptions() + '\n                  ');
   inject('properties.html', 'search-budgets', '\n                  ' + budgetOptions() + '\n                  ');

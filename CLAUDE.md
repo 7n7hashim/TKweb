@@ -250,8 +250,21 @@ listing, so the site carries exactly that:
 - **Prices must reach `priceRange()` in millions.** `BUDGETS` are in millions; `inMillions()`
   divides a `K` figure by 1000. Before the dashboard could create listings everything was in M
   and this never mattered — without it a 250K rental reads as 250M and lands in the top band.
-- Before a client relies on it: sessions are in memory, there is one shared password and no audit
-  trail.
+- **`dashboard/core.mjs` is shared by both runtimes** — the listing factory, the field whitelist,
+  the slug rules, the image shapes and the signed session cookie. Change a rule there, not in one
+  of the two servers, or they drift. `node dashboard/core.test.mjs` covers it (42 checks).
+- **`dashboard/worker.mjs` is the same dashboard on Cloudflare.** Only three things differ:
+  sharp → the Images binding, disk → KV + R2, spawning the generator → a GitHub commit the host
+  builds on push. Bindings, vars and secrets are tabled in `dashboard/README.md`.
+  **The bindings are not tested** — they need a real Cloudflare account, so the first deploy is
+  where they are proved.
+- A manifest entry may carry **`base`**, an absolute URL (the R2 bucket), and `imgPath()` honours
+  it — that is what lets the Worker keep photographs out of the repo. Local uploads have no
+  `base` and resolve to a repo path exactly as before.
+- **`listings.json` is written by the generator** beside the site, because the Worker cannot
+  import `site-data.mjs`. It reads `<SITE_URL>/listings.json` to know what is live.
+- Before a client relies on it: one shared password, no per-person accounts, no audit trail, and
+  Publish commits as whoever owns `GITHUB_TOKEN`.
 
 ## Local Server
 - `PORT=3002 node serve.mjs`, or the `site` config in `.claude/launch.json`.

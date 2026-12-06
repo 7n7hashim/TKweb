@@ -1,0 +1,321 @@
+/* ============================================================================================
+   THE DASHBOARD ON CLOUDFLARE — the same interface and the same rules as dashboard/server.mjs,
+   with the three Node-specific parts replaced:
+
+     resize    sharp (a native binary, which will not run in a Worker)  →  the Images binding
+     state     files on disk                                            →  KV + R2
+     publish   spawning the generator                                   →  a commit to GitHub,
+                                                                           which the host builds
+
+   Everything else — the API, the session rules, the listing factory, the field whitelist — is
+   imported from dashboard/core.mjs, so it cannot drift from the local server.
+
+   Bindings and secrets are listed in dashboard/README.md and wrangler.toml.
+   ============================================================================================ */
+import {
+  SHAPES, LOCATION_KEYS, TYPES, EDITABLE,
+  slugify, buildListing, signSession, verifySession, sameSecret,
+} from './core.mjs';
+
+const CONTENT_KEY = 'content.json';
+const MANIFEST_KEY = 'uploads-manifest.json';
+const MAX_UPLOAD = 25 * 1024 * 1024;
+
+const json = (v, status = 200, headers = {}) =>
+  new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
+
+/* ---------- state lives in KV between publishes ---------- */
+const getJson = async (env, key, fallback) => {
+  const v = await env.STATE.get(key, 'json');
+  return v ?? fallback;
+};
+const putJson = (env, key, v) => env.STATE.put(key, JSON.stringify(v));
+
+const content = async (env) => {
+  const c = await getJson(env, CONTENT_KEY, {});
+  c.listings ||= {}; c.removed ||= []; c.added ||= [];
+  return c;
+};
+
+/* ---------- resize, through the Images binding ----------
+   Same shapes and widths as optimize-images.mjs and the Node server, so a photo uploaded here
+   is indistinguishable on the site from one uploaded locally. Each output goes to R2; the
+   manifest entry carries `base`, the public URL the site will read them from, which is what
+   lets the built pages point at R2 without the photographs ever being committed. */
+async function ingest(env, key, bytes, contentType) {
+  const base = String(env.PUBLIC_MEDIA_BASE || '').replace(/\/$/, '');
+  if (!base) throw new Error('PUBLIC_MEDIA_BASE is not set, so uploaded photographs would have no address on the site.');
+
+  // the original, kept so a photo can be re-cut later without asking the client for it again
+  await env.MEDIA.put(`originals/${key}`, bytes, { httpMetadata: { contentType } });
+
+  const probe = await env.IMAGES.info(bytes.slice(0));
+  const W = probe.width, H = probe.height;
+  if (!W || !H) throw new Error('that file is not an image I can read');
+
+  const man = await getJson(env, MANIFEST_KEY, {});
+  const written = [];
+
+  for (const shape of ['cover', 'gallery', 'portrait']) {
+    const { ratio, widths, suffix } = SHAPES[shape];
+    const slug = key + suffix;
+    const ws = widths.filter((w) => w <= Math.min(W, H * ratio)) ;
+    if (!ws.length) ws.push(Math.round(Math.min(W, H * ratio)));
+
+    for (const w of ws) {
+      for (const [fmt, ext] of [['image/webp', 'webp'], ['image/avif', 'avif']]) {
+        const out = await env.IMAGES.input(bytes.slice(0))
+          .transform({ width: w, height: Math.round(w / ratio), fit: 'cover' })
+          .output({ format: fmt, quality: fmt === 'image/avif' ? 52 : 78 });
+        await env.MEDIA.put(`${slug}-${w}.${ext}`, out.image(), { httpMetadata: { contentType: fmt } });
+      }
+      written.push(`${slug}-${w}`);
+    }
+    const maxW = ws[ws.length - 1];
+    man[slug] = { widths: ws, w: maxW, h: Math.round(maxW / ratio), avif: true, base };
+
+    if (shape === 'cover') {
+      const og = await env.IMAGES.input(bytes.slice(0))
+        .transform({ width: 1200, height: 630, fit: 'cover' })
+        .output({ format: 'image/jpeg', quality: 80 });
+      await env.MEDIA.put(`${slug}-og.jpg`, og.image(), { httpMetadata: { contentType: 'image/jpeg' } });
+      man[`${slug}-og`] = { file: `${slug}-og.jpg`, w: 1200, h: 630, base };
+    }
+  }
+  await putJson(env, MANIFEST_KEY, man);
+  return { key, written, w: W, h: H };
+}
+
+async function removeUpload(env, key) {
+  const man = await getJson(env, MANIFEST_KEY, {});
+  const slugs = Object.keys(man).filter((k) => k === key || k.startsWith(key + '-'));
+  const doomed = [`originals/${key}`];
+  for (const s of slugs) {
+    if (man[s].file) { doomed.push(man[s].file); continue; }
+    for (const w of man[s].widths) doomed.push(`${s}-${w}.webp`, `${s}-${w}.avif`);
+  }
+  // R2 deletes up to 1000 keys a call, which is far more than one photo produces
+  await env.MEDIA.delete(doomed);
+  for (const s of slugs) delete man[s];
+  await putJson(env, MANIFEST_KEY, man);
+  return doomed.length;
+}
+
+/* ---------- publish: commit the state, let the host build ----------
+   Only two files ever change: the edit layer and the uploads manifest. The photographs
+   themselves stay in R2 and are never committed, which is the point of `base`. */
+const GH = 'https://api.github.com';
+const ghHeaders = (env) => ({
+  authorization: `Bearer ${env.GITHUB_TOKEN}`,
+  accept: 'application/vnd.github+json',
+  'content-type': 'application/json',
+  // GitHub wants a User-Agent; this names the software, not the user
+  'user-agent': 'evolve-pearl-dashboard',
+});
+
+async function gh(env, path, init = {}) {
+  const res = await fetch(`${GH}${path}`, { ...init, headers: { ...ghHeaders(env), ...(init.headers || {}) } });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`GitHub ${res.status}: ${text.slice(0, 300)}`);
+  return text ? JSON.parse(text) : {};
+}
+
+const toB64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+async function commitFile(env, repo, branch, path, text, message) {
+  let sha;
+  try {
+    const cur = await gh(env, `/repos/${repo}/contents/${encodeURIComponent(path)}?ref=${branch}`);
+    sha = cur.sha;
+  } catch (e) {
+    if (!/GitHub 404/.test(e.message)) throw e;   // a new file is fine; anything else is not
+  }
+  return gh(env, `/repos/${repo}/contents/${encodeURIComponent(path)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ message, content: toB64(text), branch, ...(sha ? { sha } : {}) }),
+  });
+}
+
+async function publish(env) {
+  const repo = env.GITHUB_REPO, branch = env.GITHUB_BRANCH || 'main';
+  if (!repo || !env.GITHUB_TOKEN) throw new Error('GITHUB_REPO and GITHUB_TOKEN must be set before Publish can work.');
+  const steps = [];
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+  const c = await content(env);
+  await commitFile(env, repo, branch, 'scripts/content.json', JSON.stringify(c, null, 1) + '\n',
+    `Listings updated from the dashboard, ${stamp}`);
+  steps.push({ step: 'Save the listings', ok: true, out: `${Object.keys(c.listings).length} edited, ${c.added.length} added, ${c.removed.length} hidden` });
+
+  const man = await getJson(env, MANIFEST_KEY, {});
+  await commitFile(env, repo, branch, 'brand_assets/uploads/manifest.json', JSON.stringify(man, null, 1) + '\n',
+    `Photographs updated from the dashboard, ${stamp}`);
+  steps.push({ step: 'Save the photographs', ok: true, out: `${Object.keys(man).filter((k) => !k.endsWith('-og')).length} in the library` });
+
+  steps.push({ step: 'Rebuild the website', ok: true, out: `${repo} will rebuild on this push. The website usually catches up within a minute.` });
+  return { ok: true, steps };
+}
+
+/* ---------- the listings the site was last built with ----------
+   The Worker cannot import site-data.mjs: that is JavaScript in the repo, and this runs
+   elsewhere. So build-pages.mjs publishes listings.json beside the site and the Worker reads
+   it — always in step with what is actually deployed, which a copy taken at deploy time would
+   not be. The listings the dashboard itself created come from KV and are added on top. */
+async function baseListingsOf(env) {
+  if (!env.SITE_URL) throw new Error('SITE_URL is not set, so the dashboard cannot read the current listings.');
+  const res = await fetch(`${String(env.SITE_URL).replace(/\/$/, '')}/listings.json`, {
+    cf: { cacheTtl: 60, cacheEverything: true },
+  });
+  if (!res.ok) throw new Error(`Could not read the current listings from the website (${res.status}).`);
+  const all = await res.json();
+  // anything the dashboard created is already in KV; keep one copy, not two
+  return all.filter((l) => !l.createdInDashboard);
+}
+
+/* ---------- http ---------- */
+const cookieOf = (req) => (/dash=([^;]+)/.exec(req.headers.get('cookie') || '') || [])[1];
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const path = url.pathname;
+    const secret = env.SESSION_SECRET;
+
+    try {
+      if (!secret || !env.DASH_PASSWORD) return json({ error: 'The dashboard is not configured yet.' }, 503);
+
+      if (path === '/api/login' && req.method === 'POST') {
+        const { password } = await req.json().catch(() => ({}));
+        if (!sameSecret(password || '', env.DASH_PASSWORD)) return json({ error: 'That password is not right.' }, 401);
+        const token = await signSession(secret);
+        return json({ ok: true }, 200, { 'set-cookie': `dash=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=43200` });
+      }
+      if (path === '/api/logout' && req.method === 'POST') {
+        return json({ ok: true }, 200, { 'set-cookie': 'dash=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0' });
+      }
+
+      if (path.startsWith('/api/') && !(await verifySession(secret, cookieOf(req)))) {
+        return json({ error: 'Please sign in again.' }, 401);
+      }
+
+      if (path === '/api/listings' && req.method === 'GET') {
+        const c = await content(env);
+        const man = await getJson(env, MANIFEST_KEY, {});
+        const baseListings = await baseListingsOf(env);
+        const all = [...baseListings, ...c.added].filter((l) => !c.removed.includes(l.slug));
+        const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
+        return json({
+          listings: all.map((l) => {
+            const e = c.listings[l.slug];
+            const m = e ? { ...l, ...e, alt: { ...l.alt, ...(e.alt || {}) } } : l;
+            return {
+              slug: m.slug, name: m.name, kind: m.kind, type: m.type, location: m.location,
+              address: m.address, status: m.status, featured: !!m.featured, ref: m.ref,
+              price: m.price, intro: m.intro, images: m.images, alt: m.alt || {},
+              edited: !!e, mine: c.added.some((a) => a.slug === m.slug), draft: !ready(m),
+            };
+          }),
+          removed: c.removed,
+          options: { locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
+          photos: Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({ key: k, base: man[k].base, uploaded: true, w: man[k].w, h: man[k].h })),
+        });
+      }
+
+      if (path === '/api/listing' && req.method === 'POST') {
+        const patch = await req.json();
+        const c = await content(env);
+        const mine = c.added.find((l) => l.slug === patch.slug);
+        if (mine) {
+          for (const f of EDITABLE) if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
+          if (patch.price) mine.price = { ...mine.price, ...patch.price };
+        } else {
+          const next = { ...(c.listings[patch.slug] || {}) };
+          for (const f of EDITABLE) if (patch[f] !== undefined) next[f] = patch[f];
+          c.listings[patch.slug] = next;
+        }
+        await putJson(env, CONTENT_KEY, c);
+        return json({ ok: true, slug: patch.slug, draft: !!(mine && !(mine.images && mine.images.cover)) });
+      }
+
+      if (path === '/api/listing/create' && req.method === 'POST') {
+        const form = await req.json();
+        const c = await content(env);
+        const baseListings = await baseListingsOf(env);
+        const taken = [...baseListings.map((l) => l.slug), ...c.added.map((l) => l.slug), ...c.removed];
+        const l = buildListing(form, taken);
+        c.added.push(l);
+        await putJson(env, CONTENT_KEY, c);
+        return json({ ok: true, slug: l.slug, listing: l });
+      }
+
+      if (path === '/api/listing/revert' && req.method === 'POST') {
+        const { slug } = await req.json();
+        const c = await content(env);
+        delete c.listings[slug];
+        await putJson(env, CONTENT_KEY, c);
+        return json({ ok: true });
+      }
+
+      if (path === '/api/listing/visibility' && req.method === 'POST') {
+        const { slug, hidden } = await req.json();
+        const c = await content(env);
+        c.removed = c.removed.filter((s) => s !== slug);
+        if (hidden) c.removed.push(slug);
+        await putJson(env, CONTENT_KEY, c);
+        return json({ ok: true, removed: c.removed });
+      }
+
+      if (path === '/api/listing/delete' && req.method === 'POST') {
+        const { slug } = await req.json();
+        const c = await content(env);
+        const at = c.added.findIndex((l) => l.slug === slug);
+        if (at < 0) return json({ error: 'That listing was not created here, so it can only be hidden.' }, 400);
+        c.added.splice(at, 1);
+        delete c.listings[slug];
+        c.removed = c.removed.filter((s) => s !== slug);
+        await putJson(env, CONTENT_KEY, c);
+        return json({ ok: true });
+      }
+
+      if (path === '/api/photo' && req.method === 'POST') {
+        const form = await req.formData();
+        const file = form.get('file');
+        if (!file || typeof file === 'string') return json({ error: 'No file came through.' }, 400);
+        if (!/^image\//.test(file.type || '')) return json({ error: 'That is not an image file.' }, 400);
+        if (file.size > MAX_UPLOAD) return json({ error: 'That photograph is over 25MB.' }, 413);
+
+        const key = slugify(form.get('key') || file.name.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;
+        const man = await getJson(env, MANIFEST_KEY, {});
+        if (man[key] && form.get('overwrite') !== 'yes') {
+          return json({ error: `There is already a photo called "${key}". Rename it, or replace it.` }, 409);
+        }
+        const bytes = await file.arrayBuffer();
+        return json({ ok: true, ...(await ingest(env, key, bytes, file.type)) });
+      }
+
+      if (path === '/api/photo/delete' && req.method === 'POST') {
+        const { key } = await req.json();
+        const man = await getJson(env, MANIFEST_KEY, {});
+        if (!man[key]) return json({ error: 'That photo was not uploaded here, so it cannot be deleted here.' }, 400);
+        const c = await content(env);
+        const baseListings = await baseListingsOf(env);
+        const all = [...baseListings, ...c.added];
+        const used = all.filter((l) => {
+          const e = c.listings[l.slug];
+          return JSON.stringify((e && e.images) || l.images || {}).includes(`"${key}`);
+        }).map((l) => l.name);
+        if (used.length) return json({ error: `Still in use on ${used.join(', ')} — take it off there first.` }, 409);
+        const n = await removeUpload(env, key);
+        return json({ ok: true, files: n });
+      }
+
+      if (path === '/api/publish' && req.method === 'POST') return json(await publish(env));
+
+      // the interface itself, from the static assets binding
+      if (req.method === 'GET' && env.ASSETS) return env.ASSETS.fetch(req);
+      return new Response('not found', { status: 404 });
+    } catch (e) {
+      return json({ error: e.message || String(e) }, 500);
+    }
+  },
+};
