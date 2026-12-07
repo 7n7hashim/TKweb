@@ -9,6 +9,12 @@
 > **Update 2026-12-04:** at the user's request it is now also deployed, as a **non-indexed**
 > pitch demo at `https://evolve-pearl-estates-demo.vercel.app` — see Hard Rules. The Vercel
 > demo of the universal site is a separate project and is still untouched.
+>
+> **Update 2026-12-07:** the site now **builds on Vercel from a push** rather than from an
+> upload, and the agency's dashboard is live on Cloudflare at
+> `https://evolve-pearl-dashboard.qb-test.workers.dev`. Those two facts are one mechanism: the
+> dashboard's Publish is a commit, and the commit is what regenerates the pages. See
+> "The dashboard" and Hard Rules.
 
 ## The client
 - **Evolve Pearl Estates** — "Estate agent", Nairobi. Logo reads *evolve / Pearl Realty*:
@@ -208,6 +214,9 @@ listing, so the site carries exactly that:
 
 ## Build steps — run after editing
 - After editing `scripts/site-data.mjs` or the generator: `node scripts/build-pages.mjs`.
+  **Vercel runs the same two commands from `vercel.json` on every push** (see Hard Rules), so
+  keep them in step: a command added here that is not there will work locally and not on the
+  live site, and vice versa.
 - **Tailwind is precompiled:** `npx tailwindcss -i assets/tw-input.css -o assets/tailwind.css --minify`
   (content = `./*.html`, so run it after the generator).
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
@@ -253,11 +262,29 @@ listing, so the site carries exactly that:
 - **`dashboard/core.mjs` is shared by both runtimes** — the listing factory, the field whitelist,
   the slug rules, the image shapes and the signed session cookie. Change a rule there, not in one
   of the two servers, or they drift. `node dashboard/core.test.mjs` covers it (42 checks).
-- **`dashboard/worker.mjs` is the same dashboard on Cloudflare.** Only three things differ:
-  sharp → the Images binding, disk → KV + R2, spawning the generator → a GitHub commit the host
-  builds on push. Bindings, vars and secrets are tabled in `dashboard/README.md`.
-  **The bindings are not tested** — they need a real Cloudflare account, so the first deploy is
-  where they are proved.
+- **`dashboard/worker.mjs` is the same dashboard on Cloudflare, and it is LIVE** at
+  **`https://evolve-pearl-dashboard.qb-test.workers.dev`** (Worker `evolve-pearl-dashboard`,
+  deployed with `npx wrangler deploy` from `dashboard/`). Only three things differ from the Node
+  server: sharp → the Images binding, disk → KV + R2, spawning the generator → a GitHub commit
+  the host builds on push. Bindings, vars and secrets are tabled in `dashboard/README.md`.
+  **The bindings are proved** (2026-12-07, first deploy): an upload produces all six crops at
+  the same shapes sharp gives — 1080×720, 800×1000, 640×545, 1200×630 — with AVIF beside each
+  WebP, so the Images binding is a true swap for sharp; R2 serves them; delete removes all 14
+  files; the in-use guard holds.
+- **`PUBLIC_MEDIA_BASE` takes no path.** `ingest()` writes the resized files at the **bucket
+  root** (`originals/` is the one prefix it uses), so the var is the bucket's own public base and
+  nothing more. A trailing `/photos` — which the placeholder had — puts a dead segment into the
+  `src` of every uploaded photograph on the live pages.
+- **Publish is a commit, and the commit is the build.** It writes `scripts/content.json` and
+  `brand_assets/uploads/manifest.json` to `evolve-pearl-estates` through the GitHub contents API
+  (two commits, authored by whoever owns `GITHUB_TOKEN`), and Vercel regenerates the pages on
+  that push — see Hard Rules for the build config, which is the half of this that lives in the
+  repo. Measured end-to-end: an edit was live about 20 seconds after Publish.
+- **Both runtimes must write the same `content.json`.** The Node server round-trips the whole
+  file, so anything it does not know about survives; the Worker builds the object from KV, which
+  starts empty, so a field it does not set is simply dropped. `CONTENT_NOTE` in `core.mjs` is
+  there for that reason — the first Publish from Cloudflare lost the file's own note, and
+  neither test suite caught it because neither asserts on the shape of what gets committed.
 - A manifest entry may carry **`base`**, an absolute URL (the R2 bucket), and `imgPath()` honours
   it — that is what lets the Worker keep photographs out of the repo. Local uploads have no
   `base` and resolve to a repo path exactly as before.
@@ -307,10 +334,27 @@ listing, so the site carries exactly that:
   to the client's own channels. If they have not published it, the site leaves it out.
 - Do not hand-edit inside `<!-- GEN:… -->` blocks or the generated `listing-*` pages.
 - **This branch is deployed, as a non-indexed pitch demo only.**
-  `https://evolve-pearl-estates-demo.vercel.app` (Vercel project `evolve-pearl-estates-demo`,
-  pushed with `vercel deploy --prod`; `.vercelignore` keeps `node_modules`, `scripts/` and
-  `brand_assets/stock-source/` out of the upload). The user asked for this on 2026-12-04,
-  overriding the earlier localhost-only rule. It carries a real firm's name, logo, photographs,
+  `https://evolve-pearl-estates-demo.vercel.app` (Vercel project `evolve-pearl-estates-demo`).
+  The user asked for this on 2026-12-04, overriding the earlier localhost-only rule.
+  **Since 2026-12-07 it builds from a push, not an upload** — the repo is git-connected and the
+  **Production Branch is `evolve-pearl-estates`**, not `main` (`main` is the universal demo, so
+  do not merge this branch into it). `vercel deploy --prod` from a laptop still works but is no
+  longer how the site updates, and reaching for it hides problems in the build:
+  - **`vercel.json` holds the build**, because zero-config would not run it. `buildCommand` is
+    the generator then Tailwind, in that order (the content glob is `./*.html`);
+    `installCommand` is `npm install`; `outputDirectory` is the repo root. `package.json` also
+    carries a `vercel-build` script, which on its own was **not** enough — a push built in 354ms
+    with no install and no build in the log.
+  - **`.vercelignore` applies to git builds too** (the log says so: `Removed 93 ignored files`),
+    which is why `scripts/` and `package.json` are no longer in it. The build needs them.
+  - Because the output directory is the repo root, that made `/scripts/site-data.mjs` fetchable.
+    A `redirects` rule in `vercel.json` sends `/scripts/:path*` home. Nothing in those files is
+    secret, but the source of the site is not part of the site.
+  - The build must stay a **no-op when nothing was edited**: `node scripts/build-pages.mjs` and
+    the Tailwind command, run in a clean clone, reproduce the committed HTML byte for byte.
+    Check that after touching the generator, or a Publish will commit an unrelated diff.
+  - `PUPPETEER_SKIP_DOWNLOAD=1` is set on the Vercel project: puppeteer is a devDependency for
+    `verify-pages.mjs` and the build has no use for a 150MB Chromium. It carries a real firm's name, logo, photographs,
   phone number and email, so **`BRAND.noindex` must stay `true`** — it drives `noindex, nofollow`
   on every page and a `Disallow: /` robots.txt, so no search engine can present it as Evolve
   Pearl's own site. Turn it off only when the client has engaged and `BRAND.siteUrl` is their
