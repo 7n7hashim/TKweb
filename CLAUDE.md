@@ -147,6 +147,10 @@ listing, so the site carries exactly that:
   links the areas that have listings and shows a count taken from `LISTINGS`, and prints the
   rest as plain text — so nothing on the page claims stock they have not published. It is
   headed "Where we work", not "where we have inventory", for the same reason.
+  **The footer carries the same list** (client's ask, 2026-12-08) and follows the same rule: an
+  area with listings is a link with its count, one without is `text-white/60` plain text — 5.78:1
+  on the footer's deep green, where the `white/45` it started at was 3.96:1 and under AA. Both
+  the band and the footer read `AREAS`, so they cannot disagree. CBD was added the same day.
 - **The inline enquiry form** (`leadForm()` in build-pages.mjs) sits below the grid on
   properties.html (`GEN:lead-form`) and below the content on every listing page, where it names
   that listing. Generated, because its location and budget lists are the same ones the filters

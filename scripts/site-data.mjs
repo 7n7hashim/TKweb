@@ -209,7 +209,7 @@ export const LOCATIONS = {
    Order is the client's own. */
 export const AREAS = [
   'Westlands', 'Kilimani', 'Kileleshwa', 'Lavington', 'Syokimau', 'South B',
-  'Runda', 'Karen', 'Upper Hill', 'Muthaiga', 'Langata', 'Kitengela',
+  'Runda', 'Karen', 'Upper Hill', 'Muthaiga', 'Langata', 'Kitengela', 'CBD',
 ];
 
 /* ---------- 4. LISTINGS ----------

@@ -323,9 +323,21 @@ const socialLinks = (cls) => Object.entries(BRAND.social).filter(([, u]) => u).m
   `<a href="${u}" target="_blank" rel="noopener" class="${cls}" aria-label="${esc(BRAND.name)} on ${SOCIAL_LABEL[k] || k}">${ICON[k] || ''}</a>`).join('\n            ');
 
 export function footer() {
-  const locs = Object.entries(REGIONS).map(([rk, rl]) => {
-    const items = Object.entries(LOCATIONS).filter(([, a]) => a.region === rk).map(([key, a]) =>
-      `<li><a href="properties.html?location=${key}" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>${a.label}</span><span class="text-[12px] text-white/60 group-hover:text-gold">${count(key) || ''}</span></a></li>`).join('\n              ');
+  /* Every area the firm covers, not only the ones with a filter behind them: the client asked
+     for the full list down here. An area with listings is a link carrying its count; one
+     without is plain text, because a link into a filter that returns nothing is a dead end.
+     Same rule as the "Where we work" band — one list, AREAS, so the two cannot disagree. */
+  const byLabel = Object.fromEntries(Object.entries(LOCATIONS).map(([k, v]) => [v.label.toLowerCase(), k]));
+  const locs = Object.entries(REGIONS).map(([, rl]) => {
+    const items = AREAS.map((label) => {
+      const key = byLabel[label.toLowerCase()];
+      const n = key ? count(key) : 0;
+      return n
+        ? `<li><a href="properties.html?location=${key}" class="group flex items-baseline justify-between gap-4 text-white/75 transition-colors duration-300 hover:text-white"><span>${esc(label)}</span><span class="text-[12px] text-white/60 group-hover:text-gold">${n}</span></a></li>`
+        // white/60 is 5.78:1 on the footer's deep green and clears AA; white/45 was 3.96:1.
+        // It still reads quieter than the white/75 links beside it, which is the point.
+        : `<li class="text-white/60">${esc(label)}</li>`;
+    }).join('\n              ');
     return `<p class="mt-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">${rl}</p>
             <ul class="mt-3 space-y-2.5 text-sm">
               ${items}
