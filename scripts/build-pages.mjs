@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep5'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep6'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -111,6 +111,7 @@ const priceCell = (l) => [l.price.num, l.price.unit, l.price.note, l.price.pre |
 const ICON = {
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.8-7-11a7 7 0 0 1 14 0c0 5.2-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
   arrowUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9.2 9.3c.2 1.9 1.6 3.6 3.6 4.3l1-1 1.8.8-.4 1.6c-3 .2-6.2-2.6-6.4-5.7l1.5-.5.9 1.7-1 .8"/></svg>',
   phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.7 4.3-2.2 1.5a11 11 0 0 0 6.2 6.2l1.5-2.2L20 15.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg>',
@@ -284,6 +285,44 @@ const NAV = [
 ];
 const VIEWING = 'contact.html?intent=viewing#enquire';
 
+/* ---------- the mobile menu's expandable branches ----------
+   Every entry is DERIVED from LISTINGS, so the menu can never offer a branch with nothing
+   behind it — the same rule the footer's area list follows. They have no rentals today, so
+   there is no "To let" branch; add one in the dashboard and it appears on the next build. */
+const nCount = (fn) => LISTINGS.filter(fn).length;
+const mItem = (href, label, n) =>
+  `<li><a href="${href}" class="mnav-item"><span>${esc(label)}</span>${n != null ? `<span class="mnav-n">${n}</span>` : ''}</a></li>`;
+const TERM_SUB = [['short', 'To let \u2014 short term'], ['long', 'To let \u2014 long term']];
+
+function mobileGroups() {
+  const byPurpose = (k) => nCount((l) => purposeKey(l) === k);
+  const types = TYPE_FILTERS.filter(([k]) => nCount((l) => typeKey(l) === k));
+  const props = [
+    mItem('properties.html', 'All listings', LISTINGS.length),
+    ...(byPurpose('sale') ? [mItem('properties.html?purpose=sale', 'For sale', byPurpose('sale'))] : []),
+    ...TERM_SUB.filter(([t]) => nCount((l) => l.purpose === 'rent' && l.term === t))
+      .map(([t, label]) => mItem(`properties.html?purpose=rent&term=${t}`, label, nCount((l) => l.purpose === 'rent' && l.term === t))),
+    ...(byPurpose('development') ? [mItem('properties.html?purpose=development', 'New developments', byPurpose('development'))] : []),
+    // Only worth a row when it narrows anything: every listing is an apartment today, so a
+    // row reading "Apartments 11" beside "All listings 11" would be a branch to nowhere.
+    ...(types.length > 1 ? types.map(([k, t]) => mItem(`properties.html?type=${k}`, t, nCount((l) => typeKey(l) === k))) : []),
+  ];
+  const devs = [
+    mItem('developments.html', 'All developments', DEVELOPMENTS.length),
+    ...DEVELOPMENTS.map((l) => mItem(`listing-${l.slug}.html`, l.name)),
+  ];
+  const areas = Object.entries(LOCATIONS).filter(([k]) => count(k)).map(([k, a]) => mItem(`properties.html?location=${k}`, a.label, count(k)));
+  /* [title, items, the NAV key it sits with, replaces that NAV link?]
+     A group that replaces its link carries the page itself as its first row, so nothing is
+     lost; "Prime locations" has no page of its own, so it sits beside Properties. */
+  return [
+    ['Properties', props, 'properties', true],
+    ['Prime locations', areas, 'properties', false],
+    ['Developments', devs, 'developments', true],
+  ].filter(([, items]) => items.length > 1);
+}
+const MOBILE_GROUPS = mobileGroups();
+
 /* variant: 'light'      — solid white bar with a rule, for pages that open on their own content
             'hero'       — transparent over a DARK hero, white links
             'hero-light' — transparent over a LIGHT hero, dark links (the homepage)
@@ -295,8 +334,24 @@ export function header(current, variant = 'light') {
   // the brand plate is the desktop link home; "Home" stays in the mobile panel and the footer
   const desk = NAV.filter(([, , key]) => key !== 'home').map(([href, label, key]) =>
     `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}</a>`).join('\n          ');
-  const mob = NAV.map(([href, label, key]) =>
-    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="text-sm font-medium uppercase tracking-[0.08em] ${hero ? (key === current ? 'text-gold' : 'text-white/80') : (key === current ? 'text-forest' : 'text-ink/70')}">${label}</a>`).join('\n          ');
+  /* The mobile panel is not the desktop row repeated: the client asked for an expandable menu
+     (VorsaGroup's shape — Buy/Rent/Prime locations opening into sub-items). Plain links stay
+     plain; the three branches below come from mobileGroups(), which is derived from LISTINGS,
+     so a branch only exists when something sits behind it. Built from <details>, so it opens
+     and closes with no JavaScript. */
+  const mob = NAV.map(([href, label, key]) => {
+    const grp = MOBILE_GROUPS.filter(([, , under]) => under === key);
+    const det = ([title, items, , replaces]) => `<details class="mnav-group"${replaces && key === current ? ' open' : ''}>
+            <summary class="mnav-sum">${esc(title)}<span class="mnav-chev" aria-hidden="true">${ICON.chev}</span></summary>
+            <ul class="mnav-sub">
+              ${items.join('\n              ')}
+            </ul>
+          </details>`;
+    const rows = grp.some(([, , , r]) => r)
+      ? grp.map(det)
+      : [`<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="mnav-link${key === current ? ' is-current' : ''}">${label}</a>`, ...grp.map(det)];
+    return rows.join('\n          ');
+  }).join('\n          ');
   return `<header class="${overlay ? 'site-header--hero relative z-40' : 'relative z-40 border-b border-line bg-white'}">
       <div class="mx-auto flex h-24 max-w-[1400px] items-center justify-between px-6 lg:px-10">
         <a href="index.html" class="brand-plate" aria-label="${esc(BRAND.name)} — home">${lockup()}</a>
@@ -309,9 +364,9 @@ export function header(current, variant = 'light') {
         </button>
       </div>
       <div id="nav-panel" class="hidden ${hero ? 'border-t border-white/10 bg-deep/95' : 'border-t border-line bg-white'} px-6 pb-8 pt-4 lg:hidden">
-        <nav class="flex flex-col gap-5" aria-label="Mobile">
+        <nav class="mnav${hero ? ' mnav--dark' : ''}" aria-label="Mobile">
           ${mob}
-          <a href="${VIEWING}" class="${hero ? 'btn-gold' : 'btn-navy'} mt-2 w-fit">${ICON.calendar}Book a viewing</a>
+          <a href="${VIEWING}" class="${hero ? 'btn-gold' : 'btn-navy'} mt-4 w-fit">${ICON.calendar}Book a viewing</a>
         </nav>
       </div>
     </header>`;

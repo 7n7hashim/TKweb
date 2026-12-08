@@ -25,6 +25,58 @@ picture { display: contents; }
 @media (min-width: 1024px) { .brand-mark { width: 38px; height: 38px; } .brand-name { font-size: 13.5px; } .brand-logo { height: 60px; } }
 @media (max-width: 380px) { .brand-desc { display: none; } .brand-name { font-size: 11.5px; } }
 
+/* The header plate is the first thing on a phone and it was taking a quarter of the fold:
+   the two-line name at 12.5px with 24px of padding above it. Everything below is a step
+   down for phones only — the desktop plate (and its 1024px step up) is unchanged. */
+@media (max-width: 639px) {
+  .brand-plate { padding: 16px 13px 12px; gap: 10px; border-radius: 0 0 8px 8px; }
+  .brand-mark { width: 27px; height: 27px; }
+  .brand-name { font-size: 10.5px; letter-spacing: 0.14em; max-width: 10em; }
+  .brand-desc { margin-top: 3px; font-size: 7.5px; letter-spacing: 0.2em; }
+}
+
+/* ============================================================
+   MOBILE NAV — the panel behind the burger.
+   The client asked for expandable branches (Buy / Rent / Prime locations on VorsaGroup).
+   Built from <details>/<summary>, so it opens with no JavaScript and the browser handles
+   the keyboard. Rows are full-width with a hairline between them, the way a phone menu
+   reads; the count on the right is the same figure the footer and the filters use.
+   ============================================================ */
+.mnav { display: flex; flex-direction: column; }
+.mnav-link, .mnav-sum {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 15px 2px; font-size: 14px; font-weight: 500; letter-spacing: 0.08em;
+  text-transform: uppercase; color: rgba(27,42,38,0.7);
+  border-bottom: 1px solid #DBE4D9;
+  transition: color 0.3s ease;
+}
+.mnav-link.is-current { color: #24433B; }
+.mnav-link:hover, .mnav-sum:hover { color: #24433B; }
+.mnav-link:focus-visible, .mnav-sum:focus-visible { outline: 2px solid #6F5A1C; outline-offset: 2px; }
+.mnav-sum { cursor: pointer; list-style: none; color: #24433B; font-weight: 600; }
+.mnav-sum::-webkit-details-marker { display: none; }
+.mnav-chev { display: flex; flex: none; }
+.mnav-chev svg { width: 18px; height: 18px; transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+.mnav-group[open] .mnav-chev svg { transform: rotate(180deg); }
+.mnav-sub { padding: 4px 0 10px; }
+.mnav-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+  padding: 10px 2px 10px 18px; font-size: 14px; line-height: 1.4; color: rgba(27,42,38,0.7);
+  transition: color 0.3s ease;
+}
+.mnav-item:hover { color: #24433B; }
+.mnav-item:focus-visible { outline: 2px solid #6F5A1C; outline-offset: 2px; }
+.mnav-n { flex: none; font-size: 12px; font-weight: 600; color: #6F5A1C; font-variant-numeric: tabular-nums; }
+
+/* The dark panel (a header over a dark hero). No page uses it today, but the variant exists
+   in the generator, so the two tones have to stay in step. */
+.mnav--dark .mnav-link, .mnav--dark .mnav-item { color: rgba(255,255,255,0.8); border-bottom-color: rgba(255,255,255,0.12); }
+.mnav--dark .mnav-sum { color: #fff; border-bottom-color: rgba(255,255,255,0.12); }
+.mnav--dark .mnav-link.is-current { color: #C3A456; }
+.mnav--dark .mnav-link:hover, .mnav--dark .mnav-sum:hover, .mnav--dark .mnav-item:hover { color: #fff; }
+.mnav--dark .mnav-n { color: #C3A456; }
+.mnav--dark .mnav-link:focus-visible, .mnav--dark .mnav-sum:focus-visible, .mnav--dark .mnav-item:focus-visible { outline-color: #C59332; }
+
 .brand-lockup { display: inline-flex; align-items: center; gap: 14px; border-radius: 6px; transition: opacity 0.3s ease; }
 .brand-lockup:hover { opacity: 0.85; }
 /* The footer mark carries the lockup on its own down there — there is no header plate behind

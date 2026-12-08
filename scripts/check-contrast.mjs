@@ -79,6 +79,7 @@ const DARK_GROUND_OK = [
   ['.res-row.is-dark .res-cta',  'gold button on a dark unit row (deep text on gold, 6.1:1)'],
   ['.pay-label',                 'stage label in the navy payment section (light gold on deep)'],
   ['.faq-help',                  'link on the navy help panel'],
+  ['.mnav--dark',                'current link and counts in the mobile menu over a dark hero (gold on deep, 6.1:1)'],
   ['.lbox',                      'lightbox controls on the near-black overlay'],
   ['.res-arrow:hover',           'gallery arrow hover (deep icon on gold)'],
   ['.res-row.is-dark .res-plan-link','floor-plan link hover on a dark unit row (light gold on deep, 9.5:1)'],
