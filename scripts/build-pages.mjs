@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep6'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep7'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1124,6 +1124,61 @@ function leadForm({ listing = null, heading, lead } = {}) {
       </section>`;
 }
 
+/* ---------- the buyer's guide band (properties.html) ----------
+   The client asked for a guide section of the kind VorsaGroup runs under their listings.
+   Theirs quotes market-wide rental yields and appreciation rates; none of that is published
+   by this firm, and putting a competitor's market statistics under Evolve Pearl's name would
+   be a claim they cannot stand behind. So every figure below is COMPUTED FROM THEIR OWN
+   STOCK — the price span, the areas, the layout count, the amenities, the payment terms they
+   actually published — and it updates itself when the dashboard adds a listing. If you are
+   asked to add yields, demand or growth figures here, get them from the client in writing
+   first; they are claims about the market, not descriptions of a flat. */
+const guideAmenities = () => {
+  const all = [...new Set(LISTINGS.flatMap((l) => l.amenities || []))];
+  // Their captions name the same thing more than one way ("CCTV" / "CCTV and security",
+  // "Parking" / "Ample parking"). Keep the fuller phrase and drop anything contained in it.
+  const kept = all.filter((a) => !all.some((b) => b !== a && b.toLowerCase().includes(a.toLowerCase())));
+  const seen = new Set();
+  return kept.filter((a) => {
+    const k = a.toLowerCase().replace(/[^a-z ]/g, '').replace(/play ?(area|ground)/, 'play').replace(/s$/, '');
+    return seen.has(k) ? false : (seen.add(k), true);
+  });
+};
+
+const WORD = ['no', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+export function marketGuide() {
+  const spans = LISTINGS.map(priceRange);
+  const low = Math.min(...spans.map(([a]) => a).filter((n) => n > 0));
+  const high = Math.max(...spans.map(([, b]) => b));
+  const layouts = DEVELOPMENTS.reduce((n, l) => n + (l.units || []).length, 0);
+  const ready = LISTINGS.filter((l) => /ready/i.test(l.status || '')).length;
+  const areas = Object.entries(LOCATIONS).filter(([k]) => count(k));
+  const areaLinks = areas.map(([k, a]) => `<a href="properties.html?location=${k}">${esc(a.label)}</a>`);
+  const areaLine = areaLinks.length > 1
+    ? `${areaLinks.slice(0, -1).join(', ')} and ${areaLinks[areaLinks.length - 1]}`
+    : areaLinks[0];
+  const pay = DEVELOPMENTS.filter((l) => l.payment);
+  const completing = DEVELOPMENTS.filter((l) => l.completion);
+  return `<section class="guide" aria-labelledby="guide-title">
+        <div class="guide-wrap">
+          <div class="guide-head">
+            <p class="guide-eyebrow">A buyer's guide</p>
+            <h2 class="guide-title" id="guide-title">Buying an apartment <strong>in Nairobi</strong></h2>
+          </div>
+          <div class="guide-body">
+            <p>Everything we have on the market today is an apartment, and it runs from <strong>KES ${low}M</strong> to <strong>KES ${high}M</strong> &mdash; ${layouts} layouts across ${DEVELOPMENTS.length} developments, plus individually priced units that are finished and ready to move into. We are selling in ${areaLine}.</p>
+            <p>${completing.map((l) => `<strong>${esc(l.name)}</strong> in ${esc(locLabel(l))} completes in ${esc(l.completion)}`).join('; ')}. ${WORD[ready] || ready} of our listings are <strong>ready to occupy</strong>, so you can view the actual flat rather than a floor plan. ${pay.length ? `Off plan, ${pay.map((l) => `${esc(l.name)} takes ${l.payment.map(([a, b, c], i) => `${i ? 'the ' : 'a '}${a} ${b.toLowerCase()} ${c}`).join(' and ')}`).join('; ')}.` : ''}</p>
+            <p>What a one-bedroom costs against a three-bedroom, which units are still unsold, how a payment plan would work on your budget &mdash; those are quicker asked than read. Send us the area, the size and the figure you have in mind, and we will come back with what matches.</p>
+            <ul class="guide-tags">
+              ${guideAmenities().map((a) => `<li>${esc(a)}</li>`).join('\n              ')}
+            </ul>
+            <p class="guide-note">Figures are the ones published with each listing. Prices and availability change &mdash; confirm with us before you commit.</p>
+          </div>
+        </div>
+      </section>`;
+}
+
 const typeOptions = () => TYPE_FILTERS.filter(([k]) => LISTINGS.some((l) => typeKey(l) === k)).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('\n                  ');
 
 const locationCards = () => Object.entries(LOCATIONS).filter(([k]) => count(k)).map(([key, a], i) =>
@@ -1204,6 +1259,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
     heading: 'Find your <strong>ideal home</strong>',
     lead: 'Not seeing it? Tell us the area, the size and the budget, and we will send what matches.',
   }) + '\n      ');
+  inject('properties.html', 'guide', '\n      ' + marketGuide() + '\n      ');
   inject('developments.html', 'dev-showcase', '\n' + DEVELOPMENTS.map(devShowcase).join('\n\n        ') + '\n');
   inject('contact.html', 'listing-options', '\n                  ' + LISTINGS.map((l) => `<option value="${l.slug}">${esc(l.name)} (${esc(locLabel(l))})</option>`).join('\n                  ') + '\n                  ');
   inject('contact.html', 'location-cards', '\n' + locationCards() + '\n');

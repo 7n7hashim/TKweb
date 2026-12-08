@@ -12,6 +12,47 @@
 picture { display: contents; }
 
 /* ============================================================
+   BUYER'S GUIDE — the reading band under the listings on properties.html.
+   Two columns from 900px: the heading holds the left rail while the prose runs beside it,
+   so it reads as a page of writing rather than another card. Measure is capped at 68ch.
+   ============================================================ */
+.guide { background: #F8FBF8; border-top: 1px solid #DBE4D9; }
+.guide-wrap {
+  max-width: 1280px; margin: 0 auto; padding: 72px 24px;
+  display: grid; gap: 32px;
+}
+@media (min-width: 900px) {
+  .guide-wrap { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; padding: 96px 40px; }
+  .guide-head { position: sticky; top: 40px; align-self: start; }
+}
+.guide-eyebrow {
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; font-weight: 700;
+  font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #6F5A1C;
+}
+.guide-title {
+  margin-top: 14px; font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 300; font-size: 30px; line-height: 1.12; letter-spacing: -0.035em; color: #24433B;
+}
+.guide-title strong { font-weight: 800; }
+@media (min-width: 1024px) { .guide-title { font-size: 36px; } }
+.guide-body { max-width: 68ch; }
+.guide-body p { font-size: 15.5px; line-height: 1.8; color: rgba(27,42,38,0.78); }
+.guide-body p + p { margin-top: 20px; }
+.guide-body strong { font-weight: 600; color: #1B2A26; }
+.guide-body a {
+  color: #6F5A1C; text-decoration: underline; text-decoration-color: rgba(111,90,28,0.3);
+  text-underline-offset: 3px; transition: text-decoration-color 0.3s ease;
+}
+.guide-body a:hover { text-decoration-color: #6F5A1C; }
+.guide-body a:focus-visible { outline: 2px solid #6F5A1C; outline-offset: 2px; }
+.guide-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.guide-tags li {
+  padding: 7px 13px; border: 1px solid #DBE4D9; border-radius: 999px; background: #fff;
+  font-size: 12.5px; color: #566B63;
+}
+.guide-note { margin-top: 24px; font-size: 13px; line-height: 1.7; color: #566B63; }
+
+/* ============================================================
    BRAND LOCKUP — the mark plus the company name, set in Montserrat.
    Used inside the header's navy brand plate and in the footer.
    ============================================================ */
