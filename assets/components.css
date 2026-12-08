@@ -177,6 +177,16 @@ picture { display: contents; }
 /* Homepage variant: the same card, but it navigates to the properties page instead of
    filtering in place, so it carries a submit button as a fifth cell on the selects row. */
 .home-search { padding: clamp(28px, 4vw, 44px) 0 clamp(4px, 1vw, 10px); }
+/* The line above the search band: what the band is for, in the client's own words. Kept to a
+   readable measure and centred over the card, which is itself centred. */
+.home-search-lead {
+  max-width: 62ch;
+  margin: 0 auto clamp(18px, 2.4vw, 26px);
+  text-align: center;
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.7;
+  color: #566B63;
+}
 .filter-card--home { margin-top: 0; }
 @media (min-width: 1024px) { .filter-selects--home { grid-template-columns: repeat(4, 1fr) auto; align-items: end; } }
 .search-go { appearance: none; cursor: pointer; border: 1px solid #24433B; background: #24433B; color: #F8FBF8;
@@ -434,3 +444,154 @@ picture { display: contents; }
   font-size: 34px; line-height: 0.6; color: #566B63; }
 .quote-slot { flex: 1 1 auto; font-size: 16px; line-height: 1.75; color: #566B63; }
 .quote-card.is-waiting .quote-by { border-top-color: rgba(36,67,59,0.16); }
+
+
+/* ---------- areas covered (homepage band) ----------
+   A quiet list, not a grid of cards: it is a coverage statement, not inventory. The areas that
+   have listings read as links with a count; the rest sit at the same size in sage, so the band
+   never pretends the whole list is stock. */
+.areas { padding: clamp(40px, 5vw, 64px) 0; border-top: 1px solid #DBE4D9; }
+.areas-head {
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: #1B2A26;
+}
+.areas-lead { margin-top: 8px; font-size: 15px; line-height: 1.7; color: #566B63; }
+.area-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: clamp(18px, 2.4vw, 26px);
+  padding: 0;
+  list-style: none;
+}
+.area {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border: 1px solid #DBE4D9;
+  border-radius: 999px;
+  background: #F8FBF8;
+  font-size: 14px;
+  line-height: 1;
+  color: #566B63;
+}
+.area--live {
+  border-color: rgba(36,67,59,0.26);
+  color: #24433B;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.area--live:hover { border-color: #24433B; background: #EAF0E9; transform: translateY(-1px); }
+.area--live:focus-visible { outline: 2px solid #24433B; outline-offset: 2px; }
+.area--live:active { transform: translateY(0); }
+.area-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #24433B;
+  color: #F8FBF8;
+  font-size: 11px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .area--live { transition: none; }
+  .area--live:hover { transform: none; }
+}
+
+/* ---------- inline enquiry form ----------
+   Copy on the left, fields on the right from lg; stacked below that. The fields are a two-up
+   grid so the form reads as one block rather than a long column — the client's reference had
+   seven stacked boxes and a buyer gives up halfway. */
+.lead { background: #EAF0E9; border-top: 1px solid #DBE4D9; }
+.lead-inner {
+  display: grid;
+  gap: clamp(26px, 4vw, 48px);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(40px, 5.5vw, 72px) 24px;
+}
+@media (min-width: 1024px) {
+  .lead-inner { grid-template-columns: 0.85fr 1.15fr; align-items: start; padding-inline: 40px; }
+}
+.lead-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: #566B63;
+}
+.lead-title {
+  margin-top: 12px;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: #1B2A26;
+}
+.lead-title strong { font-weight: 800; color: #6F5A1C; }
+.lead-sub { margin-top: 14px; font-size: 15px; line-height: 1.7; color: #566B63; }
+.lead-note { margin-top: 14px; font-size: 13px; line-height: 1.6; color: #566B63; opacity: 0.85; }
+
+.lead-form { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 640px) { .lead-form { grid-template-columns: 1fr 1fr; } }
+.lead-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lead-field > span {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #566B63;
+}
+.lead-field select,
+.lead-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #DBE4D9;
+  border-radius: 10px;
+  background: #F8FBF8;
+  font: inherit;
+  font-size: 15px;
+  color: #1B2A26;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.lead-field select:hover, .lead-field input:hover { border-color: #B2C3A6; }
+.lead-field select:focus-visible,
+.lead-field input:focus-visible {
+  outline: none;
+  border-color: #24433B;
+  box-shadow: 0 0 0 3px rgba(36,67,59,0.14);
+}
+.lead-field input::placeholder { color: #8A9A91; }
+.lead-submit {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #24433B;
+  color: #F8FBF8;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.lead-submit svg { width: 18px; height: 18px; }
+.lead-submit:hover { background: #1B352E; transform: translateY(-1px); }
+.lead-submit:active { transform: translateY(0); }
+.lead-submit:focus-visible { outline: 2px solid #24433B; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .lead-field select, .lead-field input, .lead-submit { transition: none; }
+  .lead-submit:hover { transform: none; }
+}

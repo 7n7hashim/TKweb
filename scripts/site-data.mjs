@@ -159,6 +159,19 @@ export const LOCATIONS = {
   syokimau: { label: 'Syokimau', region: 'nairobi', city: 'Nairobi', blurb: 'New-build apartments off Mombasa Road, by Gateway Mall and the SGR station.' },
 };
 
+/* ---------- 3b. AREAS COVERED ----------
+   The areas the firm works in, given by the client on 2026-12-08 for a band on the homepage.
+   This is a COVERAGE claim, not an inventory claim: most of these carry no listing on the site
+   today. That is also why they are not in LOCATIONS — LOCATIONS drives the search filters, and
+   an option that can never return anything is a dead end for a buyer. The band links the areas
+   that do have listings (with a count, taken from LISTINGS so it cannot go stale) and prints
+   the rest as plain text, so nothing on the page claims stock the firm has not published.
+   Order is the client's own. */
+export const AREAS = [
+  'Westlands', 'Kilimani', 'Kileleshwa', 'Lavington', 'Syokimau', 'South B',
+  'Runda', 'Karen', 'Upper Hill', 'Muthaiga', 'Langata', 'Kitengela',
+];
+
 /* ---------- 4. LISTINGS ----------
    kind      'development' (a project with units and floor plans) or 'property' (one home, plot
              or space). `construction`, `payment` and a unit's `available`/`total` counts are all

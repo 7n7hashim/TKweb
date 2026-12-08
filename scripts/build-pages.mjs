@@ -12,12 +12,12 @@
  */
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import {
-  BRAND, LOCATIONS, REGIONS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES, BUDGETS, TESTIMONIALS,
+  BRAND, LOCATIONS, REGIONS, AREAS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES, BUDGETS, TESTIMONIALS,
   waLink, count,
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep4'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep5'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -777,6 +777,12 @@ export function listingPage(l) {
     </div>
   </section>
 
+  ${leadForm({
+    listing: l,
+    heading: `Interested in <strong>${esc(l.name)}</strong>?`,
+    lead: 'Tell us what you are after and we will come back with what fits, including anything similar that is not on the site yet.',
+  })}
+
   <!-- ============ ${dev ? 'AVAILABILITY' : 'GALLERY'} ============ -->
   <section id="homes" class="bg-paper">
     <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
@@ -839,6 +845,23 @@ ${dev ? plansSection(l) + (l.construction ? constructionSection(l) : '') : ''}${
 }
 
 /* ---------- homepage stats (counted from the data) ---------- */
+/* The areas the firm covers. An area with listings is a link into the filtered properties page
+   and carries its count; one without is plain text. The counts come from LISTINGS, so the band
+   cannot claim stock that is not there, and nothing has to be kept in step by hand. */
+function areas() {
+  const byLabel = Object.fromEntries(Object.entries(LOCATIONS).map(([k, v]) => [v.label.toLowerCase(), k]));
+  const items = AREAS.map((label) => {
+    const key = byLabel[label.toLowerCase()];
+    const n = key ? LISTINGS.filter((l) => l.location === key).length : 0;
+    return n
+      ? `<a class="area area--live" href="properties.html?location=${key}">${esc(label)}<span class="area-n">${n}</span></a>`
+      : `<span class="area">${esc(label)}</span>`;
+  });
+  return `        <ul class="area-list">
+          ${items.map((x) => `<li>${x}</li>`).join('\n          ')}
+        </ul>`;
+}
+
 function stats() {
   const prices = LISTINGS.filter((l) => l.purpose === 'sale' && l.category === 'residential').map((l) => parseFloat(l.price.num));
   const cheapest = LISTINGS.find((l) => l.purpose === 'sale' && l.category === 'residential' && parseFloat(l.price.num) === Math.min(...prices));
@@ -918,6 +941,74 @@ function trust() {
 const locationOptions = () => Object.entries(REGIONS).map(([rk, rl]) =>
   `<optgroup label="${esc(rl)}">${Object.entries(LOCATIONS).filter(([, a]) => a.region === rk).map(([k, a]) => `<option value="${k}">${esc(a.label)}</option>`).join('')}</optgroup>`).join('\n                  ');
 const budgetOptions = (indent = '                  ') => BUDGETS.map((b) => `<option value="${b.value}">${esc(b.label)}</option>`).join('\n' + indent);
+
+/* ---------- the inline enquiry form ----------
+   The client asked for a form beside the listings, like the one on the site they sent over, so
+   a buyer can say what they want without opening anything. It is generated rather than written
+   into the pages because its location and budget lists are the same ones the search filters
+   use — written by hand in two places they would drift apart within a week.
+
+   It hands off to WhatsApp like every other form here. Nothing is stored: there is no server
+   and no database, so there is no lead list. That is the line between this site and the paid
+   dashboard, and the form says so rather than implying a message has been filed somewhere. */
+function leadForm({ listing = null, heading, lead } = {}) {
+  return `<section class="lead" aria-labelledby="lead-heading">
+        <div class="lead-inner">
+          <div class="lead-copy">
+            <p class="lead-eyebrow">Tell us what you are looking for</p>
+            <h2 class="lead-title font-display" id="lead-heading">${heading}</h2>
+            <p class="lead-sub">${lead}</p>
+            <p class="lead-note">WhatsApp opens with your message written out. Nothing is sent until you press send there.</p>
+          </div>
+          <form class="lead-form" data-lead-form${listing ? ` data-lead-listing="${esc(listing.name)}"` : ''} novalidate>
+            <label class="lead-field">
+              <span>Preferred location</span>
+              <select name="location">
+                <option value="">Anywhere in Nairobi</option>
+                ${locationOptions()}
+              </select>
+            </label>
+            <label class="lead-field">
+              <span>Bedrooms</span>
+              <select name="beds">
+                <option value="">Any</option>
+                <option value="Studio">Studio</option>
+                <option value="1 bedroom">1 bedroom</option>
+                <option value="2 bedrooms">2 bedrooms</option>
+                <option value="3 bedrooms">3 bedrooms</option>
+                <option value="4+ bedrooms">4+ bedrooms</option>
+              </select>
+            </label>
+            <label class="lead-field">
+              <span>Budget</span>
+              <select name="budget">
+                <option value="">Not sure yet</option>
+                ${budgetOptions('                ')}
+              </select>
+            </label>
+            <label class="lead-field">
+              <span>Paying by</span>
+              <select name="payment">
+                <option value="">Not decided</option>
+                <option value="Cash">Cash</option>
+                <option value="Mortgage">Mortgage</option>
+                <option value="Instalments">Instalments</option>
+              </select>
+            </label>
+            <label class="lead-field">
+              <span>Your name</span>
+              <input type="text" name="name" autocomplete="name" placeholder="Your name" />
+            </label>
+            <label class="lead-field">
+              <span>Phone / WhatsApp</span>
+              <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="07XX XXX XXX" />
+            </label>
+            <button type="submit" class="lead-submit">${ICON.chat}Send on WhatsApp</button>
+          </form>
+        </div>
+      </section>`;
+}
+
 const typeOptions = () => TYPE_FILTERS.filter(([k]) => LISTINGS.some((l) => typeKey(l) === k)).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('\n                  ');
 
 const locationCards = () => Object.entries(LOCATIONS).filter(([k]) => count(k)).map(([key, a], i) =>
@@ -976,6 +1067,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   inject('index.html', 'proj-cards', '\n' + DEVELOPMENTS.filter((l) => l.featured).map(projCard).join('\n\n          ') + '\n');
   inject('index.html', 'prop-cards', '\n' + PROPERTIES.filter((l) => l.featured).slice(0, 6).map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
   inject('index.html', 'stats', '\n' + stats() + '\n');
+  inject('index.html', 'areas', '\n' + areas() + '\n');
   inject('index.html', 'trust', '\n' + trust() + '\n');
 
   /* The Cloudflare dashboard cannot import site-data.mjs — it is JavaScript in this repo, and
@@ -992,6 +1084,10 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   inject('index.html', 'home-search-budgets', '\n              ' + budgetOptions('              ') + '\n              ');
   inject('properties.html', 'dev-cards', '\n' + [...PROPERTIES, ...DEVELOPMENTS].map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
   injectInline('properties.html', 'listing-count', String(LISTINGS.length));
+  inject('properties.html', 'lead-form', '\n      ' + leadForm({
+    heading: 'Find your <strong>ideal home</strong>',
+    lead: 'Not seeing it? Tell us the area, the size and the budget, and we will send what matches.',
+  }) + '\n      ');
   inject('developments.html', 'dev-showcase', '\n' + DEVELOPMENTS.map(devShowcase).join('\n\n        ') + '\n');
   inject('contact.html', 'listing-options', '\n                  ' + LISTINGS.map((l) => `<option value="${l.slug}">${esc(l.name)} (${esc(locLabel(l))})</option>`).join('\n                  ') + '\n                  ');
   inject('contact.html', 'location-cards', '\n' + locationCards() + '\n');

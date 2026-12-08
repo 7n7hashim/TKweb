@@ -1060,6 +1060,36 @@
     });
   }
 
+  /* ---------- the inline enquiry form ----------
+     The same hand-off as the modal above, on a form that is always visible: the client asked
+     for one beside the listings so a buyer can say what they want without opening anything.
+     Shares openWhatsApp and BUDGET_BANDS with the modal, so the two cannot describe a budget
+     band differently. Blank fields are left out rather than sent as "not specified". */
+  document.querySelectorAll('[data-lead-form]').forEach((lf) => {
+    lf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(lf);
+      const val = (k) => String(d.get(k) || '').trim();
+      const name = val('name');
+      const about = lf.dataset.leadListing;
+      const budgetLabel = (v) => (BUDGET_BANDS.find(([bv]) => bv === v) || [, ''])[1];
+      // the location select carries filter keys ("upper-hill"); send the label the buyer read
+      const locSel = lf.querySelector('select[name="location"]');
+      const locText = locSel && locSel.selectedIndex > 0 ? locSel.options[locSel.selectedIndex].text : '';
+
+      const text = `Hello${name ? `, this is ${name}` : ''}. `
+        + (about ? `I'm interested in ${about}.` : "I'm looking for a property.");
+      const details = [
+        ['Area', locText],
+        ['Bedrooms', val('beds')],
+        ['Budget', budgetLabel(val('budget'))],
+        ['Paying by', val('payment')],
+        ['Phone', val('phone')],
+      ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+      openWhatsApp(text + (details.length ? `\n\n${details.join('\n')}` : ''));
+    });
+  });
+
   /* Shared image lightbox — one instance serves every residence gallery and
      amenity shot on the page. Built on first open, then reused. Follows the
      enquiry modal's idiom above: [hidden] + .is-open, scroll lock, Escape,

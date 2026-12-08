@@ -112,6 +112,30 @@ listing, so the site carries exactly that:
   buyers to a stranger's account. `socialLinks()` renders whatever is set, and JSON-LD `sameAs`
   reads the same object.
 
+## Sales copy, areas and the inline enquiry form (client's asks, 2026-12-08)
+- **The homepage headline and the two lines under it are the client's own words**, sent on
+  WhatsApp, so they are sourced like everything else: "Find your next home. / Make your next
+  investment." in the hero, "Premium apartments, houses, land and commercial property across
+  Nairobi…" as the deck, and "Explore carefully selected properties, compare prices and payment
+  plans…" as `.home-search-lead` above the search band, where it describes what that band does.
+  Set in sentence case to match the rest of the site; the client wrote Title Case.
+  **Watch:** the deck claims *land*, which appears nowhere in their published positioning
+  (they say "residential & commercial"). The hero eyebrow already said Land before this, so the
+  claim is not new — but it is theirs to stand behind, so confirm it.
+- **`AREAS` in site-data.mjs is a COVERAGE list, not an inventory list** — twelve areas the
+  client named, of which only Westlands, Kileleshwa and Syokimau currently have listings. That
+  is why they are **not** in `LOCATIONS`: LOCATIONS drives the search filters, and an option
+  that can never return anything is a dead end. The band (`areas()`, `GEN:areas` on index.html)
+  links the areas that have listings and shows a count taken from `LISTINGS`, and prints the
+  rest as plain text — so nothing on the page claims stock they have not published. It is
+  headed "Where we work", not "where we have inventory", for the same reason.
+- **The inline enquiry form** (`leadForm()` in build-pages.mjs) sits below the grid on
+  properties.html (`GEN:lead-form`) and below the content on every listing page, where it names
+  that listing. Generated, because its location and budget lists are the same ones the filters
+  use. It hands off to WhatsApp through the same `openWhatsApp` and `BUDGET_BANDS` as the
+  enquiry modal, so the two cannot describe a band differently; blank fields are left out.
+  **Still nothing is stored** — no server, no database, no lead list. The form says so.
+
 ## SEO (all generated — set `BRAND.siteUrl` to the live domain before launch)
 - Every page: one `<title>`, one `<h1>`, meta description, `rel=canonical`, robots meta, Open Graph +
   Twitter card with a **1200×630 JPEG share card** (`<cover>-og.jpg`, written by optimize-images).
@@ -200,8 +224,9 @@ listing, so the site carries exactly that:
   emitted at the source's own width as well as the ladder widths, so nothing else is upscaled
   either. The desktop scrim only works the edges — the seam into the plate, a little weight
   under the nav — so the skyline reads as daylight; phones keep the full vertical scrim because the copy sits over the picture.
-  The h1 is capped to the plate's width and drops to two lines below 1280; re-measure if the
-  headline text changes.
+  The h1 is capped to the plate's width. Since the client's own headline went in (2026-12-08,
+  "Find your next home. / Make your next investment.") it sets **three** lines from 1024 up and
+  two at 768 — measured, and the hero has the room. Re-measure if the headline text changes.
 - **Signature: the spec strip** (`.spec`, in `assets/tw-input.css`): a lead line ("FOR SALE IN
   WESTLANDS") over three figures — beds | area | price. On the homepage hero band, under every listing
   hero, and (compact, beds | baths | area) on every card. Keep it to those.
