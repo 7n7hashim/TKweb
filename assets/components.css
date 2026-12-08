@@ -27,7 +27,11 @@ picture { display: contents; }
 
 .brand-lockup { display: inline-flex; align-items: center; gap: 14px; border-radius: 6px; transition: opacity 0.3s ease; }
 .brand-lockup:hover { opacity: 0.85; }
-.brand-lockup--footer .brand-mark { width: 52px; height: 52px; }
+/* The footer mark carries the lockup on its own down there — there is no header plate behind
+   it — and at 52px it read as an afterthought beside a two-line name. The art sits inside about
+   11% padding in its own 40x40 viewBox, so the drawn house is smaller again than the box. */
+.brand-lockup--footer .brand-mark { width: 76px; height: 76px; }
+@media (min-width: 1024px) { .brand-lockup--footer .brand-mark { width: 88px; height: 88px; } }
 .brand-lockup--footer .brand-name { font-size: 16px; max-width: 12em; }
 .brand-lockup--footer .brand-desc { font-size: 9.5px; }
 .brand-lockup--footer .brand-logo { height: 80px; }

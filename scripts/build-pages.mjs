@@ -415,7 +415,7 @@ export function propCard(l, i = 0, { reveal = true } = {}) {
               <p class="dev-price">${esc(l.price.label)}</p>
               <span class="dev-explore">View ${ctaWord(l)} <span class="arrow" aria-hidden="true">&#10230;</span></span>
             </div>
-            <a class="dev-wa" href="${wa}" target="_blank" rel="noopener" aria-label="Ask about ${esc(l.name)} on WhatsApp">${ICON.chat}Ask about this on WhatsApp</a>
+            <a class="dev-wa" href="${wa}" target="_blank" rel="noopener" aria-label="Ask about ${esc(l.name)} on WhatsApp">${ICON.chat}Have questions? Enquire on WhatsApp today</a>
           </div>
         </article>`;
 }
