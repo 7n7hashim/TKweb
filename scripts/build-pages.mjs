@@ -893,7 +893,27 @@ function stats() {
    and the card appears; see the note there for what it needs. */
 function agentCard() {
   const a = AGENT;
-  if (!a || !a.name || !a.photo) return '';
+  if (!a) return '';
+
+  /* Waiting: a framed space where the photograph will sit, so the client can see the shape of
+     the card before he sends one. A face or a title invented to fill it would be the one thing
+     on this site that is not his. Same idiom as a quote-card that is still waiting. */
+  if (!a.name || !a.photo) {
+    return `<figure class="agent is-waiting" data-reveal style="--reveal-delay:200ms">
+          <div class="agent-slot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0"/></svg>
+          </div>
+          <figcaption class="agent-body">
+            <p class="agent-slot-title">Your photograph goes here</p>
+            <p class="agent-slot-note">Send a portrait with your name and title and this becomes your card, beside the number buyers already call.</p>
+            <div class="agent-actions">
+              <a class="agent-wa" href="${WA_GENERAL}">${ICON.chat}WhatsApp</a>
+              <a class="agent-tel" href="tel:${esc(BRAND.phone.replace(/\s/g, ''))}">${esc(BRAND.phone)}</a>
+            </div>
+          </figcaption>
+        </figure>`;
+  }
+
   if (!MANIFEST[a.photo]) {
     console.warn(`AGENT.photo "${a.photo}" is not in a manifest — add it to JOBS in optimize-images.mjs (portrait shape) and run it, or upload it in the dashboard. The agent card is skipped.`);
     return '';

@@ -36,8 +36,13 @@ listing, so the site carries exactly that:
 - The two layouts are also the site's two `property` listings, so search has something to filter.
 - **No team pages.** They name no staff, so `AGENTS` is gone: the nav has no Agents tab, listing
   pages carry a firm contact block (`deskBlock`), and the homepage has a "Speak to us" band.
-  **One face is now wired but empty:** `AGENT` in site-data.mjs is `null`, and `agentCard()`
-  renders nothing while it is. The client offered his photograph on 2026-12-08 but sent a phone
+  **One face is wired and WAITING:** `AGENT` in site-data.mjs is `{ placeholder: true }`, so
+  `agentCard()` renders the frame — a portrait-shaped space reading "Your photograph goes here"
+  with the firm's real number under it — at the client's request (2026-12-08), so he can see
+  where his face will sit before he sends one. Fill the object and it becomes his card; set it
+  to `null` and the band is as it was. **No stand-in face, no invented name, no invented
+  title** — like `TESTIMONIALS`, the waiting state is the honest version of "not yet", and it is
+  the same deliberate exception to the no-placeholder-wording rule that the quote slots are. The client offered his photograph on 2026-12-08 but sent a phone
   screenshot of another portal's profile card — the portrait inside is about 553×347, where the
   portrait shape's smallest step is 480×600, so it would upscale ~3× and read worse than no
   photograph. **Do not crop it out of the screenshot**, and do not take the name or title from

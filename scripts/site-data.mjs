@@ -140,7 +140,12 @@ export const THEME = {
    homepage has a contact band rather than a team grid. On 2026-12-08 the client offered his own
    photograph so buyers can put a face to the desk.
 
-   It stays `null` until the real thing arrives: a portrait at a usable size (the portrait shape
+   It renders as a WAITING SLOT while `placeholder: true` — a framed space saying a photograph
+   goes there, so the client can see where his face will sit before he sends it. No stand-in
+   face, no invented name, no invented title: exactly how TESTIMONIALS waits. Set it to `null`
+   to drop the card entirely.
+
+   The real thing still needs: a portrait at a usable size (the portrait shape
    is 480x600 at its smallest step, so a crop out of a phone screenshot — about 553x347 — would
    upscale roughly 3x and read worse than no photograph), plus the name and title exactly as he
    wants them read, confirmed as HIS title at THIS firm. Set it and the band renders; leave it
@@ -150,7 +155,7 @@ export const THEME = {
    Shape:  { name, title, photo, alt, bio, phone, whatsapp }
    `photo` is a slug in brand_assets/optimized (add it to JOBS in optimize-images.mjs with the
    `portrait` shape, then run it); `phone`/`whatsapp` are optional and fall back to BRAND's. */
-export const AGENT = null;
+export const AGENT = { placeholder: true };
 
 export const TESTIMONIALS = [
   { placeholder: true, context: 'A buyer, on the viewing and the hand-over' },
