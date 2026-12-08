@@ -595,3 +595,52 @@ picture { display: contents; }
   .lead-field select, .lead-field input, .lead-submit { transition: none; }
   .lead-submit:hover { transform: none; }
 }
+
+/* ---------- the agent ----------
+   Sits above the contact card in the "Speak to us" band, which is a narrow column — so the
+   photograph goes on top and the details below, rather than side by side where the name wraps
+   to one word a line. Same shape as the card the client sent as a reference.
+   Renders only when AGENT is filled in site-data.mjs. */
+.agent {
+  margin: 0 0 20px;
+  border: 1px solid #DBE4D9;
+  border-radius: 16px;
+  background: #F8FBF8;
+  overflow: hidden;
+}
+.agent-img {
+  display: block;
+  width: 100%;
+  height: clamp(200px, 26vw, 280px);
+  object-fit: cover;
+  object-position: center 22%;
+}
+.agent-body { padding: 18px 20px 20px; }
+.agent-name { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #1B2A26; }
+.agent-title { margin-top: 3px; font-size: 13px; line-height: 1.5; font-weight: 600; color: #6F5A1C; }
+.agent-bio { margin-top: 10px; font-size: 14px; line-height: 1.65; color: #566B63; }
+.agent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+.agent-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: #24433B;
+  color: #F8FBF8;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.agent-wa svg { width: 16px; height: 16px; }
+.agent-wa:hover { background: #1B352E; transform: translateY(-1px); }
+.agent-wa:active { transform: translateY(0); }
+.agent-wa:focus-visible { outline: 2px solid #24433B; outline-offset: 3px; }
+.agent-tel { font-size: 14px; font-weight: 600; color: #24433B; text-decoration: none; border-bottom: 1px solid rgba(36,67,59,0.3); }
+.agent-tel:hover { border-bottom-color: #24433B; }
+.agent-tel:focus-visible { outline: 2px solid #24433B; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .agent-wa { transition: none; }
+  .agent-wa:hover { transform: none; }
+}

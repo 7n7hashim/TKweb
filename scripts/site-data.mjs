@@ -135,6 +135,23 @@ export const THEME = {
 // To go live: give an entry a `quote` and a `name` and drop `placeholder`. Mixed is fine —
 // real ones render as quotes, the rest keep waiting. When every entry is real, the "your
 // clients' words" band label disappears on its own.
+/* ---------- the agent ----------
+   The firm names no staff on any channel they publish, which is why AGENTS was removed and the
+   homepage has a contact band rather than a team grid. On 2026-12-08 the client offered his own
+   photograph so buyers can put a face to the desk.
+
+   It stays `null` until the real thing arrives: a portrait at a usable size (the portrait shape
+   is 480x600 at its smallest step, so a crop out of a phone screenshot — about 553x347 — would
+   upscale roughly 3x and read worse than no photograph), plus the name and title exactly as he
+   wants them read, confirmed as HIS title at THIS firm. Set it and the band renders; leave it
+   null and the page is exactly as it was. Never fill it from a screenshot of another portal:
+   that is someone's likeness and job title on a commercial page, and it has to be right.
+
+   Shape:  { name, title, photo, alt, bio, phone, whatsapp }
+   `photo` is a slug in brand_assets/optimized (add it to JOBS in optimize-images.mjs with the
+   `portrait` shape, then run it); `phone`/`whatsapp` are optional and fall back to BRAND's. */
+export const AGENT = null;
+
 export const TESTIMONIALS = [
   { placeholder: true, context: 'A buyer, on the viewing and the hand-over' },
   { placeholder: true, context: 'A landlord, on letting and management' },

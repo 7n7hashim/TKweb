@@ -12,7 +12,7 @@
  */
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import {
-  BRAND, LOCATIONS, REGIONS, AREAS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES, BUDGETS, TESTIMONIALS,
+  BRAND, AGENT, LOCATIONS, REGIONS, AREAS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES, BUDGETS, TESTIMONIALS,
   waLink, count,
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
@@ -887,6 +887,34 @@ function stats() {
 /* ---------- track record + testimonials ----------
    The figure is the client's own claim (BRAND.track), the quotes are real ones only
    (TESTIMONIALS, empty until they supply them). With neither, nothing renders. */
+/* The agent card in the "Speak to us" band. Renders nothing while AGENT is null — the firm
+   names no staff on any channel they publish, so a card with a stand-in face or an invented
+   title would be the one thing on this site that is not theirs. Fill AGENT in site-data.mjs
+   and the card appears; see the note there for what it needs. */
+function agentCard() {
+  const a = AGENT;
+  if (!a || !a.name || !a.photo) return '';
+  if (!MANIFEST[a.photo]) {
+    console.warn(`AGENT.photo "${a.photo}" is not in a manifest — add it to JOBS in optimize-images.mjs (portrait shape) and run it, or upload it in the dashboard. The agent card is skipped.`);
+    return '';
+  }
+  const im = img(null, a.photo);
+  const wa = (a.whatsapp || BRAND.whatsapp || '').replace(/\D/g, '');
+  const tel = a.phone || BRAND.phone;
+  return `<figure class="agent" data-reveal style="--reveal-delay:200ms">
+          <img class="agent-img" src="${src(im, 640)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 320px, 60vw" width="${im.w}" height="${im.h}" alt="${esc(a.alt || `${a.name}, ${a.title || BRAND.name}`)}" loading="lazy" decoding="async" />
+          <figcaption class="agent-body">
+            <p class="agent-name">${esc(a.name)}</p>
+            ${a.title ? `<p class="agent-title">${esc(a.title)}</p>` : ''}
+            ${a.bio ? `<p class="agent-bio">${esc(a.bio)}</p>` : ''}
+            <div class="agent-actions">
+              <a class="agent-wa" href="https://wa.me/${wa}">${ICON.chat}WhatsApp</a>
+              <a class="agent-tel" href="tel:${esc(tel.replace(/\s/g, ''))}">${esc(tel)}</a>
+            </div>
+          </figcaption>
+        </figure>`;
+}
+
 function trust() {
   const t = BRAND.track;
   const entries = (TESTIMONIALS || []).filter((q) => q && ((q.quote && q.name) || q.placeholder));
@@ -1069,6 +1097,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   inject('index.html', 'stats', '\n' + stats() + '\n');
   inject('index.html', 'areas', '\n' + areas() + '\n');
   inject('index.html', 'trust', '\n' + trust() + '\n');
+  inject('index.html', 'agent', '\n        ' + agentCard() + '\n        ');
 
   /* The Cloudflare dashboard cannot import site-data.mjs — it is JavaScript in this repo, and
      the Worker runs elsewhere. So the build publishes the listings it just rendered as JSON for
