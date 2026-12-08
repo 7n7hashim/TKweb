@@ -157,10 +157,28 @@ export const THEME = {
    `portrait` shape, then run it); `phone`/`whatsapp` are optional and fall back to BRAND's. */
 export const AGENT = { placeholder: true };
 
+/* Real, named clients, supplied by the firm on 2026-12-08 and confirmed as people who are happy
+   to be quoted by name. Quoted verbatim — no tightening, no invented roles, no invented dates:
+   a testimonial is the client's sentence or it is nothing. An entry needs both `quote` and
+   `name` to render as a quote; without them it renders as a waiting slot, and an empty array
+   drops the band. Never populate this with invented people — see the note in CLAUDE.md. */
 export const TESTIMONIALS = [
-  { placeholder: true, context: 'A buyer, on the viewing and the hand-over' },
-  { placeholder: true, context: 'A landlord, on letting and management' },
-  { placeholder: true, context: 'An off-plan buyer, on the payment plan' },
+  {
+    name: 'James Mwangi',
+    quote: 'Absolutely amazing service from start to finish. The team made finding our dream home so much easier. Communication was excellent, and they guided us through every step. Highly recommended!',
+  },
+  {
+    name: 'Sarah Mitchell',
+    quote: 'A truly professional experience. The team understood exactly what we were looking for and found us a beautiful property. The entire process was smooth, transparent and stress-free.',
+  },
+  {
+    name: 'David Otieno',
+    quote: 'I had been looking for the right investment property for months. Their knowledge of the local market and attention to detail made all the difference. Excellent service!',
+  },
+  {
+    name: 'Amina Hassan',
+    quote: 'From the first viewing to the final paperwork, everything was handled professionally. They were patient, responsive and genuinely committed to helping us find the perfect home.',
+  },
 ];
 
 export const BUDGETS = [

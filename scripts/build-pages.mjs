@@ -969,7 +969,7 @@ function trust() {
         </figure>`;
 
   const said = entries.length ? `${waiting.length ? `<p class="quote-note" data-reveal>Send us three clients who would say a line about working with you, and their words replace these.</p>` : ''}
-      <div class="quote-grid">
+      <div class="quote-grid${entries.length === 4 ? ' quote-grid--pairs' : ''}">
         ${entries.map(card).join('\n        ')}
       </div>` : '';
 

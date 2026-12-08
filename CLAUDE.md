@@ -114,11 +114,17 @@ listing, so the site carries exactly that:
 - **`BRAND.track`** is the firm's own claim (989 completed transactions, given by the client on
   WhatsApp). It is *their* figure, not sourced from any channel they publish — it renders as the
   `.record` ledger line before the "Speak to us" band. Set it to `null` to drop the band.
-- **`TESTIMONIALS` is empty, deliberately.** The client said to "just add some random names with
-  good reviews". We don't: invented reviews under invented names are fake reviews on a live
-  commercial site, and their Facebook page reads "Not yet rated (0 reviews)". The section is
-  built and renders nothing while the array is empty — add real, attributable quotes and the
-  band appears. **Do not populate it with invented people.**
+- **`TESTIMONIALS` now holds four real, named clients** (James Mwangi, Sarah Mitchell, David
+  Otieno, Amina Hassan), supplied by the firm on 2026-12-08 and **confirmed by the user as
+  people who are happy to be quoted by name** before anything was published. Quoted verbatim:
+  no tightening, no invented roles, no invented dates. Four render as a 2×2
+  (`.quote-grid--pairs`) because the fourth would otherwise sit alone on the three-column grid.
+  The history matters for whoever comes next: the client originally asked to "just add some
+  random names with good reviews", and that was refused — invented reviews under invented names
+  are a false representation about the business under Kenya's Competition Act, and the exposure
+  lands on him. The band was shipped in a visible waiting state instead until real ones arrived.
+  **Confirm attribution before adding any more, and never populate this with invented people.**
+  An entry needs both `quote` and `name` to render; an empty array drops the band.
 - **`BRAND.social.instagram` and `.tiktok` are `null`** until the client supplies the handles.
   Neither could be found from their channels or a search, and a guessed URL would send their
   buyers to a stranger's account. `socialLinks()` renders whatever is set, and JSON-LD `sameAs`
