@@ -176,6 +176,29 @@ listing, so the site carries exactly that:
   says otherwise), falls back to `long` on junk, and titles a short let "Short-term let" unless
   a status is given. Covered by `core.test.mjs` (66 checks).
 
+## The buyer's guide band and the mobile menu (client's asks, 2026-12-08)
+- **`marketGuide()`** writes the `GEN:guide` band under the listings on properties.html. The
+  client sent VorsaGroup's guide section as the reference; **theirs quotes market-wide rental
+  yields (6–8%) and capital appreciation (8–12%)**, which this firm publishes nowhere. Those are
+  claims about the market, not descriptions of a flat, so the band carries **only figures
+  computed from their own stock**: the KES 4M–40M span (`priceRange()` across `LISTINGS`), the
+  layout count off the developments' unit tables, the areas with listings, how many are "Ready
+  to occupy", LuckInn Ivy's completion date, and the two `payment` terms they published. Add a
+  yield, a growth rate or a demand claim only with the client's own figure in writing.
+- The amenity row is the **union of every listing's `amenities`**, deduped where their captions
+  name one thing twice (anything contained in a longer phrase is dropped: "CCTV" under "CCTV and
+  security"; playground/play area collapse together).
+- **The mobile menu has branches** (`MOBILE_GROUPS` in build-pages.mjs), the client's ask after
+  VorsaGroup's Buy/Rent/Prime-locations accordion. Built from `<details>`, so it works with no
+  JavaScript. Properties and Developments **replace** their plain nav links and carry the page
+  itself as the first row; Prime locations sits beside Properties. Every row is derived from
+  `LISTINGS`, so a branch can only offer what exists — no rentals today means no "To let"
+  branch, and the type rows are suppressed while every listing is an apartment ("Apartments 11"
+  beside "All listings 11" narrows nothing). Tones: `.mnav*` in components.css, with a
+  `.mnav--dark` twin for the dark header variant (unused today, allowlisted in check-contrast).
+- **The header plate steps down below 640px** (mark 27px, name 10.5px, padding 16/13/12) — it was
+  taking a quarter of the fold on a phone. Desktop and the 1024px step are unchanged.
+
 ## SEO (all generated — set `BRAND.siteUrl` to the live domain before launch)
 - Every page: one `<title>`, one `<h1>`, meta description, `rel=canonical`, robots meta, Open Graph +
   Twitter card with a **1200×630 JPEG share card** (`<cover>-og.jpg`, written by optimize-images).
@@ -287,7 +310,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep4` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep7` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster
