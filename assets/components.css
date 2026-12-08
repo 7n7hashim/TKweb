@@ -168,6 +168,21 @@ picture { display: contents; }
 .filter-purpose button:hover { border-color: #24433B; color: #24433B; }
 .filter-purpose button:active { background: #EDF3EB; }
 .filter-purpose button.is-active { background: #24433B; border-color: #24433B; color: #fff; }
+/* The letting term, under the purpose pills and only while "To let" is chosen. Smaller and
+   lighter than the pills above it, so it reads as a refinement of that choice rather than a
+   fifth purpose. Hidden with the [hidden] attribute, which needs the !important here because
+   the row is a flex container. */
+.filter-term { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.filter-term[hidden] { display: none !important; }
+.filter-term button { appearance: none; cursor: pointer; background: transparent;
+  border: 1px solid rgba(27,53,46,0.16); color: #566B63; border-radius: 999px;
+  padding: 8px 14px; font: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease; }
+.filter-term button span { margin-left: 6px; opacity: 0.7; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.filter-term button:hover { border-color: #24433B; color: #24433B; }
+.filter-term button:active { background: #EDF3EB; }
+.filter-term button.is-active { background: #EDF3EB; border-color: #24433B; color: #24433B; }
+
 /* Four filters, so the card stacks: the purpose row sits over a full-width row of selects.
    Three abreast at 640 would leave Budget orphaned on its own line, hence two then four. */
 .filter-selects { margin-top: 18px; display: grid; grid-template-columns: 1fr; gap: 12px; }

@@ -145,6 +145,13 @@
           <button type="button" data-purpose="rent" aria-pressed="false">To let</button>
           <button type="button" data-purpose="development" aria-pressed="false">New developments</button>
         </div>
+        <!-- Shown only while "To let" is the chosen purpose: a let is either a short stay or a
+             home, and a buyer looking for one is not looking for the other. -->
+        <div class="filter-term" role="group" aria-label="Letting term" data-term-row hidden>
+          <button type="button" data-term="all" class="is-active" aria-pressed="true">Any term</button>
+          <button type="button" data-term="short" aria-pressed="false">Short term <span>BnB</span></button>
+          <button type="button" data-term="long" aria-pressed="false">Long term</button>
+        </div>
         <div class="filter-selects">
           <label class="search-field">
             <span>Location</span>

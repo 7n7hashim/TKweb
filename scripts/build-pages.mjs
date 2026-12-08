@@ -397,7 +397,7 @@ export function projCard(l) {
 export function propCard(l, i = 0, { reveal = true } = {}) {
   const im = img(l, l.images.cover);
   const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
-  return `<article class="dev-card" data-dev-card data-purpose="${purposeKey(l)}" data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
+  return `<article class="dev-card" data-dev-card data-purpose="${purposeKey(l)}"${l.purpose === 'rent' && l.term ? ` data-term="${l.term}"` : ''} data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
           <div class="dev-media">
             <img class="dev-img" src="${src(im, 640)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
             <span class="card-badge" data-tone="${tone(l)}">${esc(l.status)}</span>

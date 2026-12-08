@@ -839,6 +839,12 @@
           <button type="button" data-purpose="rent" aria-pressed="false">To let</button>
           <button type="button" data-purpose="development" aria-pressed="false">New developments</button>
         </div>
+        <input type="hidden" name="term" value="all" data-term-input />
+        <div class="filter-term" role="group" aria-label="Letting term" data-term-row hidden>
+          <button type="button" data-term="all" class="is-active" aria-pressed="true">Any term</button>
+          <button type="button" data-term="short" aria-pressed="false">Short term <span>BnB</span></button>
+          <button type="button" data-term="long" aria-pressed="false">Long term</button>
+        </div>
         <div class="filter-selects filter-selects--home">
           <label class="search-field">
             <span>Location</span>

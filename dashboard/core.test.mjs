@@ -99,6 +99,17 @@ ok('a one-line description leaves an empty body', short.intro === 'A flat.' && s
 const none = buildListing({ name: 'No Words', priceNum: '7' }, []);
 ok('no description still gets a lead', /for sale in westlands/.test(none.intro) && none.price.label === 'KES 7M');
 
+console.log('\nletting term');
+const sale = buildListing({ name: 'A Sale', priceNum: '9' }, []);
+ok('a sale carries no term', sale.term === undefined && sale.status === 'For sale');
+const longLet = buildListing({ name: 'A Let', purpose: 'rent', priceNum: '85', priceUnit: 'K' }, []);
+ok('a let defaults to long term', longLet.term === 'long' && longLet.status === 'To let');
+const bnb = buildListing({ name: 'A Stay', purpose: 'rent', term: 'short', priceNum: '6', priceUnit: 'K' }, []);
+ok('a short let is marked short', bnb.term === 'short');
+ok('a short let says so in its status', bnb.status === 'Short-term let');
+ok('a given status still wins', buildListing({ name: 'S', purpose: 'rent', term: 'short', status: 'Available now', priceNum: '6', priceUnit: 'K' }, []).status === 'Available now');
+ok('junk in term falls back to long', buildListing({ name: 'J', purpose: 'rent', term: 'weekly', priceNum: '6', priceUnit: 'K' }, []).term === 'long');
+
 console.log('\nsessions (the Worker path — no shared memory between isolates)');
 const SECRET = 'a-long-random-secret-for-the-test';
 const token = await signSession(SECRET);

@@ -154,6 +154,24 @@ listing, so the site carries exactly that:
   enquiry modal, so the two cannot describe a band differently; blank fields are left out.
   **Still nothing is stored** — no server, no database, no lead list. The form says so.
 
+## Letting term — short (BnB) vs long (client's ask, 2026-12-08)
+- A listing with `purpose: 'rent'` carries **`term: 'short' | 'long'`**; sales carry none. The
+  properties page shows a second pill row (`.filter-term`, `[data-term-row]`) **only while "To
+  let" is the chosen purpose**, and picking any other purpose clears the term — a term left set
+  behind a hidden row would filter invisibly. The homepage band has the same row feeding a
+  hidden `term` input, so its GET still works with JavaScript off.
+- The filter reads `data-term` off each card, written by `propCard()` for rentals only. URL
+  param is `term=short|long`, and a deep link restores the row, the pill and the count
+  ("Showing 0 of 11 — short-term lets").
+- **They have no rentals yet** — all 11 listings are sales — so these two return nothing today,
+  exactly as "To let" already did before this. That is a filter finding nothing, not a claim:
+  the empty state says so and offers to take an enquiry. The moment a let is added in the
+  dashboard it works.
+- The dashboard's create form has a **"Letting term"** select that appears only when "To let" is
+  chosen; `buildListing()` defaults a let to `long` (what an agency means by "to let" unless it
+  says otherwise), falls back to `long` on junk, and titles a short let "Short-term let" unless
+  a status is given. Covered by `core.test.mjs` (66 checks).
+
 ## SEO (all generated — set `BRAND.siteUrl` to the live domain before launch)
 - Every page: one `<title>`, one `<h1>`, meta description, `rel=canonical`, robots meta, Open Graph +
   Twitter card with a **1200×630 JPEG share card** (`<cover>-og.jpg`, written by optimize-images).

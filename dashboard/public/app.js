@@ -295,7 +295,11 @@
             <select data-n="type">${o.types.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select>
           </label>
           <label class="field"><span>For sale or to let</span>
-            <select data-n="purpose"><option value="sale">For sale</option><option value="rent">To let</option></select>
+            <select data-n="purpose" data-purpose-select><option value="sale">For sale</option><option value="rent">To let</option></select>
+          </label>
+          <label class="field" data-term-field hidden><span>Letting term</span>
+            <select data-n="term"><option value="long">Long term</option><option value="short">Short term (BnB)</option></select>
+            <small>Short-term lets filter separately on the website.</small>
           </label>
           <label class="field"><span>One home, or a whole development</span>
             <select data-n="kind"><option value="property">A single property</option><option value="development">A development</option></select>
@@ -359,6 +363,13 @@
     pane.querySelector('[data-cancel]').addEventListener('click', () => {
       $('[data-pane]').innerHTML = '<p class="empty">Choose a property on the left.</p>';
     });
+    const purposeSel = pane.querySelector('[data-purpose-select]');
+    const termField = pane.querySelector('[data-term-field]');
+    if (purposeSel && termField) {
+      const sync = () => { termField.hidden = purposeSel.value !== 'rent'; };
+      purposeSel.addEventListener('change', sync);
+      sync();
+    }
     pane.querySelector('[data-create]').addEventListener('click', async (e) => {
       const form = {};
       pane.querySelectorAll('[data-n]').forEach((el) => { form[el.dataset.n] = el.type === 'checkbox' ? el.checked : el.value; });

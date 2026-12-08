@@ -761,8 +761,14 @@
     const countEl = document.querySelector('[data-results-count]');
     const emptyEl = document.querySelector('[data-results-empty]');
     const clearBtns = document.querySelectorAll('[data-results-clear]');
-    const state = { purpose: 'all', location: 'all', type: 'all', beds: '0', budget: 'all' };
+    const state = { purpose: 'all', term: 'all', location: 'all', type: 'all', beds: '0', budget: 'all' };
     const LABEL = { sale: 'for sale', rent: 'to let', development: 'new developments' };
+    /* A let is either a short stay or a home, and someone after one is not after the other, so
+       the term row sits under the purpose pills and only while "To let" is chosen. Picking any
+       other purpose clears it — a term left set behind a hidden row would filter invisibly. */
+    const termBtns = Array.from(search.querySelectorAll('[data-term]'));
+    const termRow = search.querySelector('[data-term-row]');
+    const TERM_LABEL = { short: 'short-term lets', long: 'long-term lets' };
     /* Budget values are "min-max" in millions of KES, an empty max meaning no ceiling. A card
        matches when its own price range overlaps the band at all, so a development whose units
        run 7M to 40M shows up under "5M - 15M" and under "25M and above" alike. */
@@ -782,11 +788,19 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', String(on));
       });
+      if (state.purpose !== 'rent' && state.term !== 'all') state.term = 'all';
+      if (termRow) termRow.hidden = state.purpose !== 'rent';
+      termBtns.forEach((b) => {
+        const on = b.dataset.term === state.term;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
       selects.forEach((sel) => { sel.value = state[sel.dataset.filter]; });
       let shown = 0;
       cards.forEach((card) => {
         const d = card.dataset;
         const match = (state.purpose === 'all' || d.purpose === state.purpose) &&
+          (state.term === 'all' || d.term === state.term) &&
           (state.location === 'all' || d.location === state.location) &&
           (state.type === 'all' || d.type === state.type) &&
           (Number(d.beds || 0) >= Number(state.beds)) &&
@@ -799,9 +813,10 @@
           if (animate && !reduceMotion) { void card.offsetWidth; card.classList.add('just-in'); }
         }
       });
-      const filtered = state.purpose !== 'all' || state.location !== 'all' || state.type !== 'all' || state.beds !== '0' || state.budget !== 'all';
+      const filtered = state.purpose !== 'all' || state.term !== 'all' || state.location !== 'all' || state.type !== 'all' || state.beds !== '0' || state.budget !== 'all';
       if (countEl) {
-        const what = state.purpose === 'all' ? 'listings' : LABEL[state.purpose];
+        const what = state.term !== 'all' ? TERM_LABEL[state.term]
+          : state.purpose === 'all' ? 'listings' : LABEL[state.purpose];
         const loc = state.location !== 'all' ? selects.find((x) => x.dataset.filter === 'location') : null;
         const where = loc ? ` in ${loc.options[loc.selectedIndex].text}` : '';
         countEl.innerHTML = filtered
@@ -821,14 +836,16 @@
       const v = fromUrl.get(k);
       if (!v) return;
       if (k === 'purpose' && !purposeBtns.some((b) => b.dataset.purpose === v)) return;
+      if (k === 'term' && !termBtns.some((b) => b.dataset.term === v)) return;
       const sel = selects.find((x) => x.dataset.filter === k);
       if (sel && !Array.from(sel.options).some((o) => o.value === v)) return;
       state[k] = v;
     });
     purposeBtns.forEach((b) => b.addEventListener('click', () => { state.purpose = b.dataset.purpose; apply(true); }));
+    termBtns.forEach((b) => b.addEventListener('click', () => { state.term = b.dataset.term; apply(true); }));
     selects.forEach((sel) => sel.addEventListener('change', () => { state[sel.dataset.filter] = sel.value; apply(true); }));
     clearBtns.forEach((b) => b.addEventListener('click', () => {
-      Object.assign(state, { purpose: 'all', location: 'all', type: 'all', beds: '0', budget: 'all' }); apply(true);
+      Object.assign(state, { purpose: 'all', term: 'all', location: 'all', type: 'all', beds: '0', budget: 'all' }); apply(true);
     }));
     search.addEventListener('submit', (e) => e.preventDefault());
     apply(false);
@@ -843,6 +860,18 @@
   if (homeSearch) {
     const pills = Array.from(homeSearch.querySelectorAll('[data-purpose]'));
     const purposeInput = homeSearch.querySelector('[data-purpose-input]');
+    // same term row as the properties page, feeding a hidden input so the GET still works
+    const termPills = Array.from(homeSearch.querySelectorAll('[data-term]'));
+    const termInput = homeSearch.querySelector('[data-term-input]');
+    const termRow = homeSearch.querySelector('[data-term-row]');
+    const setTerm = (v) => {
+      if (termInput) termInput.value = v;
+      termPills.forEach((o) => {
+        const on = o.dataset.term === v;
+        o.classList.toggle('is-active', on);
+        o.setAttribute('aria-pressed', String(on));
+      });
+    };
     pills.forEach((b) => b.addEventListener('click', () => {
       pills.forEach((o) => {
         const on = o === b;
@@ -850,7 +879,11 @@
         o.setAttribute('aria-pressed', String(on));
       });
       if (purposeInput) purposeInput.value = b.dataset.purpose;
+      const letting = b.dataset.purpose === 'rent';
+      if (termRow) termRow.hidden = !letting;
+      if (!letting) setTerm('all'); // never carry a term behind a hidden row
     }));
+    termPills.forEach((b) => b.addEventListener('click', () => setTerm(b.dataset.term)));
     homeSearch.addEventListener('submit', (e) => {
       e.preventDefault();
       const d = new FormData(homeSearch);

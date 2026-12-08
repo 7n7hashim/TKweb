@@ -84,6 +84,10 @@ export function buildListing(form, existingSlugs) {
   const t = TYPES[typeKey];
   const kind = form.kind === 'development' ? 'development' : 'property';
   const purpose = form.purpose === 'rent' ? 'rent' : 'sale';
+  /* A let is a short stay or a home — the two filter separately on the properties page, so a
+     rental says which it is. Sales carry no term. Defaults to a long let, which is what an
+     agency means by "to let" unless it says otherwise. */
+  const term = purpose === 'rent' ? (form.term === 'short' ? 'short' : 'long') : null;
   const location = LOCATION_KEYS.includes(form.location) ? form.location : 'westlands';
 
   let slug = slugify(name);
@@ -125,7 +129,8 @@ export function buildListing(form, existingSlugs) {
     category: t.category,
     location,
     address: String(form.address || '').trim() || `${location.replace(/-/g, ' ')}, Nairobi`,
-    status: String(form.status || '').trim() || (purpose === 'rent' ? 'To let' : 'For sale'),
+    status: String(form.status || '').trim() || (purpose === 'rent' ? (term === 'short' ? 'Short-term let' : 'To let') : 'For sale'),
+    ...(term ? { term } : {}),
     featured: !!form.featured,
     ref: String(form.ref || '').trim().toUpperCase() || `EP-${String(Date.now()).slice(-5)}`,
     intro,

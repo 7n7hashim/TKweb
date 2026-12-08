@@ -57,7 +57,12 @@ ok('a forged cookie is refused', (await call('/api/listings', { headers: { cooki
 
 console.log('\nreading what is live');
 const ls = await (await call('/api/listings', { headers: { cookie } })).json();
-ok('reads the listings from the site', ls.listings.length === listings.length, String(ls.listings.length));
+/* listings.json is everything the site was last built with, the dashboard's own creations
+   included. baseListingsOf() drops those, because they are already in KV — counting them from
+   both sources would show the agency two of each. */
+const fromSite = listings.filter((l) => !l.createdInDashboard);
+ok('reads the listings from the site', ls.listings.length === fromSite.length, `${ls.listings.length} vs ${fromSite.length}`);
+ok('a dashboard-created listing is not counted twice', new Set(ls.listings.map((l) => l.slug)).size === ls.listings.length);
 ok('offers the form its options', Array.isArray(ls.options.locations) && ls.options.locations.length > 0);
 
 console.log('\nediting');
