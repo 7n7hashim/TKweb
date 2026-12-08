@@ -1,6 +1,71 @@
 {
  "listings": {},
  "removed": [],
- "added": [],
+ "added": [
+  {
+   "slug": "gemini",
+   "kind": "property",
+   "name": "Gemini",
+   "purpose": "sale",
+   "type": "Apartment",
+   "category": "residential",
+   "location": "syokimau",
+   "address": "Airport road",
+   "status": "For sale",
+   "featured": true,
+   "ref": "EP-81466",
+   "intro": "🏡 MODERN LUXURY APARTMENTS FOR SALE – SYOKIMAU\n\n📍 Just 100m behind Gateway Mall, with easy access to Nairobi Expressway, JKIA and SGR Terminus.\n\nAvailable Units & Prices:\n- Studio (34 sqm) – KES 4M\n- 1 Bedroom – KES 5.06M\n- 2 Bedroom (97 sqm) – KES 7.8M\n- 2 Bedroom + DSQ (111 sqm) – KES 9.15M\n- 3 Bedroom + DSQ (152 sqm) – KES 12.4M\n- 3 Bedroom + DSQ (170 sqm) – KES 13.7M\n- 4 Bedroom + DSQ (216 sqm) – KES 16.8M\n- \n💰 Payment Plan: 20% deposit, balance over 12–24 months. Cash, instalments and mortgage accepted.\n\n🏗️ Completion: Phase 1 – October 2027 | Phase 2 – October 2028.\n\nAmenities: Swimming pool, gym, high-speed lifts, children's play area, café, supermarket, borehole, backup generator, CCTV and ample parking.\n\n✨ Features: Fitted kitchens, smart locks, Bluetooth lighting, smart bathroom mirrors and soundproof windows and doors.\n\n📞 Call/WhatsApp: 0725 880133\n\nMost of our projects offer flexible payment plans, typically starting with a 20% deposit. If you would like to know more about a specific project or schedule a viewing, please feel free to call or WhatsApp us at 0725880134",
+   "headline": [
+    "Gemini",
+    "in Syokimau."
+   ],
+   "about": [
+    "🏡 MODERN LUXURY APARTMENTS FOR SALE – SYOKIMAU\n\n📍 Just 100m behind Gateway Mall, with easy access to Nairobi Expressway, JKIA and SGR Terminus.\n\nAvailable Units & Prices:\n- Studio (34 sqm) – KES 4M\n- 1 Bedroom – KES 5.06M\n- 2 Bedroom (97 sqm) – KES 7.8M\n- 2 Bedroom + DSQ (111 sqm) – KES 9.15M\n- 3 Bedroom + DSQ (152 sqm) – KES 12.4M\n- 3 Bedroom + DSQ (170 sqm) – KES 13.7M\n- 4 Bedroom + DSQ (216 sqm) – KES 16.8M\n- \n💰 Payment Plan: 20% deposit, balance over 12–24 months. Cash, instalments and mortgage accepted.\n\n🏗️ Completion: Phase 1 – October 2027 | Phase 2 – October 2028.\n\nAmenities: Swimming pool, gym, high-speed lifts, children's play area, café, supermarket, borehole, backup generator, CCTV and ample parking.\n\n✨ Features: Fitted kitchens, smart locks, Bluetooth lighting, smart bathroom mirrors and soundproof windows and doors.\n\n📞 Call/WhatsApp: 0725 880133\n\nMost of our projects offer flexible payment plans, typically starting with a 20% deposit. If you would like to know more about a specific project or schedule a viewing, please feel free to call or WhatsApp us at 0725880134"
+   ],
+   "price": {
+    "label": "13800000",
+    "num": "13800000",
+    "unit": "M",
+    "note": "asking price"
+   },
+   "beds": "3",
+   "baths": "4",
+   "area": "171",
+   "areaUnit": "m²",
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "4",
+     "",
+     "bathrooms"
+    ],
+    [
+     "171",
+     "",
+     "m²"
+    ]
+   ],
+   "nearby": [],
+   "images": {
+    "cover": "gemini-397750",
+    "gallery": [
+     "gemini-397763-g",
+     "gemini-397750",
+     "gemini-397739-g"
+    ]
+   },
+   "alt": {
+    "gemini-397750": "Master bedroom",
+    "gemini-397763-g": "Bathroom"
+   },
+   "createdInDashboard": true,
+   "tenure": "Sale",
+   "features": []
+  }
+ ],
  "note": "Written by the dashboard (dashboard/server.mjs locally, dashboard/worker.mjs on Cloudflare). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over the listings in site-data.mjs; 'added' holds whole listings created in the dashboard; 'removed' hides a slug from the site without deleting it."
 }
