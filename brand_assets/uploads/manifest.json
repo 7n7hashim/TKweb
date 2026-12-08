@@ -1,1 +1,113 @@
-{}
+{
+ "gemini-397750": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397750-og": {
+  "file": "gemini-397750-og.jpg",
+  "w": 1200,
+  "h": 630,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397750-g": {
+  "widths": [
+   640,
+   1080
+  ],
+  "w": 1080,
+  "h": 920,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397750-p": {
+  "widths": [
+   480,
+   800
+  ],
+  "w": 800,
+  "h": 1000,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397763": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397763-og": {
+  "file": "gemini-397763-og.jpg",
+  "w": 1200,
+  "h": 630,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397763-g": {
+  "widths": [
+   640,
+   1080
+  ],
+  "w": 1080,
+  "h": 920,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397763-p": {
+  "widths": [
+   480,
+   800
+  ],
+  "w": 800,
+  "h": 1000,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397739": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397739-og": {
+  "file": "gemini-397739-og.jpg",
+  "w": 1200,
+  "h": 630,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397739-g": {
+  "widths": [
+   640,
+   1080
+  ],
+  "w": 1080,
+  "h": 920,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ },
+ "gemini-397739-p": {
+  "widths": [
+   480,
+   800
+  ],
+  "w": 800,
+  "h": 1000,
+  "avif": true,
+  "base": "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+ }
+}
