@@ -45,6 +45,37 @@ export const TYPES = {
   land: { label: 'Land', plural: 'Land', category: 'land' },
 };
 
+/* The price box asks for a figure in millions ("18.2"), because that is how every listing in
+   site-data.mjs is written and how BUDGETS compares them. A client types the price they know:
+   13800000. That went through as num 13800000 with unit M, so the page read "KES 13800000 M"
+   and the budget filter put it above every band. Nobody lists 1000M (a trillion shillings) or
+   1000K, so a figure that large is plainly shillings — convert it rather than take it at face
+   value. A rental typed as 250000 lands on 250K the same way. */
+const tidy = (v) => String(Number(v.toFixed(3)));
+
+export function normalisePrice(numRaw, unitRaw) {
+  const n = parseFloat(String(numRaw ?? '').replace(/[^\d.]/g, ''));
+  if (!(n > 0)) return null;
+  const asked = ['M', 'K', ''].includes(unitRaw) ? unitRaw : 'M';
+  if (n >= 1000) return n >= 1e6 ? { num: tidy(n / 1e6), unit: 'M' } : { num: tidy(n / 1e3), unit: 'K' };
+  return { num: tidy(n), unit: asked };
+}
+
+/* Keep a lead line short enough to serve as a meta description and a card summary. */
+const clip = (s, max) => (s.length <= max ? s : `${s.slice(0, max).replace(/\s+\S*$/, '')}…`);
+
+/* One description box, two fields on the page: `intro` leads (and is the meta description and
+   the card summary), `about` is the body. The listing page prints both, so they must never be
+   the same text. Shared by create and edit — if only create knew this rule, editing a listing
+   would put the advert back the way it was. */
+export function describe(text, fallback) {
+  // a line needs a letter or a digit to be worth printing: a pasted advert leaves behind
+  // stray bullets and separators ("-", "—", "***") that would otherwise become paragraphs
+  const lines = String(text || '').split(/\r?\n/).map((x) => x.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x));
+  if (!lines.length) return { intro: fallback, about: [] };
+  return { intro: clip(lines[0], 240), about: lines.slice(1) };
+}
+
 export function buildListing(form, existingSlugs) {
   const name = String(form.name || '').trim();
   if (!name) throw new Error('Give the property a name.');
@@ -60,16 +91,28 @@ export function buildListing(form, existingSlugs) {
   let n = 2; const base = slug;
   while (existingSlugs.includes(slug)) slug = `${base}-${n++}`;
 
-  const num = String(form.priceNum || '').replace(/[^\d.]/g, '');
-  if (!num || !(parseFloat(num) > 0)) throw new Error('Give the price as a number, for example 18.2.');
-  const unit = ['M', 'K', ''].includes(form.priceUnit) ? form.priceUnit : 'M';
-  const label = String(form.priceLabel || '').trim() || `KES ${num}${unit}${purpose === 'rent' ? ' a month' : ''}`;
+  const priced = normalisePrice(form.priceNum, form.priceUnit);
+  if (!priced) throw new Error('Give the price as a number, for example 18.2.');
+  const { num, unit } = priced;
+  // A label that is only digits is the price typed again, not a label — "13800000" is not
+  // something to print on a page. Build the real one instead.
+  const given = String(form.priceLabel || '').trim();
+  const label = given && !/^[\d.,\s]*$/.test(given)
+    ? given
+    : `KES ${num}${unit}${purpose === 'rent' ? ' a month' : ''}`;
 
   const beds = String(form.beds ?? '').trim() || '0';
   const baths = String(form.baths ?? '').trim() || '0';
   const area = String(form.area ?? '').trim();
-  const intro = String(form.intro || '').trim()
-    || `${t.label} ${purpose === 'rent' ? 'to let' : 'for sale'} in ${location.replace(/-/g, ' ')}, Nairobi.`;
+  /* A client pastes the whole WhatsApp advert into the description box: a lead line, then the
+     unit list, the payment plan and the amenities, one per line. Held as a single string it
+     lost every break on the page and ran together into one block — and because `about` was a
+     copy of `intro`, and the listing page prints both, the whole advert appeared twice. So the
+     first line leads and the rest become paragraphs, with nothing repeated. */
+  const { intro, about } = describe(
+    form.intro,
+    `${t.label} ${purpose === 'rent' ? 'to let' : 'for sale'} in ${location.replace(/-/g, ' ')}, Nairobi.`,
+  );
 
   // three figures for the spec strip; land and offices have no bedrooms to show
   const facts = t.category === 'residential'
@@ -88,7 +131,7 @@ export function buildListing(form, existingSlugs) {
     intro,
     // the listing page sets the second part in heavy weight, so it needs two
     headline: [name.split(/[,—–-]/)[0].trim() || name, `in ${location.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}.`],
-    about: [intro],
+    about,
     price: { label, num, unit, note: purpose === 'rent' ? 'a month' : 'asking price', ...(kind === 'development' ? { from: true } : {}) },
     beds, baths, area: area || '—', areaUnit: 'm²',
     facts,
@@ -103,6 +146,37 @@ export function buildListing(form, existingSlugs) {
   return l;
 }
 
+
+/* Applied when the dashboard edits a listing it created. Those live in content.json under
+   `added` and are edited in place, so an edit has to honour the same two rules a create does:
+   a pasted advert is split into a lead and a body, and a price typed in shillings becomes
+   millions. Without this, editing a listing would undo what creating it got right. */
+export function applyEdit(listing, patch) {
+  if (patch.intro !== undefined) {
+    const { intro, about } = describe(patch.intro, listing.intro);
+    listing.intro = intro;
+    listing.about = about;
+  }
+  if (patch.price) {
+    const priced = normalisePrice(patch.price.num ?? listing.price.num, patch.price.unit ?? listing.price.unit);
+    if (priced) {
+      const given = String(patch.price.label ?? '').trim();
+      listing.price = {
+        ...listing.price,
+        num: priced.num,
+        unit: priced.unit,
+        label: given && !/^[\d.,\s]*$/.test(given)
+          ? given
+          : `KES ${priced.num}${priced.unit}${listing.purpose === 'rent' ? ' a month' : ''}`,
+      };
+      // the spec strip on a non-residential listing prints the price as its third figure
+      if (Array.isArray(listing.facts) && listing.category !== 'residential' && listing.facts[2]) {
+        listing.facts[2] = [priced.num, priced.unit, listing.facts[2][2]];
+      }
+    }
+  }
+  return listing;
+}
 
 /* ---------- stateless sessions ----------
    The Node server can keep sessions in a Set because it is one process. A Worker cannot: each

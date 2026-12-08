@@ -13,7 +13,7 @@
    Bindings and secrets are listed in dashboard/README.md and wrangler.toml.
    ============================================================================================ */
 import {
-  SHAPES, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE,
+  SHAPES, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, applyEdit,
   slugify, buildListing, signSession, verifySession, sameSecret,
 } from './core.mjs';
 
@@ -227,8 +227,11 @@ export default {
         const c = await content(env);
         const mine = c.added.find((l) => l.slug === patch.slug);
         if (mine) {
-          for (const f of EDITABLE) if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
-          if (patch.price) mine.price = { ...mine.price, ...patch.price };
+          for (const f of EDITABLE) {
+            if (f === 'intro' || f === 'price') continue; // applyEdit owns these two
+            if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
+          }
+          applyEdit(mine, patch);
         } else {
           const next = { ...(c.listings[patch.slug] || {}) };
           for (const f of EDITABLE) if (patch[f] !== undefined) next[f] = patch[f];

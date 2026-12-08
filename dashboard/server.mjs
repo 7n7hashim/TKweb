@@ -27,7 +27,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
-import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, slugify, buildListing, signSession, verifySession, sameSecret } from './core.mjs';
+import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -223,8 +223,11 @@ createServer(async (req, res) => {
       if (mine) {
         // edit the created listing in place; an overrides layer on top of it would be a
         // second copy of the same fields and they would drift
-        for (const f of FIELDS) if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
-        if (patch.price) mine.price = { ...mine.price, ...patch.price };
+        for (const f of FIELDS) {
+          if (f === 'intro' || f === 'price') continue; // applyEdit owns these two
+          if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
+        }
+        applyEdit(mine, patch);
       } else {
         const next = { ...(c.listings[slug] || {}) };
         for (const f of FIELDS) if (patch[f] !== undefined) next[f] = patch[f];

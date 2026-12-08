@@ -4,7 +4,7 @@
    exercised nowhere else). The bindings themselves — Images, R2, KV, the GitHub commit — need a
    Cloudflare account and are not covered here.
    Run:  node dashboard/core.test.mjs   */
-import { buildListing, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES } from './core.mjs';
+import { buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES } from './core.mjs';
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => {
@@ -63,6 +63,41 @@ ok('cover is 3:2', Math.abs(SHAPES.cover.ratio - 3 / 2) < 1e-9);
 ok('gallery is 1080:920', Math.abs(SHAPES.gallery.ratio - 1080 / 920) < 1e-9);
 ok('portrait is 4:5', Math.abs(SHAPES.portrait.ratio - 4 / 5) < 1e-9);
 ok('gallery outputs carry the -g suffix', SHAPES.gallery.suffix === '-g');
+
+console.log('\nprices a client actually types (the box asks for millions)');
+const P = (n, u) => normalisePrice(n, u);
+ok('18.2 stays 18.2M', P('18.2', 'M').num === '18.2' && P('18.2', 'M').unit === 'M');
+ok('13800000 becomes 13.8M', P('13800000', 'M').num === '13.8' && P('13800000', 'M').unit === 'M');
+ok('4000000 becomes 4M', P('4000000', 'M').num === '4' && P('4000000', 'M').unit === 'M');
+ok('250000 becomes 250K', P('250000', 'M').num === '250' && P('250000', 'M').unit === 'K');
+ok('850 with K stays 850K', P('850', 'K').num === '850' && P('850', 'K').unit === 'K');
+ok('commas are tolerated', P('13,800,000', 'M').num === '13.8');
+ok('"KES 9.5M" is tolerated', P('KES 9.5M', 'M').num === '9.5');
+ok('zero is refused', P('0', 'M') === null);
+ok('words are refused', P('cheap', 'M') === null);
+
+console.log('\na listing built from one pasted advert');
+const advert = [
+  'MODERN LUXURY APARTMENTS FOR SALE - SYOKIMAU',
+  '',
+  'Available Units & Prices:',
+  '- Studio (34 sqm) - KES 4M',
+  '- 2 Bedroom (97 sqm) - KES 7.8M',
+].join('\n');
+const built = buildListing({ name: 'Gemini', location: 'syokimau', priceNum: '13800000', priceLabel: '13800000', intro: advert }, []);
+ok('the price reads as millions', built.price.num === '13.8' && built.price.unit === 'M');
+ok('a digits-only label is replaced', built.price.label === 'KES 13.8M');
+ok('the lead is the first line only', built.intro === 'MODERN LUXURY APARTMENTS FOR SALE - SYOKIMAU');
+ok('the rest become separate paragraphs', built.about.length === 3);
+ok('the lead is not repeated in the body', !built.about.includes(built.intro));
+ok('blank lines are dropped', built.about.every((x) => x.trim().length > 0));
+const littered = buildListing({ name: 'Littered', priceNum: '7', intro: 'Lead line\n-\n- A real line\n***\n—\n- Another' }, []);
+ok('stray bullets and separators are dropped', littered.about.length === 2
+  && littered.about[0] === '- A real line' && littered.about[1] === '- Another');
+const short = buildListing({ name: 'One Liner', priceNum: '7', intro: 'A flat.' }, []);
+ok('a one-line description leaves an empty body', short.intro === 'A flat.' && short.about.length === 0);
+const none = buildListing({ name: 'No Words', priceNum: '7' }, []);
+ok('no description still gets a lead', /for sale in westlands/.test(none.intro) && none.price.label === 'KES 7M');
 
 console.log('\nsessions (the Worker path — no shared memory between isolates)');
 const SECRET = 'a-long-random-secret-for-the-test';
