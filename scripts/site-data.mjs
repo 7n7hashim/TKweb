@@ -53,13 +53,14 @@ export const BRAND = {
   hours: ['Monday to Friday, 8:30 to 17:30', 'Saturday, 9:00 to 13:00'],
   social: {
     facebook: 'https://www.facebook.com/people/Evolve-Pearl-Estates/61594471690172/',
-    // The client asked (2026-12-05) to connect Instagram and TikTok. They have not given the
-    // handles and neither could be found from their own channels or a search, so these stay
-    // null: a guessed URL would send their buyers to a stranger's account. Paste the real
-    // profile URLs here and rebuild — the footer, contact page and JSON-LD sameAs all read
-    // this object and render whatever is set.
-    instagram: null,
-    tiktok: null,
+    // Supplied by the client on 2026-12-09 (screenshots of both profiles). Neither was findable
+    // from their channels or a search, which is why they sat null until he sent them — a guessed
+    // URL would have sent his buyers to a stranger's account. Both check out against the firm:
+    // the same black-and-gold mark, the same number (0725 880133) and the same merlin.site link.
+    // Note the two names differ — Instagram is "Evolve Pearl Estates", TikTok is "Evolve Pearl
+    // Realty", the same split their logo and Facebook cover already show.
+    instagram: 'https://www.instagram.com/evolvepearl/',
+    tiktok: 'https://www.tiktok.com/@evolvepearlrealty',
   },
 
   // Their own claim about their track record, given by the client on WhatsApp 2026-12-05.

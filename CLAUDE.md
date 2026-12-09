@@ -125,10 +125,14 @@ listing, so the site carries exactly that:
   lands on him. The band was shipped in a visible waiting state instead until real ones arrived.
   **Confirm attribution before adding any more, and never populate this with invented people.**
   An entry needs both `quote` and `name` to render; an empty array drops the band.
-- **`BRAND.social.instagram` and `.tiktok` are `null`** until the client supplies the handles.
-  Neither could be found from their channels or a search, and a guessed URL would send their
-  buyers to a stranger's account. `socialLinks()` renders whatever is set, and JSON-LD `sameAs`
-  reads the same object.
+- **`BRAND.social.instagram` and `.tiktok` are live** since 2026-12-09, when the client sent
+  screenshots of both: Instagram `@evolvepearl` ("Evolve Pearl Estates") and TikTok
+  `@evolvepearlrealty` ("Evolve Pearl Realty"). Neither was findable from their channels or a
+  search, which is why they sat `null` until he sent them — a guessed URL would have sent his
+  buyers to a stranger's account. Both carry the same mark, the same number and the same
+  merlin.site link. `socialLinks()` renders whatever is set, and JSON-LD `sameAs` reads the
+  same object. The two account names differ (Estates vs Realty) — the same brand split the logo
+  and the Facebook cover already show.
 
 ## Sales copy, areas and the inline enquiry form (client's asks, 2026-12-08)
 - **The homepage headline and the two lines under it are the client's own words**, sent on
