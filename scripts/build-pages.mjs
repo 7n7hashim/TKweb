@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep7'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep8'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1148,9 +1148,14 @@ const guideAmenities = () => {
 const WORD = ['no', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 export function marketGuide() {
-  const spans = LISTINGS.map(priceRange);
+  /* Sale prices only. A rental's figure is a monthly rent, and priceRange() hands it back in
+     millions (90K a month => 0.09), so folding lettings into this span would open the
+     paragraph with "from KES 0.09M". Lettings get their own sentence below. */
+  const forSale = LISTINGS.filter((l) => l.purpose !== 'rent');
+  const spans = forSale.map(priceRange);
   const low = Math.min(...spans.map(([a]) => a).filter((n) => n > 0));
   const high = Math.max(...spans.map(([, b]) => b));
+  const lets = LISTINGS.filter((l) => l.purpose === 'rent');
   const layouts = DEVELOPMENTS.reduce((n, l) => n + (l.units || []).length, 0);
   const ready = LISTINGS.filter((l) => /ready/i.test(l.status || '')).length;
   const areas = Object.entries(LOCATIONS).filter(([k]) => count(k));
@@ -1167,7 +1172,7 @@ export function marketGuide() {
             <h2 class="guide-title" id="guide-title">Buying an apartment <strong>in Nairobi</strong></h2>
           </div>
           <div class="guide-body">
-            <p>Everything we have on the market today is an apartment, and it runs from <strong>KES ${low}M</strong> to <strong>KES ${high}M</strong> &mdash; ${layouts} layouts across ${DEVELOPMENTS.length} developments, plus individually priced units that are finished and ready to move into. We are selling in ${areaLine}.</p>
+            <p>Everything we have on the market today is an apartment. To buy, it runs from <strong>KES ${low}M</strong> to <strong>KES ${high}M</strong> &mdash; ${layouts} layouts across ${DEVELOPMENTS.length} developments, plus individually priced units that are finished and ready to move into. We are selling in ${areaLine}.${lets.length ? ` ${WORD[lets.length] || lets.length} ${lets.length === 1 ? 'is' : 'are'} <strong>to let</strong>: ${lets.map((l) => `${esc(l.beds)} bed${l.beds === '1' ? '' : 's'} in ${esc(locLabel(l))} at ${esc(l.price.label)}`).join(', ')}.` : ''}</p>
             <p>${completing.map((l) => `<strong>${esc(l.name)}</strong> in ${esc(locLabel(l))} completes in ${esc(l.completion)}`).join('; ')}. ${WORD[ready] || ready} of our listings are <strong>ready to occupy</strong>, so you can view the actual flat rather than a floor plan. ${pay.length ? `Off plan, ${pay.map((l) => `${esc(l.name)} takes ${l.payment.map(([a, b, c], i) => `${i ? 'the ' : 'a '}${a} ${b.toLowerCase()} ${c}`).join(' and ')}`).join('; ')}.` : ''}</p>
             <p>What a one-bedroom costs against a three-bedroom, which units are still unsold, how a payment plan would work on your budget &mdash; those are quicker asked than read. Send us the area, the size and the figure you have in mind, and we will come back with what matches.</p>
             <ul class="guide-tags">

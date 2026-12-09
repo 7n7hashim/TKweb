@@ -314,7 +314,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep7` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep8` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

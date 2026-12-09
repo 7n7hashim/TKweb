@@ -525,6 +525,50 @@ const BASE_LISTINGS = [
       'reel-living-white-g': 'Open-plan living room and kitchen in white, with a ring pendant over the breakfast bar',
     },
   },
+  /* Their first letting, added 2026-12-09 at the user's instruction. The source is a TikTok
+     reel of theirs whose overlay reads "syokimau 3beds 11M ksh | rent 90k/m 0725880133" — the
+     rent is what is published here. The 11M beside it is left out on purpose: the overlay does
+     not say whether it is the same unit's asking price or a second option, and a sale price is
+     not something to guess at. IT HAS NO PHOTOGRAPHS OF ITS OWN: every reel still in the repo
+     is already paired to a listing, so this one reuses the two already paired to Syokimau. The
+     alt text describes what the photographs show and nothing claims they are this flat — ask
+     the client for the unit's own pictures and swap them in. */
+  {
+    slug: 'syokimau-3-bed-let',
+    kind: 'property',
+    name: 'Syokimau — 3 Bed to let',
+    purpose: 'rent',
+    term: 'long',
+    type: 'Apartment',
+    category: 'residential',
+    location: 'syokimau',
+    address: 'Syokimau, Nairobi',
+    status: 'To let',
+    featured: false,
+    ref: 'SYK-3L',
+    intro: 'A three-bedroom apartment in Syokimau to let at KES 90,000 a month on a long-term lease.',
+    headline: ['Three bedrooms in Syokimau,', 'to let.'],
+    about: [
+      'The lease is long term — a tenancy rather than a short stay.',
+      'Syokimau sits off Mombasa Road beside Gateway Mall, with the SGR station and the airport a short drive away.',
+    ],
+    price: { label: 'KES 90K a month', num: '90', unit: 'K', note: 'a month' },
+    beds: '3',
+    facts: [['3', 'BR', 'bedrooms'], ['90', 'K', 'KES a month'], ['Long', '', 'term let']],
+    tenure: 'Long term',
+    features: ['Three bedrooms', 'Long-term lease', 'Beside Gateway Mall', 'Off Mombasa Road'],
+    nearby: ['Gateway Mall — on the doorstep', 'Mombasa Road and the Expressway', 'Syokimau SGR station', 'JKIA — a short drive'],
+    images: {
+      cover: 'reel-living-white', portrait: 'reel-lounge-p',
+      gallery: ['reel-lounge-g', 'reel-living-white-g'],
+    },
+    alt: {
+      'reel-living-white': 'Open-plan living room and kitchen in white, with a ring pendant over the breakfast bar',
+      'reel-living-white-g': 'Open-plan living room and kitchen in white, with a ring pendant over the breakfast bar',
+      'reel-lounge-p': 'Lounge with a deep fabric sofa, a framed television wall and warm cove lighting',
+      'reel-lounge-g': 'Lounge with a deep fabric sofa, a framed television wall and warm cove lighting',
+    },
+  },
   {
     slug: 'kileleshwa-1-bed-ready',
     kind: 'property',
