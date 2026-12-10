@@ -152,21 +152,25 @@ export const THEME = {
    1067). It replaces the phone screenshot of another portal's profile card he sent the day
    before, which held about 553x347 and would have upscaled roughly 3x.
 
-   WHAT IS STILL MISSING is the NAME, and the title as he wants it read, confirmed as HIS title
-   at THIS firm. `agentCard()` needs both `name` and `photo`, so the band stays in its waiting
-   state until the name arrives — a face on a commercial page with no name beside it is worse
-   than the empty frame, and a name or title taken off that portal card would be someone's
-   likeness and job description published without their word for it. The moment he sends them:
+   THE NAME AND TITLE ARE HIS OWN, given by the client in writing on 2026-12-10: William Akumu,
+   "Real Estate Agent & Investment Advisor". Not taken off that portal card — he wrote them out
+   himself, which is what the card needed. Set verbatim, in his capitalisation, including the
+   ampersand; `esc()` handles the & on the page. Investment advice is on the services list their
+   own link-in-bio publishes, so the title does not claim anything the firm does not.
 
-     export const AGENT = { name: '…', title: '…', photo: 'agent-portrait-p' };
+   This is the only named person on the site. Changing either field means changing who the site
+   says he is — do it only on his word, in writing, and never from another portal's profile.
 
-   and the frame becomes his card. `alt` defaults to "<name>, <title>"; `phone`/`whatsapp`
-   fall back to BRAND's.
+   `alt` defaults to "<name>, <title>"; `phone`/`whatsapp` fall back to BRAND's.
 
    Shape:  { name, title, photo, alt, bio, phone, whatsapp }
    `photo` is a slug in brand_assets/optimized (add it to JOBS in optimize-images.mjs with the
    `portrait` shape, then run it); `phone`/`whatsapp` are optional and fall back to BRAND's. */
-export const AGENT = { placeholder: true };
+export const AGENT = {
+  name: 'William Akumu',
+  title: 'Real Estate Agent & Investment Advisor',
+  photo: 'agent-portrait-p',
+};
 
 /* Real, named clients, supplied by the firm on 2026-12-08 and confirmed as people who are happy
    to be quoted by name. Quoted verbatim — no tightening, no invented roles, no invented dates:

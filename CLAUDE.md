@@ -36,23 +36,24 @@ listing, so the site carries exactly that:
 - The two layouts are also the site's two `property` listings, so search has something to filter.
 - **No team pages.** They name no staff, so `AGENTS` is gone: the nav has no Agents tab, listing
   pages carry a firm contact block (`deskBlock`), and the homepage has a "Speak to us" band.
-  **One face is wired and WAITING:** `AGENT` in site-data.mjs is `{ placeholder: true }`, so
-  `agentCard()` renders the frame — a portrait-shaped space reading "Your photograph goes here"
-  with the firm's real number under it — at the client's request (2026-12-08), so he can see
-  where his face will sit before he sends one. Fill the object and it becomes his card; set it
-  to `null` and the band is as it was. **No stand-in face, no invented name, no invented
-  title** — like `TESTIMONIALS`, the waiting state is the honest version of "not yet", and it is
-  the same deliberate exception to the no-placeholder-wording rule that the quote slots are.
-  **The photograph arrived on 2026-12-09** as the original file (1080×1334, already 4:5) and is
-  processed: `brand_assets/stock-source/agent-portrait.jpg`, `agent-portrait-p` in the manifest
-  at 480 / 800 / 1067 — the portrait crop takes 13px off the width and upscales nothing. It
-  supersedes the phone screenshot of another portal's profile card he sent the day before
-  (~553×347 inside, ~3× upscale); **do not crop that screenshot**, it is no longer needed.
-  **The card is still waiting on the NAME** and the title as he wants it read, confirmed as his
-  at this firm — `agentCard()` renders the real card only when `name` and `photo` are both set,
-  so the frame stays until he sends them. Do not take either off that portal card: it is a
-  person's likeness and job title on a commercial page. Then it is one line:
-  `export const AGENT = { name: '…', title: '…', photo: 'agent-portrait-p' };`
+  **One face is LIVE** (2026-12-10): `AGENT` in site-data.mjs is
+  `{ name: 'William Akumu', title: 'Real Estate Agent & Investment Advisor',
+  photo: 'agent-portrait-p' }`, and `agentCard()` renders his card in that band — portrait,
+  name, title, WhatsApp and the firm's number. **He is the only named person on the site.**
+  Both the photograph and the wording came from him directly: the original file on 2026-12-09
+  (1080×1334, already 4:5 — `brand_assets/stock-source/agent-portrait.jpg`, `agent-portrait-p`
+  in the manifest at 480 / 800 / 1067, so the crop takes 13px off the width and upscales
+  nothing), the name and title in writing on 2026-12-10, verbatim and in his capitalisation.
+  Investment advice is on the services list their own link-in-bio publishes, so the title
+  claims nothing the firm does not. **Neither field came from the phone screenshot of another
+  portal's profile card he sent on 2026-12-08** (~553×347 inside, ~3× upscale) — do not use
+  that screenshot for a photograph, a name or a title, then or later.
+  **Changing either field changes who the site says he is: only on his word, in writing.**
+  `agentCard()` still renders the waiting frame if `name` or `photo` is missing, and nothing at
+  all if `AGENT` is `null` — those two states remain, and the rule behind them stands: **no
+  stand-in face, no invented name, no invented title**, like `TESTIMONIALS`.
+  **Still worth asking:** the portrait has been background-removed onto flat grey and carries a
+  faint halo along his left shoulder — the untouched original would sit better.
 - `construction`, `payment` and a unit's `available`/`total` are **optional in the generator** —
   they published none of them, so the site shows none. Don't fill them in.
 - Photographs are **the firm's own** (8 interior shots of the LuckInn Ivy apartments, pulled from
