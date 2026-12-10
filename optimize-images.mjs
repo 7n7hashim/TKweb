@@ -61,6 +61,12 @@ const JOBS = [
   C('reel-garden-living', { fy: 0.5 }), P('reel-garden-living', { fy: 0.5 }), G('reel-garden-living', { fy: 0.5 }),
   C('reel-dining-glass', { fy: 0.48 }), P('reel-dining-glass', { fy: 0.48 }), G('reel-dining-glass', { fy: 0.48 }),
   C('reel-court', { fy: 0.52 }), P('reel-court', { fy: 0.52 }), G('reel-court', { fy: 0.52 }),
+  // The agency principal's own portrait, sent by the client on 2026-12-09 as the original file
+  // (1080x1334, 4:5 already — the portrait shape crops almost nothing and never upscales it).
+  // This replaces the phone screenshot of another portal's profile card he sent the day before,
+  // which was ~553x347 inside and would have upscaled 3x. Portrait only: it is a studio shot on
+  // a flat grey ground, so it belongs in the agent card and nowhere else on the site.
+  P('agent-portrait'),
   // extra portrait crops for the editorial columns on the homepage
   P('ivy-living', { fx: 0.42 }), P('ivy-dining', { fx: 0.54 }), P('ivy-bedroom-balcony', { fx: 0.58 }),
   P('ivy-bedroom-main', { fx: 0.6 }), P('ivy-bath', { fx: 0.52 }),

@@ -357,6 +357,16 @@
   "h": 1363,
   "avif": true
  },
+ "agent-portrait-p": {
+  "widths": [
+   480,
+   800,
+   1067
+  ],
+  "w": 1067,
+  "h": 1334,
+  "avif": true
+ },
  "ivy-living-p": {
   "widths": [
    480,

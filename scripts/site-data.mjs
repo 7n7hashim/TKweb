@@ -146,12 +146,22 @@ export const THEME = {
    face, no invented name, no invented title: exactly how TESTIMONIALS waits. Set it to `null`
    to drop the card entirely.
 
-   The real thing still needs: a portrait at a usable size (the portrait shape
-   is 480x600 at its smallest step, so a crop out of a phone screenshot — about 553x347 — would
-   upscale roughly 3x and read worse than no photograph), plus the name and title exactly as he
-   wants them read, confirmed as HIS title at THIS firm. Set it and the band renders; leave it
-   null and the page is exactly as it was. Never fill it from a screenshot of another portal:
-   that is someone's likeness and job title on a commercial page, and it has to be right.
+   THE PHOTOGRAPH IS IN (2026-12-09). The client sent the original file — a studio portrait,
+   1080x1334, already 4:5, so the portrait shape crops 13px off the width and never upscales it.
+   It is `agent-portrait` in stock-source and `agent-portrait-p` in the manifest (480 / 800 /
+   1067). It replaces the phone screenshot of another portal's profile card he sent the day
+   before, which held about 553x347 and would have upscaled roughly 3x.
+
+   WHAT IS STILL MISSING is the NAME, and the title as he wants it read, confirmed as HIS title
+   at THIS firm. `agentCard()` needs both `name` and `photo`, so the band stays in its waiting
+   state until the name arrives — a face on a commercial page with no name beside it is worse
+   than the empty frame, and a name or title taken off that portal card would be someone's
+   likeness and job description published without their word for it. The moment he sends them:
+
+     export const AGENT = { name: '…', title: '…', photo: 'agent-portrait-p' };
+
+   and the frame becomes his card. `alt` defaults to "<name>, <title>"; `phone`/`whatsapp`
+   fall back to BRAND's.
 
    Shape:  { name, title, photo, alt, bio, phone, whatsapp }
    `photo` is a slug in brand_assets/optimized (add it to JOBS in optimize-images.mjs with the

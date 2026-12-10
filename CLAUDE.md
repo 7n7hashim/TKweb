@@ -42,12 +42,17 @@ listing, so the site carries exactly that:
   where his face will sit before he sends one. Fill the object and it becomes his card; set it
   to `null` and the band is as it was. **No stand-in face, no invented name, no invented
   title** — like `TESTIMONIALS`, the waiting state is the honest version of "not yet", and it is
-  the same deliberate exception to the no-placeholder-wording rule that the quote slots are. The client offered his photograph on 2026-12-08 but sent a phone
-  screenshot of another portal's profile card — the portrait inside is about 553×347, where the
-  portrait shape's smallest step is 480×600, so it would upscale ~3× and read worse than no
-  photograph. **Do not crop it out of the screenshot**, and do not take the name or title from
-  that card: it is a person's likeness and job title on a commercial page, so it needs the
-  original file and his own confirmation that the title is his at this firm.
+  the same deliberate exception to the no-placeholder-wording rule that the quote slots are.
+  **The photograph arrived on 2026-12-09** as the original file (1080×1334, already 4:5) and is
+  processed: `brand_assets/stock-source/agent-portrait.jpg`, `agent-portrait-p` in the manifest
+  at 480 / 800 / 1067 — the portrait crop takes 13px off the width and upscales nothing. It
+  supersedes the phone screenshot of another portal's profile card he sent the day before
+  (~553×347 inside, ~3× upscale); **do not crop that screenshot**, it is no longer needed.
+  **The card is still waiting on the NAME** and the title as he wants it read, confirmed as his
+  at this firm — `agentCard()` renders the real card only when `name` and `photo` are both set,
+  so the frame stays until he sends them. Do not take either off that portal card: it is a
+  person's likeness and job title on a commercial page. Then it is one line:
+  `export const AGENT = { name: '…', title: '…', photo: 'agent-portrait-p' };`
 - `construction`, `payment` and a unit's `available`/`total` are **optional in the generator** —
   they published none of them, so the site shows none. Don't fill them in.
 - Photographs are **the firm's own** (8 interior shots of the LuckInn Ivy apartments, pulled from
