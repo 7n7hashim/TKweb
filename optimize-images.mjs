@@ -61,6 +61,19 @@ const JOBS = [
   C('reel-garden-living', { fy: 0.5 }), P('reel-garden-living', { fy: 0.5 }), G('reel-garden-living', { fy: 0.5 }),
   C('reel-dining-glass', { fy: 0.48 }), P('reel-dining-glass', { fy: 0.48 }), G('reel-dining-glass', { fy: 0.48 }),
   C('reel-court', { fy: 0.52 }), P('reel-court', { fy: 0.52 }), G('reel-court', { fy: 0.52 }),
+  // Embassy Residence, Ring Road Parklands — the developer's marketing renders, forwarded by
+  // the client on 2026-12-11 with the price table. These are CGI, not photographs: the site
+  // labels them as such (see `imagery` on the listing in site-data.mjs), and the alt text says
+  // so too. They arrive at web resolution (1024px, one at 1500, the tower at 768x960), so like
+  // the reel stills they are card, portrait and gallery sizes only and never a page hero.
+  // Only `emb-pool` takes a cover crop (it is the card and the listing's opening picture);
+  // the night-lounge render the client sent alongside these is 1024x449 and too short for a
+  // gallery or portrait crop at all, so it is left out rather than blown up. Most gallery
+  // crops land under 691px and so emit the 640 step only — that is what a 1024px render has.
+  C('emb-pool', { fy: 0.56 }), G('emb-pool', { fy: 0.56 }),
+  P('emb-tower', { fy: 0.46 }),
+  G('emb-garden'), G('emb-courtyard'), G('emb-grounds'), G('emb-badminton'),
+  G('emb-entrance'), G('emb-arrival', { fy: 0.56 }),
   // The agency principal's own portrait, sent by the client on 2026-12-09 as the original file
   // (1080x1334, 4:5 already — the portrait shape crops almost nothing and never upscales it).
   // This replaces the phone screenshot of another portal's profile card he sent the day before,

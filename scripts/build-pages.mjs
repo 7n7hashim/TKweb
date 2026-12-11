@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep8'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep9'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -539,6 +539,11 @@ function deskBlock(l) {
 }
 
 /* ---------- listing page parts ---------- */
+/* `caption` is the listing's `imagery` note, printed over the frame. It exists for one reason:
+   a development that has not been built yet is illustrated with the developer's renders, and a
+   rooftop pool at sunset must not be mistaken for a photograph of somewhere you can visit.
+   Set `imagery` on the listing (Embassy Residence does) and every gallery frame says so; the
+   alt text of each render says so too, for anyone who cannot see the label. */
 function gallery(l, names, start, label, { caption = '' } = {}) {
   const order = names.map((_, k) => names[(start + k) % names.length]).map((n) => img(l, n));
   const slides = order.map((im, k) =>
@@ -580,7 +585,7 @@ function unitRow(l, u, k) {
               ${u.plan ? `<a href="#plans" class="res-plan-link" data-plan-go="${u.plan}">Floor plan <span class="arrow" aria-hidden="true">&#10230;</span></a>` : ''}
             </div>
           </div>
-          ${gallery(l, l.images.gallery, k, u.name)}
+          ${gallery(l, l.images.gallery, k, u.name, { caption: l.imagery || '' })}
         </article>`;
 }
 
@@ -605,7 +610,7 @@ function propertyRow(l) {
               <a href="contact.html?intent=viewing&amp;listing=${l.slug}#enquire" class="wel-cta res-cta" data-enquire-open data-mode="viewing" data-development="${esc(l.name)}">${ICON.calendar}Book a viewing</a>
             </div>
           </div>
-          ${gallery(l, l.images.gallery, 0, l.name)}
+          ${gallery(l, l.images.gallery, 0, l.name, { caption: l.imagery || '' })}
         </article>`;
 }
 
@@ -1133,16 +1138,33 @@ function leadForm({ listing = null, heading, lead } = {}) {
    actually published — and it updates itself when the dashboard adds a listing. If you are
    asked to add yields, demand or growth figures here, get them from the client in writing
    first; they are claims about the market, not descriptions of a flat. */
+/* The guide's amenity row. It was the plain union of every listing's `amenities` until Embassy
+   Residence arrived with twenty of its own and took the row to 32 tags — a wall, and half of it
+   ("Waiting area", "Staff canteen", "Property management office") is right on that building's
+   own page and noise in a row that is meant to say what a buyer can expect across the stock.
+   So: dedupe as before, then order by how many listings carry each one and cut at GUIDE_TAGS.
+   Nothing is lost — every listing page still prints that building's full published list, and
+   the note under the row says the row is a selection. */
+const GUIDE_TAGS = 18;
 const guideAmenities = () => {
   const all = [...new Set(LISTINGS.flatMap((l) => l.amenities || []))];
   // Their captions name the same thing more than one way ("CCTV" / "CCTV and security",
   // "Parking" / "Ample parking"). Keep the fuller phrase and drop anything contained in it.
   const kept = all.filter((a) => !all.some((b) => b !== a && b.toLowerCase().includes(a.toLowerCase())));
   const seen = new Set();
-  return kept.filter((a) => {
+  const uniq = kept.filter((a) => {
     const k = a.toLowerCase().replace(/[^a-z ]/g, '').replace(/play ?(area|ground)/, 'play').replace(/s$/, '');
     return seen.has(k) ? false : (seen.add(k), true);
   });
+  // Count a listing as carrying an amenity when its own caption contains the phrase, so
+  // "CCTV" on one building counts towards the "CCTV and security" the row kept.
+  const held = (a) => LISTINGS.filter((l) => (l.amenities || []).some(
+    (b) => b.toLowerCase().includes(a.toLowerCase()) || a.toLowerCase().includes(b.toLowerCase()))).length;
+  return uniq
+    .map((a, i) => [a, held(a), i])
+    .sort((x, y) => y[1] - x[1] || x[2] - y[2])
+    .slice(0, GUIDE_TAGS)
+    .map(([a]) => a);
 };
 
 const WORD = ['no', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
@@ -1178,7 +1200,7 @@ export function marketGuide() {
             <ul class="guide-tags">
               ${guideAmenities().map((a) => `<li>${esc(a)}</li>`).join('\n              ')}
             </ul>
-            <p class="guide-note">Figures are the ones published with each listing. Prices and availability change &mdash; confirm with us before you commit.</p>
+            <p class="guide-note">The list above is what comes up most often; each listing page carries that building&rsquo;s own. Figures are the ones published with each listing. Prices and availability change &mdash; confirm with us before you commit.</p>
           </div>
         </div>
       </section>`;

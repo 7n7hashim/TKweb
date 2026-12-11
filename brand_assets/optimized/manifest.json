@@ -357,6 +357,87 @@
   "h": 1363,
   "avif": true
  },
+ "emb-pool": {
+  "widths": [
+   640,
+   864
+  ],
+  "w": 864,
+  "h": 576,
+  "avif": true
+ },
+ "emb-pool-og": {
+  "file": "emb-pool-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "emb-pool-g": {
+  "widths": [
+   640
+  ],
+  "w": 640,
+  "h": 545,
+  "avif": true
+ },
+ "emb-tower-p": {
+  "widths": [
+   480,
+   768
+  ],
+  "w": 768,
+  "h": 960,
+  "avif": true
+ },
+ "emb-garden-g": {
+  "widths": [
+   640,
+   991
+  ],
+  "w": 991,
+  "h": 844,
+  "avif": true
+ },
+ "emb-courtyard-g": {
+  "widths": [
+   640
+  ],
+  "w": 640,
+  "h": 545,
+  "avif": true
+ },
+ "emb-grounds-g": {
+  "widths": [
+   640
+  ],
+  "w": 640,
+  "h": 545,
+  "avif": true
+ },
+ "emb-badminton-g": {
+  "widths": [
+   640
+  ],
+  "w": 640,
+  "h": 545,
+  "avif": true
+ },
+ "emb-entrance-g": {
+  "widths": [
+   640
+  ],
+  "w": 640,
+  "h": 545,
+  "avif": true
+ },
+ "emb-arrival-g": {
+  "widths": [
+   640,
+   1024
+  ],
+  "w": 1024,
+  "h": 872,
+  "avif": true
+ },
  "agent-portrait-p": {
   "widths": [
    480,

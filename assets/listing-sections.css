@@ -217,8 +217,13 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   border-radius: 2px; background: rgba(255,255,255,0.28); overflow: hidden; }
 .res-bar span { display: block; height: 100%; border-radius: 2px; background: #C3A456; transform-origin: left;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+/* The gallery's imagery note ("Artist's impression"). It carries meaning, not decoration, so
+   it gets its own dark chip rather than relying on a text-shadow: these frames are renders of
+   a building that does not exist, and the label has to hold over a pale paving at dusk as
+   well as over a dark one. */
 .res-caption { position: absolute; left: 16px; bottom: 34px; z-index: 2; font-size: 10.5px; font-weight: 600;
-  letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.86); text-shadow: 0 1px 8px rgba(0,14,36,0.6); }
+  letter-spacing: 0.14em; text-transform: uppercase; color: #FFFFFF; padding: 5px 10px; border-radius: 999px;
+  background: rgba(16,35,32,0.78); }
 
 /* ============================================================
    4. AMENITIES / FEATURES

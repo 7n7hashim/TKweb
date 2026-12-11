@@ -209,6 +209,39 @@ listing, so the site carries exactly that:
 - **The header plate steps down below 640px** (mark 27px, name 10.5px, padding 16/13/12) — it was
   taking a quarter of the fold on a phone. Desktop and the 1024px step are unchanged.
 
+## Embassy Residence, Parklands — and the rule for renders (client's ask, 2026-12-11)
+- The client sent a **fifth development**: Embassy Residence, Ring Road in Parklands, three
+  layouts (1 bed 68–77 m² from KES 8.16M · 2 bed 102–149 m² from 12.24M · 2 bed + DSQ
+  146–152 m² from 17.52M), twenty published amenities, completing **March 2030**. Figures are
+  his, unchanged. **The prose is not his** — what he forwarded was scraped off a web page (the
+  image alt text runs into the sentences), so the facts were kept and the sentences written in
+  this site's voice, like every other listing's. Copying another firm's marketing copy onto his
+  site is the one thing that was not going to happen.
+- **The pictures are the developer's RENDERS, not photographs** — the building does not exist
+  until 2030. A listing may now carry **`imagery`** (a short note, here "Artist's impression");
+  `gallery()` prints it on every frame as `.res-caption`, which got a dark chip so it holds
+  over a pale dusk paving. Every alt begins "Artist's impression of…", the status badge reads
+  "Completing March 2030", and the listing's own copy says the pictures are impressions. **Use
+  `imagery` on any future off-plan listing illustrated with CGI** — four signals is the floor,
+  not decoration.
+- **Parklands was added to `LOCATIONS` and to `AREAS`.** It was not on the twelve the client
+  dictated on 2026-12-08; it is there because he now has stock there, which is the strongest
+  form of a coverage claim. LOCATIONS gets it because the filter can now return something.
+- **`GUIDE_TAGS` caps the guide band's amenity row at 18**, ordered by how many listings carry
+  each one. Embassy's twenty took the plain union to 32 tags and filled the tail with waiting
+  areas and staff canteens. Nothing is lost: each listing page still prints that building's
+  full published list, and the note under the row says the row is a selection. Embassy's own
+  `amenities` array is **ordered by us** (resident-facing first, back-of-house last) rather
+  than by the developer's ground/rooftop grouping — that ordering is what the cap reads.
+- The renders arrive at web resolution (1024px, one 1500, the tower 768×960), so like the reel
+  stills they are **card, portrait and gallery sizes only**. Most gallery crops emit the 640
+  step alone; that is what a 1024px render has. The night-lounge render is 1024×449 and too
+  short for a gallery or portrait crop at all, so it was left out rather than blown up.
+- **Confirm with him:** the developer's name (the renders are theirs and the site credits
+  nobody), whether there is a deposit and payment schedule like Syokimau's, and whether
+  8.16M / 12.24M / 17.52M are current — they are precise enough to look like a conversion off
+  another currency, and a stale price is the one error a buyer acts on.
+
 ## SEO (all generated — set `BRAND.siteUrl` to the live domain before launch)
 - Every page: one `<title>`, one `<h1>`, meta description, `rel=canonical`, robots meta, Open Graph +
   Twitter card with a **1200×630 JPEG share card** (`<cover>-og.jpg`, written by optimize-images).
@@ -320,7 +353,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep8` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep9` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

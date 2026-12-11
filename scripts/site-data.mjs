@@ -212,6 +212,7 @@ export const LOCATIONS = {
   'upper-hill': { label: 'Upper Hill', region: 'nairobi', city: 'Nairobi', blurb: 'Head offices, hospitals and Grade A commercial space.' },
   karen: { label: 'Karen', region: 'nairobi', city: 'Nairobi', blurb: 'Large plots, mature gardens and houses on the edge of the city.' },
   syokimau: { label: 'Syokimau', region: 'nairobi', city: 'Nairobi', blurb: 'New-build apartments off Mombasa Road, by Gateway Mall and the SGR station.' },
+  parklands: { label: 'Parklands', region: 'nairobi', city: 'Nairobi', blurb: 'Established residential streets off Ring Road, close to Karura Forest and Westlands.' },
 };
 
 /* ---------- 3b. AREAS COVERED ----------
@@ -225,6 +226,10 @@ export const LOCATIONS = {
 export const AREAS = [
   'Westlands', 'Kilimani', 'Kileleshwa', 'Lavington', 'Syokimau', 'South B',
   'Runda', 'Karen', 'Upper Hill', 'Muthaiga', 'Langata', 'Kitengela', 'CBD',
+  // Added 2026-12-11, when the client sent a Parklands development to list. Not part of the
+  // list he dictated on 2026-12-08 — it is here because he now has stock there, which is the
+  // strongest version of a coverage claim.
+  'Parklands',
 ];
 
 /* ---------- 4. LISTINGS ----------
@@ -285,6 +290,94 @@ const BASE_LISTINGS = [
       'ivy-bedroom-main-g': 'Main bedroom with sheer curtains, a wide bed and an orange upholstered bench',
       'ivy-bath-g': 'Bathroom in stone tiling with a floating timber vanity and a glass shower screen',
       'ivy-hall-g': 'Hallway lined with timber doors and a recessed light trough along the ceiling',
+    },
+  },
+
+  /* ---------------- Embassy Residence, Parklands ----------------
+     Sent by the client on 2026-12-11: the price table, the amenity list, the location and the
+     completion date, with nine of the developer's marketing renders. The figures below are
+     his, unchanged — three layouts with their size ranges and starting prices, and the two
+     amenity groups in the order he gave them.
+
+     THE PROSE IS NOT HIS. What he forwarded was plainly lifted off a web page — the image alt
+     text runs into the sentences ("…in Parklands, Nairobi.Embassy Residence Apartments…") — so
+     copying it here would put another firm's marketing copy on his site. The facts are facts
+     and they are the client's to publish; the sentences are written in this site's voice from
+     those facts, as every other listing's are. "Shared facilities" was dropped from the
+     amenity list: it is the heading of the section it sat in, not an amenity.
+
+     THE PICTURES ARE RENDERS, not photographs — the building does not exist yet, it completes
+     in March 2030. `imagery` prints "Artist's impression" on every gallery frame and each alt
+     says so, because a buyer looking at a rooftop pool at sunset should not have to work out
+     that nobody has swum in it. Nothing claimed here is more than he published: no yield, no
+     appreciation figure, no unit counts, no payment terms — he gave none.
+
+     Still to confirm with him: the developer's name (the renders are theirs and the site
+     credits nobody), whether there is a deposit and payment schedule like Syokimau's, and
+     whether 8.16M / 12.24M / 17.52M are current — they are precise enough to be a conversion
+     off another currency, and a stale price is the one error a buyer acts on. */
+  {
+    slug: 'embassy-residence',
+    kind: 'development',
+    name: 'Embassy Residence',
+    purpose: 'sale',
+    type: 'Apartments',
+    category: 'residential',
+    location: 'parklands',
+    address: 'Ring Road, Parklands, Nairobi',
+    status: 'Completing March 2030',
+    featured: true,
+    ref: 'EMB-01',
+    imagery: 'Artist’s impression',
+    intro: 'One and two-bedroom apartments on Ring Road in Parklands, under a roof deck of pool, gym, sauna and gardens, completing March 2030.',
+    headline: ['Three layouts,', 'one rooftop.'],
+    about: [
+      'Three layouts: a one-bedroom of 68 to 77 square metres, a two-bedroom of 102 to 149, and a two-bedroom with a DSQ of 146 to 152. Prices start at KES 8.16M.',
+      'The building stands on Ring Road in Parklands, close to Karura Forest and within reach of the city’s business districts, malls, restaurants and hospitals. Nearly everything shared sits either at ground level or on the roof — concierge, reception, an all-day restaurant, a convenience shop, offices and a padel court below; pool, gym, sauna, gardens, a badminton court and the Zenith lounge above.',
+      'It completes in March 2030, so every picture on this page is an artist’s impression rather than a photograph.',
+    ],
+    price: { label: 'From KES 8.16M', num: '8.16', unit: 'M', note: 'from', from: true },
+    beds: '1–2', area: '68–152', areaUnit: 'm²',
+    /* No price among the figures: the strip prints the price beside them already, and
+       "8.16M FROM KES" next to "KES 8.16M FROM" reads like a fault. */
+    facts: [['3', '', 'layouts'], ['1–2', 'BR', 'per home'], ['68', '', 'm² and up']],
+    units: [
+      { name: '1 bedroom', size: '68–77 m²', sizeAlt: '732–829 sq ft', price: 'KES 8.16M', beds: 1, plan: '1br' },
+      { name: '2 bedrooms', size: '102–149 m²', sizeAlt: '1,098–1,604 sq ft', price: 'KES 12.24M', beds: 2, plan: '2br' },
+      { name: '2 bedrooms + DSQ', size: '146–152 m²', sizeAlt: '1,572–1,636 sq ft', price: 'KES 17.52M', beds: 2, plan: '2br' },
+    ],
+    completion: 'March 2030',
+    highlights: ['A rooftop of pool, gym, sauna and gardens', 'Padel and badminton courts', 'Karura Forest close by'],
+    /* Every amenity the developer published, nothing pruned — a staff canteen and a management
+       office are what tell a buyer the building is run and not just sold. The ORDER is ours:
+       his list was grouped ground level then rooftop, which is how a building is drawn and not
+       how it is read, so the ones a resident uses lead and the back-of-house ones trail. The
+       order matters beyond this page: the guide band on properties.html ranks its row by how
+       many listings carry each amenity, and twenty singles from one building would otherwise
+       fill the tail of that row with waiting areas. */
+    amenities: [
+      'Swimming pool', 'Fully equipped gym', 'Sauna room', 'Landscaped rooftop garden',
+      'Rooftop restaurant and café', 'Zenith rooftop lounge and music centre',
+      'Party area and social lounge', 'Water bar', 'Padel court', 'Badminton court',
+      'Children’s play area', 'All-day dining restaurant', '24-hour convenience shop',
+      'Arrival concierge and reception lobby', 'Conference room', 'Meeting room',
+      'Office spaces', 'Property management office', 'Waiting area', 'Staff canteen',
+    ],
+    nearby: ['Karura Forest close by', 'Nairobi’s business districts within easy reach', 'Shopping malls, restaurants and hospitals nearby'],
+    images: {
+      cover: 'emb-pool', portrait: 'emb-tower-p',
+      gallery: ['emb-garden-g', 'emb-courtyard-g', 'emb-badminton-g', 'emb-entrance-g', 'emb-arrival-g', 'emb-grounds-g'],
+    },
+    alt: {
+      'emb-pool': 'Artist’s impression of the rooftop pool at sunset, with loungers under parasols and the city beyond the water’s edge',
+      'emb-pool-g': 'Artist’s impression of the rooftop pool at sunset, with loungers under parasols and the city beyond the water’s edge',
+      'emb-tower-p': 'Artist’s impression of the tower seen head-on from the street, its curved balcony bands rising above a sculpted entrance canopy',
+      'emb-garden-g': 'Artist’s impression of the landscaped rooftop garden at dusk, with mature trees, a curved sofa and parasols over the skyline',
+      'emb-courtyard-g': 'Artist’s impression of the courtyard between the two blocks, with fountains in a dark reflecting pool and palms along the path',
+      'emb-badminton-g': 'Artist’s impression of the rooftop badminton court in blue, enclosed by perforated screens planted with trailing greenery',
+      'emb-entrance-g': 'Artist’s impression of the main entrance from the road, with the building name over a curved bronze canopy and palms at the kerb',
+      'emb-arrival-g': 'Artist’s impression of the covered arrival court, with a car at the marked entrance and exit to the basement parking',
+      'emb-grounds-g': 'Artist’s impression of the landscaped grounds, with a water channel curving past palms and a glazed ground-floor frontage',
     },
   },
 
