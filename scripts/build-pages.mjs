@@ -553,7 +553,26 @@ function deskBlock(l) {
    Set `imagery` on the listing (Embassy Residence does) and every gallery frame says so; the
    alt text of each render says so too, for anyone who cannot see the label. */
 function gallery(l, names, start, label, { caption = '' } = {}) {
-  const order = names.map((_, k) => names[(start + k) % names.length]).map((n) => img(l, n));
+  /* A gallery frame is the one image a listing can lose and still be a listing: the cover
+     carries the card, the share image and the page hero, but a frame is one picture in a
+     carousel. img() throws on anything missing, which is right for the cover and wrong here —
+     on 2026-12-17 a Publish left three gallery names in content.json with no manifest entry
+     behind them (photographs deleted, or an upload that did not finish), and the generator
+     refused to build the whole site, so a fourteenth listing never reached the public pages
+     and a fortnight of other work sat behind it. Drop the frame, say so loudly in the build
+     log, and keep going. A gallery with NOTHING usable still throws — that is a broken
+     listing, not a missing picture. Duplicates are dropped too: the same Publish listed one
+     photograph twice, which would have shown as two identical slides. */
+  const seen = new Set();
+  const usable = names.filter((n) => {
+    if (seen.has(n)) { console.warn(`  ! ${l.slug}: gallery lists "${n}" twice — showing it once`); return false; }
+    seen.add(n);
+    if (MANIFEST[n]) return true;
+    console.warn(`  ! ${l.slug}: gallery image "${n}" is in no manifest — dropping that frame`);
+    return false;
+  });
+  if (!usable.length) throw new Error(`${l.slug}: not one gallery image is in a manifest — re-upload them in the dashboard`);
+  const order = usable.map((_, k) => usable[(start + k) % usable.length]).map((n) => img(l, n));
   const slides = order.map((im, k) =>
     `<img class="res-slide${k === 0 ? ' is-active' : ''}" loading="lazy" decoding="async" src="${src(im)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 50vw, 100vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" />`).join('\n                ');
   const multi = order.length > 1;
