@@ -95,6 +95,70 @@
    "createdInDashboard": true,
    "tenure": "Sale",
    "features": []
+  },
+  {
+   "slug": "pinecrest",
+   "kind": "property",
+   "name": "PineCrest",
+   "purpose": "rent",
+   "type": "Apartment",
+   "category": "residential",
+   "location": "kilimani",
+   "address": "kilimani, Nairobi",
+   "status": "Ready to occupy",
+   "term": "long",
+   "featured": true,
+   "ref": "EP-21549",
+   "intro": "Fully Furnished 1 & 2 Bedroom Apartments for Rent in Kilimani",
+   "headline": [
+    "PineCrest",
+    "in Kilimani."
+   ],
+   "about": [],
+   "price": {
+    "label": "KES 160K a month",
+    "num": "160",
+    "unit": "K",
+    "note": "a month"
+   },
+   "beds": "0",
+   "baths": "0",
+   "area": "—",
+   "areaUnit": "m²",
+   "facts": [
+    [
+     "0",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "0",
+     "",
+     "bathrooms"
+    ],
+    [
+     "—",
+     "",
+     "area on request"
+    ]
+   ],
+   "nearby": [],
+   "images": {
+    "cover": "pinecrest-furnished-2-bedroom-apartments-at-pinecrest-view-i",
+    "gallery": [
+     "pinecrest-furnished-2-bedroom-apartments-at-pinecrest-view-i-g",
+     "pinecrest-furnished-2-bedroom-apartments-at-pinecrest-view-i-g",
+     "pinecrest-0furnished-2-bedroom-apartments-at-pinecrest-view--g",
+     "pinecrest-1furnished-2-bedroom-apartments-at-pinecrest-view--g",
+     "pinecrest-9furnished-2-bedroom-apartments-at-pinecrest-view--g",
+     "pinecrest-8furnished-2-bedroom-apartments-at-pinecrest-view--g",
+     "pinecrest-4furnished-2-bedroom-apartments-at-pinecrest-view--g"
+    ]
+   },
+   "alt": {},
+   "createdInDashboard": true,
+   "tenure": "Rental",
+   "features": []
   }
  ],
  "note": "Written by the dashboard (dashboard/server.mjs locally, dashboard/worker.mjs on Cloudflare). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over the listings in site-data.mjs; 'added' holds whole listings created in the dashboard; 'removed' hides a slug from the site without deleting it."
