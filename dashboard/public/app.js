@@ -423,16 +423,41 @@
       sync();
     }
     pane.querySelector('[data-create]').addEventListener('click', async (e) => {
+      /* HOLD THE BUTTON IN A VARIABLE. `e.currentTarget` is only set while the event is being
+         dispatched, and dispatch ends at the first await — so in the catch below it was null,
+         the line meant to re-enable the button threw instead, and the button stayed dead until
+         the page was reloaded. Every failed create did it: the client saw "Give the price as a
+         number", fixed the price, and could never click Create again. */
+      const btn = e.currentTarget;
       const form = {};
       pane.querySelectorAll('[data-n]').forEach((el) => { form[el.dataset.n] = el.type === 'checkbox' ? el.checked : el.value; });
-      e.currentTarget.disabled = true;
+
+      // say what is wrong here rather than after a round trip, and put the cursor in the box
+      const missing = !String(form.name || '').trim() ? ['name', 'Give the listing a name first.']
+        : !/\d/.test(String(form.priceNum || '')) ? ['priceNum', 'Give the price as a number, for example 18.2.']
+        : null;
+      if (missing) {
+        const el = pane.querySelector(`[data-n="${missing[0]}"]`);
+        if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        return toast(missing[1], 'bad');
+      }
+
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Creating…';
       try {
         const r = await api('/listing/create', form);
         markDirty(r.slug);
         toast('Created. Add a photograph and it goes on the website.');
         await load();
         renderOne(r.slug);
-      } catch (ex) { toast(ex.message, 'bad'); e.currentTarget.disabled = false; }
+      } catch (ex) {
+        toast(ex.message, 'bad');
+      } finally {
+        // on success the pane has been replaced and this button is detached, which is harmless
+        btn.disabled = false;
+        btn.textContent = label;
+      }
     });
   }
 

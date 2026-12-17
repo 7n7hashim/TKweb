@@ -488,6 +488,16 @@ listing, so the site carries exactly that:
   the three call sites were unguarded, and the payment-stages one would have thrown rather than
   printed. `numWord(n, zero)` never returns undefined: past the end of the list it falls back
   to the numeral, which reads fine in a heading. **Do not add a second number-word list.**
+- **Hold a button in a variable before you await it.** `e.currentTarget` is only set while
+  the event is being dispatched, and dispatch ends at the FIRST await — after that it is null.
+  The create form disabled its button, awaited the request, and re-enabled it from
+  `e.currentTarget` in the catch; that line threw, so **every failed create left "Create it"
+  permanently dead** until the page was reloaded. The client hit it: a rejected price, the
+  right error message, and then a button that would not click. The Publish button two functions
+  below always did it correctly (`const btn = e.currentTarget`), which is why only this one
+  broke. Re-enable in a `finally` — on success the pane is replaced and the button is
+  detached, which is harmless. The form also checks the name and price before sending now, and
+  focuses the offending box rather than spending a round trip to say so.
 - **The photo-delete guard reads drafts too.** `LISTINGS` leaves drafts out (`ready()` in
   site-data.mjs keeps a cover-less listing off the site), so the Node server was checking a set
   that excluded them while the Worker checked `[...base, ...added]` and refused. Unreachable
