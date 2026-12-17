@@ -26,3 +26,4 @@ brand_assets/uploads/*.avif
 brand_assets/uploads/*.jpg
 brand_assets/uploads/originals/*
 !brand_assets/uploads/originals/.gitkeep
+.wrangler/
