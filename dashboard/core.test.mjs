@@ -45,7 +45,24 @@ ok('a rental keeps its unit', rent.price.unit === 'K');
 const land = buildListing({ name: 'Plot in Karen', priceNum: '35', type: 'land', beds: '', baths: '' }, []);
 ok('land gets no bedroom figure', land.facts[0][2] !== 'bedrooms', JSON.stringify(land.facts));
 ok('land is categorised as land', land.category === 'land');
-ok('beds always has a digit', /\d/.test(land.beds), land.beds);
+/* A figure nobody typed is stored BLANK, not '0' and not '—'. Those are truthy, so the
+   generator's `l.beds ? …` guards used to let them through and the site printed them: a card
+   reading "0 BR bedrooms", JSON-LD claiming the flat had none, the buyer's guide offering
+   "0 beds in Kilimani". maxBeds() in build-pages.mjs falls back to 0 on a blank, so the
+   bedrooms filter still works — that is what the old '0' was there for. */
+ok('a blank bedroom count stays blank', land.beds === '', JSON.stringify(land.beds));
+ok('a blank bathroom count stays blank', land.baths === '', JSON.stringify(land.baths));
+ok('a blank area stays blank', land.area === '', JSON.stringify(land.area));
+ok('a zero typed into the box is treated as blank',
+  buildListing({ ...base, beds: '0', baths: '0' }, []).beds === '', JSON.stringify(buildListing({ ...base, beds: '0' }, []).beds));
+ok('a real figure survives', buildListing({ ...base, beds: '2', baths: '1', area: '95' }, []).beds === '2');
+ok('a blank figure says so on the strip',
+  land.facts[0][2].endsWith('on request'), JSON.stringify(land.facts[0]));
+ok('a given figure prints plainly',
+  JSON.stringify(buildListing({ ...base, beds: '2', baths: '1', area: '95' }, []).facts[0]) === JSON.stringify(['2', 'BR', 'bedrooms']),
+  JSON.stringify(buildListing({ ...base, beds: '2' }, []).facts[0]));
+ok('one bathroom is singular',
+  buildListing({ ...base, baths: '1' }, []).facts[1][2] === 'bathroom');
 
 const dev = buildListing({ ...base, kind: 'development' }, []);
 ok('a development gets units and amenities', Array.isArray(dev.units) && Array.isArray(dev.amenities));

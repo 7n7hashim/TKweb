@@ -66,7 +66,15 @@ const locLabel = (l) => LOCATIONS[l.location].label;
 const first = (name) => name.split(' ')[0];
 const initials = (name) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('');
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-const WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+/* Number words for headings. ONE list, because there were two — this one stopping at Six and
+   another further down stopping at Ten — and the short one is what put "undefined home types"
+   at the top of two live listing pages the day a development went past six layouts. Diamond Ivy
+   has eight and the Syokimau block has seven; both read "undefined home types" in an <h2>.
+   numWord NEVER returns undefined: past the end of the list it falls back to the numeral, which
+   reads perfectly well in a heading. `zero` differs by sentence — "no listings are ready to
+   occupy" wants a word, a heading that never renders at zero wants nothing. */
+const NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const numWord = (n, zero = '') => (n === 0 ? zero : NUM[n] || String(n));
 
 const isDev = (l) => l.kind === 'development';
 const purposeKey = (l) => (isDev(l) ? 'development' : l.purpose);
@@ -248,8 +256,8 @@ function listingLd(l) {
         ...(typeKey(l) !== 'house' && unitSum(l.units, 'total') != null ? { numberOfAccommodationUnits: unitSum(l.units, 'total'), numberOfAvailableAccommodationUnits: unitSum(l.units, 'available') } : {}),
         amenityFeature: (l.amenities || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) }
     : { '@type': RESIDENCE[typeKey(l)], name: l.name, address,
-        ...(l.beds ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l) } : {}),
-        ...(l.baths ? { numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
+        ...(given(l.beds) ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l) } : {}),
+        ...(given(l.baths) ? { numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
         ...(single ? { floorSize: { '@type': 'QuantitativeValue', value: parseFloat(String(l.area).replace(/,/g, '')), unitCode: l.areaUnit === 'acres' ? 'ACR' : 'FTK' } } : {}),
         amenityFeature: (l.features || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) };
   return [
@@ -269,6 +277,26 @@ const PAGE_LD = {
   'contact.html': () => [crumbs([['Home', 'index.html'], ['Contact', 'contact.html']])],
 };
 
+/* ---------- "not given" is not a figure ----------
+   The dashboard stored "0" for a bedroom count the client left blank and "—" for a blank area.
+   Both are truthy, so every guard written to drop them — `l.beds ? …` — let them straight
+   through. PineCrest went live with a card reading "0 BR bedrooms · 0 bathrooms", a Bedrooms
+   row in its table saying 0, JSON-LD telling Google the flat has no bedrooms and no bathrooms,
+   and the buyer's guide advertising "0 beds in Kilimani at KES 160K a month".
+   core.mjs now stores a blank figure blank; these two catch what is already written, and keep
+   catching a client who types 0 into a box they mean to leave empty.
+   A FIGURE IS GIVEN WHEN IT HAS A DIGIT AND IS NOT ZERO. No home on this site has none — a
+   studio is the only one that could, and a studio should read "Studio" rather than "0"
+   anyway, so handle that when they first list one. */
+const given = (v) => { const t = String(v ?? '').trim(); return /\d/.test(t) && t !== '0'; };
+/* Only a literal zero is rewritten. A spec cell may legitimately hold no number at all — the
+   commercial strip has one whose note is the property type — so an empty cell is left alone. */
+/* "a flat", "an apartment" — the guide band names a home by its type when no bed count was
+   ever typed in, and a bare type reads as a dropped word. */
+const article = (w) => `${/^[aeiou]/.test(w) ? 'an' : 'a'} ${esc(w)}`;
+const onRequest = (cell) => String(cell[0]).trim() !== '0' ? cell
+  : ['—', '', /on request$/.test(cell[2]) ? cell[2] : `${cell[2]} on request`];
+
 /* ---------- the spec strip (the site's signature) ----------
    cells: [number, unit, note, prefix?] — a flyer-style panel of three figures. */
 export function spec(cells, { variant = 'dark', compact = false, lead = '' } = {}) {
@@ -281,7 +309,7 @@ export function spec(cells, { variant = 'dark', compact = false, lead = '' } = {
 }
 /* sum a unit field, but only when every unit states it — a development may not publish counts */
 const unitSum = (units, k) => units.every((u) => typeof u[k] === 'number') ? units.reduce((n, u) => n + u[k], 0) : null;
-const bandCells = (l) => [...(l.spec || [l.facts[0], l.facts[2]]), priceCell(l)];
+const bandCells = (l) => [...(l.spec || [l.facts[0], l.facts[2]]).map(onRequest), priceCell(l)];
 
 /* ---------- header ---------- */
 const NAV = [
@@ -545,7 +573,7 @@ export function propCard(l, i = 0, { reveal = true } = {}) {
             <h3 class="dev-name"><a class="dev-link" href="listing-${l.slug}.html" aria-label="${esc(l.name)}, ${esc(l.type)} in ${esc(locLabel(l))} — ${esc(l.price.label)}. View the ${ctaWord(l)}.">${esc(l.name)}</a></h3>
             <p class="dev-loc">${ICON.pin}${esc(l.address)}</p>
             <div class="dev-divider" aria-hidden="true"></div>
-            ${spec(l.facts, { variant: 'light', compact: true })}
+            ${spec(l.facts.map(onRequest), { variant: 'light', compact: true })}
             <div class="dev-foot">
               <p class="dev-price">${esc(l.price.label)}</p>
               <span class="dev-explore">View ${ctaWord(l)} <span class="arrow" aria-hidden="true">&#10230;</span></span>
@@ -678,9 +706,9 @@ function unitRow(l, u, k) {
 
 function propertyRow(l) {
   const f = [
-    ...(l.beds ? [['Bedrooms', l.beds]] : []),
-    ...(l.baths ? [['Bathrooms', l.baths]] : []),
-    ...(l.area ? [[l.category === 'land' ? 'Plot size' : 'Floor area', `${l.area} ${l.areaUnit}`.trim()]] : []),
+    ...(given(l.beds) ? [['Bedrooms', l.beds]] : []),
+    ...(given(l.baths) ? [['Bathrooms', l.baths]] : []),
+    ...(given(l.area) ? [[l.category === 'land' ? 'Plot size' : 'Floor area', `${l.area} ${l.areaUnit}`.trim()]] : []),
     [l.purpose === 'rent' ? 'Rent' : 'Price', l.price.label],
   ];
   return `<article class="res-row" data-reveal>
@@ -716,7 +744,7 @@ function plansSection(l) {
     <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
       <header class="res-head" data-reveal>
         <p class="wel-eyebrow">Floor plans</p>
-        <h2 class="wel-title">${WORDS[plans.length] || plans.length} ${plans.length === 1 ? 'layout' : 'layouts'}, <span>room by room</span></h2>
+        <h2 class="wel-title">${numWord(plans.length)} ${plans.length === 1 ? 'layout' : 'layouts'}, <span>room by room</span></h2>
         <p class="wel-lead">Illustrative layouts. Ask for the architect&rsquo;s plans with dimensions for the unit you are considering.</p>
       </header>
       <div class="plan-wrap" data-plans data-reveal>
@@ -861,7 +889,7 @@ export function listingPage(l) {
     <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
       <div data-reveal>
         <p class="wel-eyebrow">Payment plan</p>
-        <h2 class="wel-title">${l.payment.length > 2 ? `Pay as it rises, <span>in ${WORDS[l.payment.length].toLowerCase()} stages</span>` : `<span>${l.payment[0][0]} down,</span> the balance ${esc(l.payment[1][2])}`}</h2>
+        <h2 class="wel-title">${l.payment.length > 2 ? `Pay as it rises, <span>in ${numWord(l.payment.length).toLowerCase()} stages</span>` : `<span>${l.payment[0][0]} down,</span> the balance ${esc(l.payment[1][2])}`}</h2>
       </div>
       <ol class="pay-steps pay-steps--light" style="--steps:${l.payment.length}" data-reveal>
         ${l.payment.map(([p, w, when]) => `<li class="pay-step"><p class="pay-pct">${p}</p><p class="pay-label">${esc(w)}</p><p class="pay-when">${esc(when)}</p></li>`).join('\n        ')}
@@ -947,7 +975,7 @@ export function listingPage(l) {
     <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
       <header class="res-head" data-reveal>
         <p class="wel-eyebrow">${dev ? (unitSum(l.units, 'available') != null ? 'Availability' : 'The homes') : 'The details'}</p>
-        <h2 class="wel-title">${dev ? `${WORDS[l.units.length]} home ${l.units.length === 1 ? 'type' : 'types'}${unitSum(l.units, 'available') != null ? `, <span>${unitSum(l.units, 'available')} available</span>` : `<span>, side by side</span>`}` : `Photographs <span>and key facts</span>`}</h2>
+        <h2 class="wel-title">${dev ? `${numWord(l.units.length)} home ${l.units.length === 1 ? 'type' : 'types'}${unitSum(l.units, 'available') != null ? `, <span>${unitSum(l.units, 'available')} available</span>` : `<span>, side by side</span>`}` : `Photographs <span>and key facts</span>`}</h2>
         <p class="wel-lead">${dev ? (unitSum(l.units, 'available') != null ? 'Availability is updated as units are reserved. Prices are the current list prices; ask for the price list for a specific floor.' : 'Prices are the developer\u2019s current list prices. Ask us what is still available on the floor you want.') : `Reference ${esc(l.ref)}. Book a viewing and we will confirm a time, usually the same day.`}</p>
       </header>
       <div class="res-rows">
@@ -1254,7 +1282,6 @@ const guideAmenities = () => {
     .map(([a]) => a);
 };
 
-const WORD = ['no', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 export function marketGuide() {
   /* Sale prices only. A rental's figure is a monthly rent, and priceRange() hands it back in
@@ -1281,8 +1308,8 @@ export function marketGuide() {
             <h2 class="guide-title" id="guide-title">Buying an apartment <strong>in Nairobi</strong></h2>
           </div>
           <div class="guide-body">
-            <p>Everything we have on the market today is an apartment. To buy, it runs from <strong>KES ${low}M</strong> to <strong>KES ${high}M</strong> &mdash; ${layouts} layouts across ${DEVELOPMENTS.length} developments, plus individually priced units that are finished and ready to move into. We are selling in ${areaLine}.${lets.length ? ` ${WORD[lets.length] || lets.length} ${lets.length === 1 ? 'is' : 'are'} <strong>to let</strong>: ${lets.map((l) => `${esc(l.beds)} bed${l.beds === '1' ? '' : 's'} in ${esc(locLabel(l))} at ${esc(l.price.label)}`).join(', ')}.` : ''}</p>
-            <p>${completing.map((l) => `<strong>${esc(l.name)}</strong> in ${esc(locLabel(l))} completes in ${esc(l.completion)}`).join('; ')}. ${WORD[ready] || ready} of our listings are <strong>ready to occupy</strong>, so you can view the actual flat rather than a floor plan. ${pay.length ? `Off plan, ${pay.map((l) => `${esc(l.name)} takes ${l.payment.map(([a, b, c], i) => `${i ? 'the ' : 'a '}${a} ${b.toLowerCase()} ${c}`).join(' and ')}`).join('; ')}.` : ''}</p>
+            <p>Everything we have on the market today is an apartment. To buy, it runs from <strong>KES ${low}M</strong> to <strong>KES ${high}M</strong> &mdash; ${layouts} layouts across ${DEVELOPMENTS.length} developments, plus individually priced units that are finished and ready to move into. We are selling in ${areaLine}.${lets.length ? ` ${numWord(lets.length, 'no')} ${lets.length === 1 ? 'is' : 'are'} <strong>to let</strong>: ${lets.map((l) => `${given(l.beds) ? `${esc(l.beds)} bed${l.beds === '1' ? '' : 's'}` : article(l.type.toLowerCase())} in ${esc(locLabel(l))} at ${esc(l.price.label)}`).join(', ')}.` : ''}</p>
+            <p>${completing.map((l) => `<strong>${esc(l.name)}</strong> in ${esc(locLabel(l))} completes in ${esc(l.completion)}`).join('; ')}. ${numWord(ready, 'no')} of our listings are <strong>ready to occupy</strong>, so you can view the actual flat rather than a floor plan. ${pay.length ? `Off plan, ${pay.map((l) => `${esc(l.name)} takes ${l.payment.map(([a, b, c], i) => `${i ? 'the ' : 'a '}${a} ${b.toLowerCase()} ${c}`).join(' and ')}`).join('; ')}.` : ''}</p>
             <p>What a one-bedroom costs against a three-bedroom, which units are still unsold, how a payment plan would work on your budget &mdash; those are quicker asked than read. Send us the area, the size and the figure you have in mind, and we will come back with what matches.</p>
             <ul class="guide-tags">
               ${guideAmenities().map((a) => `<li>${esc(a)}</li>`).join('\n              ')}

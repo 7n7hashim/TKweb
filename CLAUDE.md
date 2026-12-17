@@ -465,6 +465,34 @@ listing, so the site carries exactly that:
   image is in no manifest, warns in the build log, and carries on; a gallery with nothing
   usable still throws. The **cover still throws** — it carries the card, the share image and
   the page hero, and a listing without one is a draft by design. Keep that asymmetry.
+- **A figure nobody gave is BLANK, never a nought (2026-12-17).** `buildListing()` used to fall
+  back to `'0'` for a bedroom or bathroom count and `'—'` for an area. Both are truthy, so
+  every guard in the generator written to drop them — `l.beds ? …` — let them straight through
+  as if they were real. PineCrest went live with a card reading **"0 BR bedrooms · 0
+  bathrooms"**, a Bedrooms row in its table saying 0, JSON-LD telling Google the flat has no
+  bedrooms and no bathrooms, and the buyer's guide band advertising **"0 beds in Kilimani at
+  KES 160K a month"**. A zero is a claim about the home; a blank is an admission we were not
+  told. Two halves to the fix, and both are needed:
+  - **core.mjs stores blank blank.** A `0` typed into the box is read as blank too.
+  - **build-pages.mjs guards anyway**, for the listings already written and for a client who
+    types 0: `given(v)` is "has a digit and is not zero", and `onRequest(cell)` turns a spec
+    cell whose figure is `0` into "— bedrooms on request". Only a literal zero is rewritten —
+    a cell may legitimately hold no number at all (the commercial strip has one whose note is
+    the property type), so an empty cell is left alone.
+  **This makes a genuine zero unprintable.** Nothing on the site has one; a studio is the only
+  home that could, and it should read "Studio" rather than "0" anyway. Handle that when they
+  first list one — `TYPES` now offers Studio apartment, so it can happen.
+- **Number words: one list, `numWord()`.** There were two — `WORDS` stopping at Six and `WORD`
+  stopping at Ten — and the short one is what put **"undefined home types"** in an `<h2>` on
+  two live listing pages: Diamond Ivy has eight layouts and the Syokimau block seven. Two of
+  the three call sites were unguarded, and the payment-stages one would have thrown rather than
+  printed. `numWord(n, zero)` never returns undefined: past the end of the list it falls back
+  to the numeral, which reads fine in a heading. **Do not add a second number-word list.**
+- **The photo-delete guard reads drafts too.** `LISTINGS` leaves drafts out (`ready()` in
+  site-data.mjs keeps a cover-less listing off the site), so the Node server was checking a set
+  that excluded them while the Worker checked `[...base, ...added]` and refused. Unreachable
+  today — the first upload becomes the cover, so a draft references no photograph — but the two
+  runtimes must answer the same question the same way.
 - **Prices must reach `priceRange()` in millions.** `BUDGETS` are in millions; `inMillions()`
   divides a `K` figure by 1000. Before the dashboard could create listings everything was in M
   and this never mattered — without it a 250K rental reads as 250M and lands in the top band.

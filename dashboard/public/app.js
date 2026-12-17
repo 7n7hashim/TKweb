@@ -380,9 +380,12 @@
       <section class="card">
         <h3>The home</h3>
         <div class="grid three">
-          <label class="field"><span>Bedrooms</span><input data-n="beds" placeholder="2" inputmode="numeric" /></label>
-          <label class="field"><span>Bathrooms</span><input data-n="baths" placeholder="2" inputmode="numeric" /></label>
-          <label class="field"><span>Area in m²</span><input data-n="area" placeholder="120" inputmode="decimal" /></label>
+          <label class="field"><span>Bedrooms</span><input data-n="beds" placeholder="2" inputmode="numeric" />
+            <small>Leave blank if you do not know it.</small></label>
+          <label class="field"><span>Bathrooms</span><input data-n="baths" placeholder="2" inputmode="numeric" />
+            <small>Blank, not 0.</small></label>
+          <label class="field"><span>Area in m²</span><input data-n="area" placeholder="120" inputmode="decimal" />
+            <small>The page says "on request" for anything left blank.</small></label>
         </div>
         <div class="grid two" style="margin-top:14px">
           <label class="field"><span>Status</span>

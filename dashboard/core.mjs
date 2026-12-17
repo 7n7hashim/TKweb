@@ -130,9 +130,16 @@ export function buildListing(form, existingSlugs) {
     ? given
     : `KES ${num}${unit}${purpose === 'rent' ? ' a month' : ''}`;
 
-  const beds = String(form.beds ?? '').trim() || '0';
-  const baths = String(form.baths ?? '').trim() || '0';
-  const area = String(form.area ?? '').trim();
+  /* A FIGURE THE CLIENT LEFT BLANK IS STORED BLANK. These used to fall back to '0' and '—',
+     which are truthy, so every `l.beds ? …` guard in the generator let them through as if they
+     were real: PineCrest went live with "0 BR bedrooms · 0 bathrooms" on its card, a Bedrooms
+     row saying 0, JSON-LD telling Google it had none, and the buyer's guide offering "0 beds
+     in Kilimani". A zero is a claim about the home; a blank is an admission we were not told.
+     The generator also guards against the old values, for listings already written. */
+  const blank = (v) => { const t = String(v ?? '').trim(); return t && t !== '0' && t !== '—' ? t : ''; };
+  const beds = blank(form.beds);
+  const baths = blank(form.baths);
+  const area = blank(form.area);
   /* A client pastes the whole WhatsApp advert into the description box: a lead line, then the
      unit list, the payment plan and the amenities, one per line. Held as a single string it
      lost every break on the page and ran together into one block — and because `about` was a
@@ -144,9 +151,14 @@ export function buildListing(form, existingSlugs) {
   );
 
   // three figures for the spec strip; land and offices have no bedrooms to show
+  // three figures for the spec strip; land and offices have no bedrooms to show, and a figure
+  // we were not given says so rather than showing a nought
+  const fig = (v, one, many, unitLabel = '') => v
+    ? [v, unitLabel, v === '1' ? one : many]
+    : ['—', '', `${many} on request`];
   const facts = t.category === 'residential'
-    ? [[beds, 'BR', beds === '1' ? 'bedroom' : 'bedrooms'], [baths, '', baths === '1' ? 'bathroom' : 'bathrooms'], [area || '—', '', area ? 'm²' : 'area on request']]
-    : [[area || '—', '', area ? 'm²' : 'area on request'], ['', '', t.label], [num, unit, purpose === 'rent' ? 'a month' : 'asking']];
+    ? [fig(beds, 'bedroom', 'bedrooms', 'BR'), fig(baths, 'bathroom', 'bathrooms'), area ? [area, '', 'm²'] : ['—', '', 'area on request']]
+    : [area ? [area, '', 'm²'] : ['—', '', 'area on request'], ['', '', t.label], [num, unit, purpose === 'rent' ? 'a month' : 'asking']];
 
   const l = {
     slug, kind, name,
@@ -163,7 +175,7 @@ export function buildListing(form, existingSlugs) {
     headline: [name.split(/[,—–-]/)[0].trim() || name, `in ${location.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}.`],
     about,
     price: { label, num, unit, note: purpose === 'rent' ? 'a month' : 'asking price', ...(kind === 'development' ? { from: true } : {}) },
-    beds, baths, area: area || '—', areaUnit: 'm²',
+    beds, baths, area, areaUnit: 'm²',
     facts,
     nearby: [],
     images: { cover: null, gallery: [] },

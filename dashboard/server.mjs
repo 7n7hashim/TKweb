@@ -317,8 +317,14 @@ createServer(async (req, res) => {
     if (path === '/api/photo/delete' && req.method === 'POST') {
       const { key } = JSON.parse((await body(req)).toString('utf8') || '{}');
       if (!upManifest()[key]) return json(res, 400, { error: 'That photo was not uploaded here, so it cannot be deleted here.' });
+      /* LISTINGS leaves DRAFTS out — a listing created here with no cover photo is kept off the
+         site by ready() in site-data.mjs. Checking only LISTINGS therefore left a draft's
+         photographs unprotected, while the Worker checks [...base, ...added] and refuses. The
+         two runtimes must answer this the same way, so look in `added` as well. */
       const { LISTINGS } = await listings();
-      const used = LISTINGS.filter((l) => JSON.stringify(l.images || {}).includes(`"${key}`)).map((l) => l.name);
+      const drafts = content().added.filter((a) => !LISTINGS.some((l) => l.slug === a.slug));
+      const used = [...LISTINGS, ...drafts]
+        .filter((l) => JSON.stringify(l.images || {}).includes(`"${key}`)).map((l) => l.name);
       if (used.length) return json(res, 409, { error: `Still in use on ${used.join(', ')} — take it off there first.` });
       const n = removeUpload(key);
       return json(res, 200, { ok: true, files: n });
