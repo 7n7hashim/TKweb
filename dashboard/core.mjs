@@ -36,13 +36,38 @@ export { slugify };
    the build rather than rendering oddly. This fills EVERY field it reads, from the handful the
    form actually asks for. Anything derived is marked so, and the agency can edit it afterwards
    like any other listing. */
-export const LOCATION_KEYS = ['westlands', 'kilimani', 'lavington', 'kileleshwa', 'upper-hill', 'karen', 'syokimau'];
+/* LOCATION_KEYS has to stay in step with LOCATIONS in site-data.mjs: a key missing here cannot
+   be chosen in the form, and buildListing falls back to westlands, so a listing is quietly
+   filed in the wrong area. Parklands went onto the site on 2026-12-11 and was missed here. */
+export const LOCATION_KEYS = ['westlands', 'kilimani', 'lavington', 'kileleshwa', 'upper-hill', 'karen', 'syokimau', 'parklands'];
+
+/* What a listing IS, in the words a Nairobi agent uses. Two separate jobs ride on this list,
+   and they do not want the same granularity:
+     - `label`/`plural` is what gets PRINTED on the page ("Bungalow in Karen",
+       "Villas · Kitisuru", the Type row in the spec table), so it can be as fine as the
+       client's own vocabulary.
+     - the properties-page FILTER folds every one of these into one of five buckets, through
+       typeKey() in build-pages.mjs. Someone searching for a house wants the maisonettes and
+       the bungalows in the same result, not five near-identical pills — and the filter only
+       ever offers buckets that have stock, so a long list here cannot produce a dead option.
+   ADD A TYPE HERE AND YOU MUST GIVE typeKey() A WORD TO CATCH IT BY, or it silently filters as
+   an apartment. `category` (residential | commercial | land) is a third thing again: it picks
+   the FAQ answers, "Plot size" vs "Floor area", and whether the spec strip shows bedrooms.
+   `bucket` is that declared filing, and core.test.mjs holds typeKey() to it. */
 export const TYPES = {
-  apartment: { label: 'Apartment', plural: 'Apartments', category: 'residential' },
-  house: { label: 'House', plural: 'Houses', category: 'residential' },
-  penthouse: { label: 'Penthouse', plural: 'Penthouses', category: 'residential' },
-  office: { label: 'Office', plural: 'Offices', category: 'commercial' },
-  land: { label: 'Land', plural: 'Land', category: 'land' },
+  apartment: { label: 'Apartment', plural: 'Apartments', category: 'residential', bucket: 'apartment' },
+  studio: { label: 'Studio apartment', plural: 'Studio apartments', category: 'residential', bucket: 'apartment' },
+  penthouse: { label: 'Penthouse', plural: 'Penthouses', category: 'residential', bucket: 'penthouse' },
+  maisonette: { label: 'Maisonette', plural: 'Maisonettes', category: 'residential', bucket: 'house' },
+  townhouse: { label: 'Townhouse', plural: 'Townhouses', category: 'residential', bucket: 'house' },
+  villa: { label: 'Villa', plural: 'Villas', category: 'residential', bucket: 'house' },
+  bungalow: { label: 'Bungalow', plural: 'Bungalows', category: 'residential', bucket: 'house' },
+  mansion: { label: 'Mansion', plural: 'Mansions', category: 'residential', bucket: 'house' },
+  house: { label: 'House', plural: 'Houses', category: 'residential', bucket: 'house' },
+  office: { label: 'Office', plural: 'Offices', category: 'commercial', bucket: 'office' },
+  shop: { label: 'Shop', plural: 'Shops', category: 'commercial', bucket: 'office' },
+  warehouse: { label: 'Warehouse', plural: 'Warehouses', category: 'commercial', bucket: 'office' },
+  land: { label: 'Land', plural: 'Land', category: 'land', bucket: 'land' },
 };
 
 /* The price box asks for a figure in millions ("18.2"), because that is how every listing in

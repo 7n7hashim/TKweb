@@ -387,6 +387,28 @@ listing, so the site carries exactly that:
   the dashboard still lists it as "Needs a photograph". Uploading a cover promotes it.
   `/api/listing` therefore has to look in `added` as well as `LISTINGS`, or a draft could never
   be given the photo that would promote it.
+- **The type list is long; the filter is short (client's ask, 2026-12-17).** `TYPES` in
+  `dashboard/core.mjs` is what the create form's "What it is" menu offers — thirteen now, in a
+  Nairobi agent's own words: Apartment, Studio apartment, Penthouse, Maisonette, Townhouse,
+  Villa, Bungalow, Mansion, House, Office, Shop, Warehouse, Land. That label is **printed** on
+  the card and the listing page. The properties-page **filter** is a different thing and stays
+  at the five buckets in `TYPE_FILTERS`: `typeKey()` in build-pages.mjs folds each label into
+  one by matching words, so a buyer who picks "Houses & villas" gets the maisonettes and the
+  bungalows too, instead of facing five near-identical pills. The filter only offers buckets
+  that have stock, so a long type list can never produce a dead option.
+  **Add a type and you must give `typeKey()` a word to catch it by**, or it silently files as
+  an apartment — a villa would be unfindable under houses and would turn up under apartments.
+  Each `TYPES` entry declares its `bucket`, and `core.test.mjs` reads the regexes straight out
+  of build-pages.mjs and holds them to it (the two files cannot import each other —
+  `.vercelignore` drops `dashboard/` from the deploy, so a test is all there is between them).
+  **Order inside `typeKey()` is load-bearing:** "warehouse" and "townhouse" both contain
+  "house", so the commercial test runs first. Leave it first.
+  A development of houses also stopped being an `ApartmentComplex` in JSON-LD — that test read
+  the literal string `'Villas'` and missed every other house type the form can now write.
+- **`LOCATION_KEYS` must match `LOCATIONS` in site-data.mjs**, and `core.test.mjs` now checks it
+  both ways. Parklands went onto the site on 2026-12-11 and was missed here for six days: the
+  form could not offer it, and `buildListing()` falls back to **westlands**, so a Parklands
+  listing created in that window would have been filed in the wrong area, with no error.
 - **Prices must reach `priceRange()` in millions.** `BUDGETS` are in millions; `inMillions()`
   divides a `K` figure by 1000. Before the dashboard could create listings everything was in M
   and this never mattered — without it a 250K rental reads as 250M and lands in the top band.

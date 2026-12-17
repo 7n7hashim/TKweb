@@ -71,12 +71,17 @@ const WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const isDev = (l) => l.kind === 'development';
 const purposeKey = (l) => (isDev(l) ? 'development' : l.purpose);
 const tone = (l) => (isDev(l) ? 'dev' : l.purpose === 'rent' ? 'rent' : 'sale');
+/* Folds a listing's printed type ("Maisonette", "Studio apartments") into one of the five
+   filter buckets in TYPE_FILTERS. TYPES in dashboard/core.mjs is the longer list the client
+   picks from; every label there has to be caught by a word below or it filters as a flat.
+   THE ORDER IS LOAD-BEARING: "warehouse" and "townhouse" both contain "house", so the
+   commercial test has to run before the house test. Leave it first. */
 const typeKey = (l) => {
   const t = l.type.toLowerCase();
-  if (/office|commercial|retail|warehouse/.test(t)) return 'office';
+  if (/office|commercial|retail|warehouse|shop/.test(t)) return 'office';
   if (/land|plot/.test(t)) return 'land';
   if (/penthouse/.test(t)) return 'penthouse';
-  if (/house|villa|townhouse/.test(t)) return 'house';
+  if (/house|villa|townhouse|maisonette|bungalow|mansion|cottage/.test(t)) return 'house';
   return 'apartment';
 };
 export const TYPE_FILTERS = [['apartment', 'Apartments'], ['house', 'Houses & villas'], ['penthouse', 'Penthouses'], ['office', 'Offices & commercial'], ['land', 'Land']];
@@ -235,9 +240,12 @@ function listingLd(l) {
       ...(l.purpose === 'rent' ? { priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: BRAND.currency, unitCode: 'MON', ...(l.category === 'commercial' ? { referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'FTK' } } : {}) } } : {}) };
   }
   const single = !isDev(l) && /^[\d,.]+$/.test(String(l.area || ''));
+  /* A development of houses is not an ApartmentComplex, and a count of "units available" is
+     an apartment block's idea. This tested the literal string 'Villas', which now misses every
+     other house type the dashboard can write — ask the bucket instead. */
   const about = isDev(l)
-    ? { '@type': l.type === 'Villas' ? 'Residence' : 'ApartmentComplex', name: l.name, address,
-        ...(l.type !== 'Villas' && unitSum(l.units, 'total') != null ? { numberOfAccommodationUnits: unitSum(l.units, 'total'), numberOfAvailableAccommodationUnits: unitSum(l.units, 'available') } : {}),
+    ? { '@type': typeKey(l) === 'house' ? 'Residence' : 'ApartmentComplex', name: l.name, address,
+        ...(typeKey(l) !== 'house' && unitSum(l.units, 'total') != null ? { numberOfAccommodationUnits: unitSum(l.units, 'total'), numberOfAvailableAccommodationUnits: unitSum(l.units, 'available') } : {}),
         amenityFeature: (l.amenities || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) }
     : { '@type': RESIDENCE[typeKey(l)], name: l.name, address,
         ...(l.beds ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l) } : {}),

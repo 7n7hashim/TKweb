@@ -4,7 +4,12 @@
    exercised nowhere else). The bindings themselves — Images, R2, KV, the GitHub commit — need a
    Cloudflare account and are not covered here.
    Run:  node dashboard/core.test.mjs   */
-import { buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES } from './core.mjs';
+import { readFileSync } from 'node:fs';
+
+import { buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS } from './core.mjs';
+
+// The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
+const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => {
@@ -127,6 +132,38 @@ ok('equal matches', sameSecret('hunter2', 'hunter2'));
 ok('different does not', !sameSecret('hunter2', 'hunter3'));
 ok('a prefix does not', !sameSecret('hunter', 'hunter2'));
 ok('empty vs non-empty does not', !sameSecret('', 'x'));
+
+/* ---------- the dashboard's type list vs the website's filter ----------
+   TYPES is the long list the client picks from; typeKey() in scripts/build-pages.mjs folds each
+   printed label into one of five filter buckets by matching words. The two live in different
+   files on purpose (build-pages.mjs must not import from dashboard/ — .vercelignore drops the
+   whole folder from the deploy), so nothing but this test stops them drifting. A label with no
+   word for typeKey to catch filters as an apartment, silently: a villa would be unfindable
+   under "Houses & villas" and would turn up under "Apartments" instead.
+   Rather than copy the regexes, read them out of the generator and replay them in order. */
+const gen = readFileSync(new URL('../scripts/build-pages.mjs', import.meta.url), 'utf8');
+const body = gen.slice(gen.indexOf('const typeKey = (l) => {'));
+const rules = [...body.slice(0, body.indexOf('\n};')).matchAll(/if \((\/.+?\/)\.test\(t\)\) return '(\w+)';/g)]
+  .map(([, re, bucket]) => [new RegExp(re.slice(1, -1)), bucket]);
+ok('read typeKey out of the generator', rules.length === 4, `${rules.length} rules`);
+const typeKey = (label) => (rules.find(([re]) => re.test(label.toLowerCase())) || [, 'apartment'])[1];
+
+for (const [key, t] of Object.entries(TYPES)) {
+  ok(`"${t.label}" filters as ${t.bucket}`, typeKey(t.label) === t.bucket, typeKey(t.label));
+  ok(`"${t.plural}" filters as ${t.bucket}`, typeKey(t.plural) === t.bucket, typeKey(t.plural));
+  ok(`${key} declares a real bucket`, FILTER_BUCKETS.includes(t.bucket), t.bucket);
+}
+// "Warehouse" and "Townhouse" both contain "house" — the commercial rule has to run first.
+ok('warehouse is not filed as a house', typeKey('Warehouses') === 'office');
+ok('townhouse is', typeKey('Townhouses') === 'house');
+
+/* The form cannot offer an area the site has no filter for: buildListing falls back to
+   westlands, so the listing would be quietly filed in the wrong place. */
+const siteLocations = Object.keys((await import('../scripts/site-data.mjs')).LOCATIONS);
+for (const k of LOCATION_KEYS) ok(`${k} is a real location`, siteLocations.includes(k));
+ok('every site location can be chosen', siteLocations.every((k) => LOCATION_KEYS.includes(k)),
+  siteLocations.filter((k) => !LOCATION_KEYS.includes(k)).join(', ') || 'none missing');
+
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);
