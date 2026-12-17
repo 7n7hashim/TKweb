@@ -6,9 +6,16 @@
 > (`universal-demo` holds the universal "Your Company Name" demo; `blu-main` holds Blu Real
 > Estate. Don't mix them.)
 >
-> **Update 2026-12-04:** at the user's request it is now also deployed, as a **non-indexed**
-> pitch demo at `https://evolve-pearl-estates-demo.vercel.app` — see Hard Rules. The Vercel
-> demo of the universal site is a separate project and is still untouched.
+> **Update 2026-12-17 — THIS IS NO LONGER A PITCH. The site is LIVE and INDEXED at
+> `https://evolvepearlestates.co.ke`**, the firm's own domain, and it is the real website of a
+> real business. The client paid, bought the domain (HostAfrica, DNS at `host-ww.net`) and it
+> is the primary production domain on Vercel, with `www` 308-redirecting to the apex.
+> `BRAND.noindex` is now `false` and every page is crawlable, so **anything wrong on this site
+> is wrong in public and in Google's index** — the pitch-era safety net is gone. The old
+> deployment URL `https://evolve-pearl-estates-demo.vercel.app` still serves the same build and
+> is kept out of the index by an `X-Robots-Tag` header in `vercel.json`; it is not the site, so
+> never put it in content, a canonical or a share link. The Vercel demo of the universal site
+> is a separate project and is still untouched.
 >
 > **Update 2026-12-07:** the site now **builds on Vercel from a push** rather than from an
 > upload, and the agency's dashboard is live on Cloudflare at
@@ -581,9 +588,9 @@ listing, so the site carries exactly that:
 - **Nothing invented.** Every listing, price, area, amenity and contact detail must be traceable
   to the client's own channels. If they have not published it, the site leaves it out.
 - Do not hand-edit inside `<!-- GEN:… -->` blocks or the generated `listing-*` pages.
-- **This branch is deployed, as a non-indexed pitch demo only.**
-  `https://evolve-pearl-estates-demo.vercel.app` (Vercel project `evolve-pearl-estates-demo`).
-  The user asked for this on 2026-12-04, overriding the earlier localhost-only rule.
+- **This branch is the LIVE production site** at `https://evolvepearlestates.co.ke`
+  (Vercel project `evolve-pearl-estates-demo` — the project name is pitch-era and misleading;
+  the domain it serves is the client's own). It was a non-indexed pitch demo until 2026-12-17.
   **Since 2026-12-07 it builds from a push, not an upload** — the repo is git-connected and the
   **Production Branch is `evolve-pearl-estates`**, not `main` (`main` is the universal demo, so
   do not merge this branch into it). `vercel deploy --prod` from a laptop still works but is no
@@ -602,11 +609,29 @@ listing, so the site carries exactly that:
     the Tailwind command, run in a clean clone, reproduce the committed HTML byte for byte.
     Check that after touching the generator, or a Publish will commit an unrelated diff.
   - `PUPPETEER_SKIP_DOWNLOAD=1` is set on the Vercel project: puppeteer is a devDependency for
-    `verify-pages.mjs` and the build has no use for a 150MB Chromium. It carries a real firm's name, logo, photographs,
-  phone number and email, so **`BRAND.noindex` must stay `true`** — it drives `noindex, nofollow`
-  on every page and a `Disallow: /` robots.txt, so no search engine can present it as Evolve
-  Pearl's own site. Turn it off only when the client has engaged and `BRAND.siteUrl` is their
-  real domain. Do not point it at a domain that looks like theirs before then.
+    `verify-pages.mjs` and the build has no use for a 150MB Chromium.
+- **`BRAND.noindex` is `false` and `BRAND.siteUrl` is `https://evolvepearlestates.co.ke`**
+  (both since 2026-12-17). For the whole pitch the rule here was the opposite — noindex had to
+  stay `true`, because the build carries a real firm's name, logo, photographs, phone number
+  and email, and no search engine was allowed to present a `.vercel.app` address as Evolve
+  Pearl's own site. Both conditions that rule named are now met, so it is retired. What
+  replaces it:
+  - `siteUrl` feeds canonicals, Open Graph, every JSON-LD block and sitemap.xml. It must stay
+    the client's domain. **Never set it back to a `.vercel.app` address** — that would point
+    the whole site's canonicals at a host that is not theirs.
+  - Turning `noindex` back on is now a deliberate act of pulling a live business out of Google.
+    Do it only if the client asks.
+  - **The deployment URL is suppressed by header, not by robots.txt.** `vercel.json` sets
+    `X-Robots-Tag: noindex, nofollow` on any host matching `.*\.vercel\.app`, which covers
+    preview deployments too. robots.txt cannot do this job: it is one generated file served by
+    both hosts, so it is either permissive for both or blocking for both. If you touch that
+    rule, check BOTH hosts afterwards — the live domain must have **no** `X-Robots-Tag`, and
+    the `.vercel.app` one must still have it. Getting that backwards deindexes the client.
+  - **`SITE_URL` in `dashboard/wrangler.toml` must name a host that really serves the build.**
+    `baseListingsOf()` throws when it cannot fetch `<SITE_URL>/listings.json`, and that takes
+    the entire dashboard down — no listing, editing or publishing. It was held back for the
+    whole day the domain existed but had no DNS, and only switched once the new domain returned
+    200 with a valid certificate and 14 listings. Check that before changing it, not after.
 - **Do not touch the Vercel project `developer_website`** (`realestate-web-five.vercel.app`) —
   that is the universal demo.
 - Do not use `transition-all`.

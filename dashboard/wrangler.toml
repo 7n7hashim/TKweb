@@ -31,12 +31,10 @@ id = "6dea6a2b364d4e068f61e04f8f371877"
 
 [vars]
 # Where the built site lives. The Worker reads <SITE_URL>/listings.json to know what is on it.
-# PENDING (2026-12-17): this becomes https://evolvepearlestates.co.ke once that domain resolves
-# and serves the build. It is deliberately NOT changed yet. baseListingsOf() throws when the
-# fetch fails, so pointing this at a domain with no DNS takes the whole dashboard down — the
-# client could not list, edit or publish anything. The .vercel.app address keeps serving the
-# same build after launch, so there is no hurry; change it and redeploy once the domain is up.
-SITE_URL = "https://evolve-pearl-estates-demo.vercel.app"
+# baseListingsOf() throws when that fetch fails, so this must always name a host that actually
+# serves the build — the dashboard is dead without it, and a DNS change is enough to do that.
+# Checked before switching on 2026-12-17: 200, valid certificate, 14 listings.
+SITE_URL = "https://evolvepearlestates.co.ke"
 # The public base for the R2 bucket above. This is written into every uploaded photo's manifest
 # entry, and becomes the src on the live pages — so it must be reachable from anywhere.
 # No path: ingest() writes the resized files at the bucket root (originals/ is the one prefix),
