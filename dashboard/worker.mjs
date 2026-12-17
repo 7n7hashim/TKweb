@@ -15,9 +15,13 @@
 import {
   SHAPES, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, applyEdit,
   slugify, buildListing, signSession, verifySession, sameSecret,
+  PHOTO_PREFIX, photoRecords,
 } from './core.mjs';
 
 const CONTENT_KEY = 'content.json';
+// The old single-record manifest. Nothing writes it any more — migrateManifest() reads it once
+// to split it into one record per photograph, then deletes it. Keep the name until the live KV
+// no longer has it; after that it can go.
 const MANIFEST_KEY = 'uploads-manifest.json';
 const MAX_UPLOAD = 25 * 1024 * 1024;
 
@@ -30,6 +34,41 @@ const getJson = async (env, key, fallback) => {
   return v ?? fallback;
 };
 const putJson = (env, key, v) => env.STATE.put(key, JSON.stringify(v));
+
+/* ---------- the uploads manifest, one KV record per photograph ----------
+   Why it is not one record: see PHOTO_PREFIX in core.mjs. In short, an upload reads the
+   manifest, spends seconds resizing, then writes it back — so two overlapping uploads lose one
+   of them, which is how the site came to name eight photographs against a manifest of five.
+   An upload now writes only its own record, which nothing else touches, and the flat manifest
+   the generator reads is assembled on demand. */
+const photoRecord = (env, key) => env.STATE.get(PHOTO_PREFIX + key, 'json');
+
+/* Moves the old single record into one per photograph, once. Safe to run again (it is a no-op
+   the moment the old record is gone) and safe to run twice at the same time, because both runs
+   write byte-identical records before either deletes the original. */
+async function migrateManifest(env) {
+  const old = await env.STATE.get(MANIFEST_KEY, 'json');
+  if (!old) return;
+  const recs = photoRecords(old);
+  for (const [key, rec] of Object.entries(recs)) await putJson(env, PHOTO_PREFIX + key, rec);
+  await env.STATE.delete(MANIFEST_KEY);
+}
+
+/* The whole library, flattened back into the shape build-pages.mjs reads. One list call plus a
+   read per photograph — the reads go out together, and a library this size is a few dozen. */
+async function uploadsManifest(env) {
+  await migrateManifest(env);
+  const names = [];
+  let cursor;
+  for (;;) {
+    const page = await env.STATE.list({ prefix: PHOTO_PREFIX, cursor });
+    names.push(...page.keys.map((k) => k.name));
+    if (page.list_complete) break;
+    cursor = page.cursor;
+  }
+  const recs = await Promise.all(names.map((n) => env.STATE.get(n, 'json')));
+  return Object.assign({}, ...recs.filter(Boolean));
+}
 
 const content = async (env) => {
   const c = await getJson(env, CONTENT_KEY, {});
@@ -54,7 +93,8 @@ async function ingest(env, key, bytes, contentType) {
   const W = probe.width, H = probe.height;
   if (!W || !H) throw new Error('that file is not an image I can read');
 
-  const man = await getJson(env, MANIFEST_KEY, {});
+  // this photograph's four entries, and nothing else's — the whole point of the split
+  const man = {};
   const written = [];
 
   for (const shape of ['cover', 'gallery', 'portrait']) {
@@ -83,13 +123,14 @@ async function ingest(env, key, bytes, contentType) {
       man[`${slug}-og`] = { file: `${slug}-og.jpg`, w: 1200, h: 630, base };
     }
   }
-  await putJson(env, MANIFEST_KEY, man);
+  await putJson(env, PHOTO_PREFIX + key, man);
   return { key, written, w: W, h: H };
 }
 
 async function removeUpload(env, key) {
-  const man = await getJson(env, MANIFEST_KEY, {});
-  const slugs = Object.keys(man).filter((k) => k === key || k.startsWith(key + '-'));
+  await migrateManifest(env);
+  const man = (await photoRecord(env, key)) || {};
+  const slugs = Object.keys(man);
   const doomed = [`originals/${key}`];
   for (const s of slugs) {
     if (man[s].file) { doomed.push(man[s].file); continue; }
@@ -97,8 +138,7 @@ async function removeUpload(env, key) {
   }
   // R2 deletes up to 1000 keys a call, which is far more than one photo produces
   await env.MEDIA.delete(doomed);
-  for (const s of slugs) delete man[s];
-  await putJson(env, MANIFEST_KEY, man);
+  await env.STATE.delete(PHOTO_PREFIX + key);
   return doomed.length;
 }
 
@@ -148,7 +188,7 @@ async function publish(env) {
     `Listings updated from the dashboard, ${stamp}`);
   steps.push({ step: 'Save the listings', ok: true, out: `${Object.keys(c.listings).length} edited, ${c.added.length} added, ${c.removed.length} hidden` });
 
-  const man = await getJson(env, MANIFEST_KEY, {});
+  const man = await uploadsManifest(env);
   await commitFile(env, repo, branch, 'brand_assets/uploads/manifest.json', JSON.stringify(man, null, 1) + '\n',
     `Photographs updated from the dashboard, ${stamp}`);
   steps.push({ step: 'Save the photographs', ok: true, out: `${Object.keys(man).filter((k) => !k.endsWith('-og')).length} in the library` });
@@ -201,7 +241,7 @@ export default {
 
       if (path === '/api/listings' && req.method === 'GET') {
         const c = await content(env);
-        const man = await getJson(env, MANIFEST_KEY, {});
+        const man = await uploadsManifest(env);
         const baseListings = await baseListingsOf(env);
         const all = [...baseListings, ...c.added].filter((l) => !c.removed.includes(l.slug));
         const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
@@ -289,8 +329,8 @@ export default {
         if (file.size > MAX_UPLOAD) return json({ error: 'That photograph is over 25MB.' }, 413);
 
         const key = slugify(form.get('key') || file.name.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;
-        const man = await getJson(env, MANIFEST_KEY, {});
-        if (man[key] && form.get('overwrite') !== 'yes') {
+        await migrateManifest(env);
+        if ((await photoRecord(env, key)) && form.get('overwrite') !== 'yes') {
           return json({ error: `There is already a photo called "${key}". Rename it, or replace it.` }, 409);
         }
         const bytes = await file.arrayBuffer();
@@ -299,8 +339,8 @@ export default {
 
       if (path === '/api/photo/delete' && req.method === 'POST') {
         const { key } = await req.json();
-        const man = await getJson(env, MANIFEST_KEY, {});
-        if (!man[key]) return json({ error: 'That photo was not uploaded here, so it cannot be deleted here.' }, 400);
+        await migrateManifest(env);
+        if (!(await photoRecord(env, key))) return json({ error: 'That photo was not uploaded here, so it cannot be deleted here.' }, 400);
         const c = await content(env);
         const baseListings = await baseListingsOf(env);
         const all = [...baseListings, ...c.added];

@@ -134,6 +134,8 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
 .drop p { font-size: 13px; margin-top: 4px; }
 .drop input { display: none; }
 .drop label { display: inline-flex; margin-top: 12px; }
+/* the batch progress line, shown only while photographs are going up */
+.drop [data-progress] { margin-top: 12px; font-weight: 600; color: var(--forest); font-variant-numeric: tabular-nums; }
 
 /* ---------- toast + log ---------- */
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);

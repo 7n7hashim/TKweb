@@ -247,3 +247,38 @@ export function sameSecret(a, b) {
   for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
   return diff === 0;
 }
+
+/* ---------- one record per photograph ----------
+   A single upload writes FOUR manifest entries: the cover (the key itself), the gallery crop
+   (-g), the portrait crop (-p) and the share card (-og). The Cloudflare dashboard used to keep
+   all of them in one KV record holding the whole manifest, read at the start of an upload and
+   written back at the end — with several seconds of resizing in between. Two uploads that
+   overlapped therefore both read the old manifest and the second one's write threw the first
+   one's four entries away. That is not theoretical: on 2026-12-17 a Publish committed a
+   content.json naming eight PineCrest photographs against a manifest holding five, and the
+   site would not build at all until the generator was taught to skip a frame it cannot find.
+   Uploading a batch is exactly the thing that provokes it, so grouping the manifest by
+   photograph — one KV record per upload, touched by nothing else — comes before batch upload
+   rather than after it.
+   The file committed to the repo is unchanged: build-pages.mjs still reads one flat object. */
+export const PHOTO_PREFIX = 'photo:';
+
+/* Which photograph an entry belongs to. The suffixes come from SHAPES, so this cannot drift
+   from what ingest() writes. An entry is only reassigned to a shorter name when that name is
+   itself in the manifest — a cover entry always is, so "x-g" joins "x" only when "x" exists,
+   and a photograph genuinely named "holiday-g" keeps its own record. */
+export const photoOf = (name, manifest) => {
+  const base = name.replace(/-og$/, '').replace(/-[gp]$/, '');
+  return base !== name && manifest[base] ? base : name;
+};
+
+/* Split a flat manifest into { photoKey: { entry: …, entry-g: …, … } }. Used once, to move the
+   existing manifest off the single shared record. */
+export function photoRecords(manifest) {
+  const out = {};
+  for (const [name, entry] of Object.entries(manifest)) {
+    const k = photoOf(name, manifest);
+    (out[k] ||= {})[name] = entry;
+  }
+  return out;
+}

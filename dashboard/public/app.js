@@ -146,9 +146,10 @@
         </div>
 
         <div class="drop" data-drop>
-          <strong>Add a photograph</strong>
-          <p>Drag one here, or choose a file. JPEG or PNG, as large as you have.</p>
-          <label class="ghost">Choose a file<input type="file" accept="image/*" data-file /></label>
+          <strong>Add photographs</strong>
+          <p>Drag them here, or choose them. JPEG or PNG, as large as you have — pick as many as you like in one go.</p>
+          <label class="ghost">Choose photographs<input type="file" accept="image/*" multiple data-file /></label>
+          <p class="hint" data-progress hidden></p>
         </div>
       </section>
 
@@ -237,30 +238,78 @@
       }
     });
 
-    /* uploads: drag-drop and the file button */
+    /* ---------- uploads: a batch at a time, one after another ----------
+       ONE AT A TIME IS DELIBERATE, not laziness. Each upload resizes into eight files on the
+       server and both runtimes write a manifest; firing a batch off in parallel is exactly what
+       loses entries, which is how a listing came to name photographs that no longer existed and
+       the site stopped building. Sequential also means the progress line is the truth.
+       The listing is saved ONCE, at the end, and only names photographs the server confirmed —
+       a failed upload leaves nothing behind pointing at a file that was never written. */
     const drop = $('[data-drop]', pane);
-    const upload = async (file) => {
-      if (!file) return;
+    const progress = $('[data-progress]', pane);
+    let busy = false;
+
+    const uploadOne = async (file) => {
       const fd = new FormData();
       fd.append('key', (l.slug + '-' + file.name.replace(/\.[^.]+$/, '')).toLowerCase());
       fd.append('file', file);
-      toast('Resizing the photograph…');
       const res = await fetch('/api/photo', { method: 'POST', body: fd });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) return toast(out.error || 'That upload did not work.', 'bad');
-      // a new photo joins the gallery; if the listing has no main photo, it becomes that
-      draft.images.gallery = draft.images.gallery || [];
-      if (!draft.images.cover) draft.images.cover = out.key; else draft.images.gallery.push(out.key + '-g');
-      await api('/listing', draft);
-      markDirty(l.slug);
-      toast(`Added — resized from ${out.w}×${out.h} into ${out.written.length} sizes.`);
-      await load();
+      if (!res.ok) throw new Error(out.error || 'that upload did not work');
+      return out;
     };
 
-    $('[data-file]', pane).addEventListener('change', (e) => upload(e.target.files[0]));
+    const upload = async (fileList) => {
+      // sort by name, so a batch lands in the order the files are numbered rather than
+      // whatever order the picker happened to hand them over in
+      const files = [...(fileList || [])].filter((f) => f && /^image\//.test(f.type))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      if (!files.length) return;
+      if (busy) return toast('Still working through the last batch — one moment.', 'bad');
+      busy = true;
+      progress.hidden = false;
+
+      const added = [];
+      const failed = [];
+      for (const [i, file] of files.entries()) {
+        progress.textContent = files.length > 1
+          ? `Resizing ${i + 1} of ${files.length} — ${file.name}`
+          : `Resizing ${file.name}…`;
+        try {
+          const out = await uploadOne(file);
+          added.push(out);
+          // the first photograph on a listing with none becomes its main one; the rest join
+          // the gallery. Held in memory until the whole batch is done, then saved once.
+          draft.images.gallery = draft.images.gallery || [];
+          if (!draft.images.cover) draft.images.cover = out.key;
+          else draft.images.gallery.push(out.key + '-g');
+        } catch (err) {
+          failed.push(`${file.name} (${err.message})`);
+        }
+      }
+
+      progress.hidden = true;
+      progress.textContent = '';
+      busy = false;
+
+      if (added.length) {
+        await api('/listing', draft);
+        markDirty(l.slug);
+      }
+      if (failed.length) {
+        toast(`${added.length} added. These did not go up: ${failed.join('; ')}`, 'bad');
+      } else if (added.length > 1) {
+        toast(`${added.length} photographs added, each resized into ${added[0].written.length} sizes.`);
+      } else if (added.length) {
+        toast(`Added — resized from ${added[0].w}×${added[0].h} into ${added[0].written.length} sizes.`);
+      }
+      if (added.length) await load();
+    };
+
+    $('[data-file]', pane).addEventListener('change', (e) => { upload(e.target.files); e.target.value = ''; });
     ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
     ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
-    drop.addEventListener('drop', (e) => upload(e.dataTransfer.files[0]));
+    drop.addEventListener('drop', (e) => upload(e.dataTransfer.files));
   }
 
   /* ---------- add a property ---------- */

@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS } from './core.mjs';
+import { buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf } from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -163,6 +163,43 @@ const siteLocations = Object.keys((await import('../scripts/site-data.mjs')).LOC
 for (const k of LOCATION_KEYS) ok(`${k} is a real location`, siteLocations.includes(k));
 ok('every site location can be chosen', siteLocations.every((k) => LOCATION_KEYS.includes(k)),
   siteLocations.filter((k) => !LOCATION_KEYS.includes(k)).join(', ') || 'none missing');
+
+/* ---------- grouping the uploads manifest by photograph ----------
+   This is what lets one upload write a KV record nothing else touches. Get the grouping wrong
+   and a photograph's crops scatter across records, so deleting it leaves orphans in the
+   manifest and the generator throws on a name with no file behind it. */
+const flat = {
+  'villa-1': { widths: [640], w: 640, h: 427 },
+  'villa-1-g': { widths: [640], w: 640, h: 545 },
+  'villa-1-p': { widths: [480], w: 480, h: 600 },
+  'villa-1-og': { file: 'villa-1-og.jpg', w: 1200, h: 630 },
+  'villa-2': { widths: [640], w: 640, h: 427 },
+  'villa-2-g': { widths: [640], w: 640, h: 545 },
+};
+const recs = photoRecords(flat);
+ok('one record per photograph', Object.keys(recs).length === 2, Object.keys(recs).join(', '));
+ok('a photograph keeps all four of its entries', Object.keys(recs['villa-1']).length === 4);
+ok('the share card goes with its photograph', 'villa-1-og' in recs['villa-1']);
+ok('the gallery crop goes with its photograph', 'villa-2-g' in recs['villa-2']);
+ok('nothing is lost', Object.assign({}, ...Object.values(recs)) && Object.keys(Object.assign({}, ...Object.values(recs))).length === Object.keys(flat).length);
+ok('flattening round-trips', JSON.stringify(Object.assign({}, ...Object.values(recs))) === JSON.stringify(flat));
+
+/* A photograph whose own name ends in -g or -p must keep its own record rather than being
+   filed under a shorter name that happens to exist. */
+const tricky = { 'holiday': { widths: [640] }, 'holiday-g': { widths: [640] }, 'rooftop-p': { widths: [480] } };
+ok('a real -g crop is filed under its cover', photoOf('holiday-g', tricky) === 'holiday');
+ok('a photograph named -p keeps itself', photoOf('rooftop-p', tricky) === 'rooftop-p', photoOf('rooftop-p', tricky));
+ok('a cover is its own photograph', photoOf('holiday', tricky) === 'holiday');
+
+/* The client's real manifest, as committed — the case this was written for. */
+const real = JSON.parse(readFileSync(new URL('../brand_assets/uploads/manifest.json', import.meta.url), 'utf8'));
+const realRecs = photoRecords(real);
+ok('the live manifest groups without loss',
+  JSON.stringify(Object.assign({}, ...Object.values(realRecs))) === JSON.stringify(real),
+  `${Object.keys(realRecs).length} photographs`);
+ok('every live record has a cover entry',
+  Object.entries(realRecs).every(([k, r]) => k in r),
+  Object.entries(realRecs).filter(([k, r]) => !(k in r)).map(([k]) => k).join(', '));
 
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

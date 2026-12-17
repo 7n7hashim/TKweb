@@ -62,7 +62,21 @@ async function listings() {
 }
 
 /* ---------- resize one upload into every shape the site uses ---------- */
-async function ingest(key, buffer, shapes = ['cover', 'gallery', 'portrait']) {
+/* Uploads run ONE AT A TIME. ingestOne reads manifest.json, awaits several sharp passes, then
+   writes the whole file back — and Node is single-threaded but not single-tasked, so two uploads
+   in flight interleave at every await and the second one's write drops the first one's entries.
+   That is the bug that lost three of PineCrest's photographs on Cloudflare (where it is fixed by
+   giving each photograph its own KV record). Here the manifest is one file, and it is the file
+   the repo commits, so the fix is a queue instead: correct, and a batch upload is sequential
+   anyway. The queue never holds a rejection, or one failed upload would fail every later one. */
+let queue = Promise.resolve();
+function ingest(...args) {
+  const run = queue.then(() => ingestOne(...args), () => ingestOne(...args));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function ingestOne(key, buffer, shapes = ['cover', 'gallery', 'portrait']) {
   const meta = await sharp(buffer).metadata();
   const W = meta.width, H = meta.height;
   if (!W || !H) throw new Error('that file is not an image I can read');

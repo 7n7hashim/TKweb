@@ -60,6 +60,22 @@ inputs and reruns the build.
 - `/api/listing` only accepts the fields the dashboard owns, never a blind merge of the request.
 - Uploads are capped at 25MB and must actually decode as an image.
 - Photos are never upscaled: ladder steps wider than the source are dropped.
+- **Photographs go up in batches, one at a time.** The picker and the drop zone both take as
+  many files as you like. They are uploaded strictly in sequence, sorted by filename, and the
+  listing is saved once at the end naming only the photographs the server confirmed — so a
+  failed upload leaves nothing behind pointing at a file that was never written. The progress
+  line counts them off; a failure names the file and the rest of the batch still goes up.
+  **Sequential is a correctness requirement, not politeness** — see below.
+- **One upload writes one record.** Each upload produces four manifest entries (cover, gallery
+  crop, portrait crop, share card). Both runtimes used to read the entire manifest, spend
+  several seconds resizing, and write the whole thing back, so two uploads that overlapped lost
+  one of them completely. On 2026-12-17 that shipped a `content.json` naming eight PineCrest
+  photographs against a manifest holding five, and the site would not build at all. Reproduced
+  deliberately afterwards: three uploads at once, 4 of 12 entries survived.
+  On Cloudflare each photograph now has its own KV record (`photo:<key>`) that no other upload
+  touches, and the flat manifest the generator reads is assembled on demand; the old single
+  record is migrated across on first read and deleted. On Node the manifest is one file — the
+  file the repo commits — so uploads are queued instead. Either way, 12 of 12 survive.
 
 ## On Cloudflare
 

@@ -409,6 +409,28 @@ listing, so the site carries exactly that:
   both ways. Parklands went onto the site on 2026-12-11 and was missed here for six days: the
   form could not offer it, and `buildListing()` falls back to **westlands**, so a Parklands
   listing created in that window would have been filed in the wrong area, with no error.
+- **Photographs upload in batches, and one upload writes one record (client's ask + an incident,
+  2026-12-17).** The picker and the drop zone take as many files as you like; they go up
+  sequentially, sorted by filename, and the listing is saved **once** at the end naming only
+  what the server confirmed. **The sequence is a correctness requirement.** Each upload writes
+  four manifest entries, and both runtimes used to read the whole manifest, resize for several
+  seconds, then write it all back — so two overlapping uploads lost one of them entirely. That
+  is what broke the site this morning: `content.json` named eight PineCrest photographs against
+  a manifest of five, and `img()` throws on a name with no file behind it, so the generator
+  refused to build and the fourteenth listing never went live. Reproduced on purpose afterwards
+  — three uploads at once, **4 of 12 entries survived**; with the fix, 12 of 12.
+  On Cloudflare each photograph is now its own KV record (`photo:<key>`, `PHOTO_PREFIX` in
+  core.mjs), which nothing else touches; `uploadsManifest()` assembles the flat manifest on
+  demand and `migrateManifest()` moves the old single record across once and deletes it.
+  **The committed file is unchanged** — `brand_assets/uploads/manifest.json` is still one flat
+  object, because build-pages.mjs reads it. On Node the manifest is that same single file, so
+  ingests are queued instead; the queue never holds a rejection, or one bad upload would fail
+  every later one. `photoRecords()`/`photoOf()` do the grouping and are covered in core.test.mjs
+  against the client's real manifest.
+- **A missing gallery frame no longer takes the site down.** `gallery()` drops a frame whose
+  image is in no manifest, warns in the build log, and carries on; a gallery with nothing
+  usable still throws. The **cover still throws** — it carries the card, the share image and
+  the page hero, and a listing without one is a draft by design. Keep that asymmetry.
 - **Prices must reach `priceRange()` in millions.** `BUDGETS` are in millions; `inMillions()`
   divides a `K` figure by 1000. Before the dashboard could create listings everything was in M
   and this never mattered — without it a 250K rental reads as 250M and lands in the top band.
