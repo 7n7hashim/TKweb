@@ -1,3 +1,5 @@
-# Pitch demo. Not the official site of Evolve Pearl Estates. Not for indexing.
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /scripts/
+
+Sitemap: https://evolvepearlestates.co.ke/sitemap.xml

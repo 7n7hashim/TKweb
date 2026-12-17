@@ -35,16 +35,17 @@ export const BRAND = {
   phoneTel: '+254725880133',
   whatsapp: '254725880133',                       // digits only, country code first
   email: 'evolvepearl@gmail.com',
-  // TODO before launch: point this at the live domain. Canonical URLs, share images, structured
-  // data and sitemap.xml are all built from it. Right now it is the Vercel pitch deployment,
-  // which is NOT the firm's domain — see `noindex` below.
-  siteUrl: 'https://evolve-pearl-estates-demo.vercel.app',
-  // This build is a pitch demo hosted on someone else's behalf: it carries a real firm's name,
-  // logo, photographs and phone number but is not their official site. `noindex` makes every
-  // page emit `noindex, nofollow` and robots.txt disallow everything, so a search engine can
-  // never present it as Evolve Pearl's own site. Turn it off ONLY when the client has engaged
-  // and siteUrl is their real domain.
-  noindex: true,
+  // The firm's own domain, live since 2026-12-17. Canonical URLs, share images, structured data
+  // and sitemap.xml are all built from it, so it must be the domain buyers actually land on —
+  // never the .vercel.app deployment URL, which still serves the same build but is not the site.
+  siteUrl: 'https://evolvepearlestates.co.ke',
+  // Was `true` for the whole pitch: the build carries a real firm's name, logo, photographs and
+  // phone number, so while it lived only at a .vercel.app address no search engine was allowed
+  // to present it as Evolve Pearl's own site. Both conditions for turning it off are now met —
+  // the client has engaged, and siteUrl above is their own domain — so the site indexes.
+  // The deployment URL is kept out of the index by an X-Robots-Tag header in vercel.json,
+  // scoped to that host; robots.txt cannot do it, because it is one file served by both.
+  noindex: false,
   // Office, as the firm gave it on 2026-12-05. `office` is the display block (footer, contact
   // page); `postal` is the same address typed out for schema.org, because splitting a display
   // line on commas guesses the parts wrong.
