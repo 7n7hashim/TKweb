@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep10'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep11'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -328,12 +328,30 @@ function propRows() {
 }
 const PROP_ROWS = propRows();
 
+/* What sits under Developments, in two groups: [heading, rows]. The client asked for the areas
+   — "Kilimani, Kileleshwa, Syokimau, Westlands" — so areas lead.
+   An area is listed ONLY where a development actually stands. Kilimani is the case that proves
+   why: they have a listing there (PineCrest, a let) but no development, so a Kilimani row under
+   Developments would open on an empty page. It appears by itself the day one is added.
+   The area rows carry BOTH filters, so they return developments in that area rather than
+   everything there. */
+function devRows() {
+  const byArea = Object.entries(LOCATIONS)
+    .map(([k, a]) => [k, a, DEVELOPMENTS.filter((l) => l.location === k).length])
+    .filter(([, , n]) => n)
+    .map(([k, a, n]) => [`properties.html?purpose=development&location=${k}`, a.label, n]);
+  return [
+    ['By area', [['developments.html', 'All developments', DEVELOPMENTS.length], ...byArea]],
+    ['Each development', DEVELOPMENTS.map((l) => [`listing-${l.slug}.html`, l.name, null])],
+  ].filter(([, rows]) => rows.length);
+}
+const DEV_ROWS = devRows();
+const DEV_FLAT = DEV_ROWS.flatMap(([, rows]) => rows);
+
 function mobileGroups() {
   const props = PROP_ROWS.map(([href, label, n]) => mItem(href, label, n));
-  const devs = [
-    mItem('developments.html', 'All developments', DEVELOPMENTS.length),
-    ...DEVELOPMENTS.map((l) => mItem(`listing-${l.slug}.html`, l.name)),
-  ];
+  // the same rows the desktop panel groups into columns, flat for the accordion
+  const devs = DEV_FLAT.map(([href, label, n]) => mItem(href, label, n == null ? undefined : n));
   const areas = Object.entries(LOCATIONS).filter(([k]) => count(k)).map(([k, a]) => mItem(`properties.html?location=${k}`, a.label, count(k)));
   /* [title, items, the NAV key it sits with, replaces that NAV link?]
      A group that replaces its link carries the page itself as its first row, so nothing is
@@ -362,15 +380,25 @@ export function header(current, variant = 'light') {
      JavaScript; site.js only adds Escape to close it. The panel is a light one in both header
      variants, because a translucent panel over a photograph is where contrast goes wrong. */
   const deskLink = (href, label, key) =>
-    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}${key === 'properties' && PROP_ROWS.length > 1 ? `<span class="nav-caret" aria-hidden="true">${ICON.chev}</span>` : ''}</a>`;
+    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}${(key === 'properties' && PROP_ROWS.length > 1) || (key === 'developments' && DEV_ROWS.length > 1) ? `<span class="nav-caret" aria-hidden="true">${ICON.chev}</span>` : ''}</a>`;
+  const popList = (rows) => `<ul>
+                  ${rows.map(([h, l, n]) => `<li><a class="nav-pop-item" href="${h}"><span>${esc(l)}</span>${n == null ? '' : `<span class="nav-pop-n">${n}</span>`}</a></li>`).join('\n                  ')}
+                </ul>`;
+  /* Properties opens one plain list; Developments opens two columns, because its rows answer
+     two different questions (which area, or which building) and a single 10-row list makes you
+     read all of it to find either. The headings are the only labels in the bar — they earn
+     their place by naming what each column is for. */
+  const menus = { properties: [PROP_ROWS.length > 1 && [[null, PROP_ROWS]], false], developments: [DEV_ROWS.length > 1 && DEV_ROWS, true] };
   const desk = NAV.filter(([, , key]) => key !== 'home').map(([href, label, key]) => {
-    if (key !== 'properties' || PROP_ROWS.length < 2) return deskLink(href, label, key);
+    const [groups, wide] = menus[key] || [];
+    if (!groups) return deskLink(href, label, key);
     return `<div class="nav-menu">
             ${deskLink(href, label, key)}
-            <div class="nav-pop">
-              <ul>
-                ${PROP_ROWS.map(([h, l, n]) => `<li><a class="nav-pop-item" href="${h}"><span>${esc(l)}</span><span class="nav-pop-n">${n}</span></a></li>`).join('\n                ')}
-              </ul>
+            <div class="nav-pop${wide ? ' nav-pop--wide' : ''}">
+              ${groups.map(([title, rows]) => `<div class="nav-pop-col">
+                ${title ? `<p class="nav-pop-head">${esc(title)}</p>` : ''}
+                ${popList(rows)}
+              </div>`).join('\n              ')}
             </div>
           </div>`;
   }).join('\n          ');

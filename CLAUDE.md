@@ -212,6 +212,20 @@ listing, so the site carries exactly that:
   **"To let" collapses when only one letting term is in stock.** With both, the menu splits
   into short and long; with one, it says plainly "To let" and links to every let — "To let —
   long term" when there are no short lets advertises a choice the site cannot offer.
+- **Developments opens a two-column dropdown (client's ask, 2026-12-17).** He asked for the
+  areas — "Kilimani, Kileleshwa, Syokimau, Westlands" — under Developments. `DEV_ROWS` in
+  build-pages.mjs holds two groups: **By area** (All developments, then each area with a count)
+  and **Each development** (the five by name). Two columns because the rows answer two
+  different questions, and a single ten-row list makes you read all of it to find either; the
+  two headings are the only labels in the bar and they earn it by naming what each column is
+  for. The mobile branch renders the same rows flat, so the menus cannot drift.
+  **An area is listed only where a development actually stands.** Kilimani is the case that
+  proves the rule and the one the client named first: they have a listing there (PineCrest, a
+  let) but no development, so a Kilimani row under Developments would open on an empty page.
+  It appears by itself the day one is added — do not hand-add an area here.
+  The area rows carry **both** filters (`?purpose=development&location=…`), so they return the
+  developments in that area rather than everything there, and the page says so: "Showing 2 of
+  14 — new developments in Kileleshwa". The menu counts are the same numbers, off `LISTINGS`.
 - **`site-header--dark` is the DARK hero's class; `site-header--hero` is both overlay variants.**
   White nav ink was scoped to the latter, so from the day the homepage hero went light
   (2026-12-05) hovering any nav link there turned it white on a pale plate — invisible, and
@@ -373,7 +387,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep10` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep11` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster
@@ -499,9 +513,9 @@ listing, so the site carries exactly that:
 - Leftover guard finds **no files** (`grep -l` exits 1 when clean — that is success):
   `grep -rilE 'blu real|blurealestate|740 777|Instrument Serif|lorem ipsum|KSh |placeholder slot|website template|demo property|sample property|insert property' ./*.html assets/*.css assets/*.js tailwind.config.js`
 - Horizontal-scroll audit at 360 / 390 / 768 / 1024 / 1440px on every page.
-- Desktop nav (`gap-8 xl:gap-10`): measured **232px** clear of the brand plate at 1024 (no button
-  below 1280), and **130px** either side at 1280 with the button. Both lost ~18px when the
-  Properties caret went in (2026-12-17); there is still room. A longer BRAND name widens the
+- Desktop nav (`gap-8 xl:gap-10`): measured **214px** clear of the brand plate at 1024 (no button
+  below 1280), and **121px** either side at 1280 with the button. Each dropdown caret costs ~18px
+  at 1024; Properties and Developments both carry one (2026-12-17). A longer BRAND name widens the
   plate, and another dropdown caret narrows this again: re-measure after either.
 - Test the WhatsApp hand-offs (listing enquiry, viewing booking with date/time, contact form with
   `?intent=&listing=` pre-fill): they build a `wa.me` URL with the message written out.
