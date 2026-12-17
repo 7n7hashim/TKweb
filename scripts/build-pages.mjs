@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep9'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep10'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -302,19 +302,34 @@ const mItem = (href, label, n) =>
   `<li><a href="${href}" class="mnav-item"><span>${esc(label)}</span>${n != null ? `<span class="mnav-n">${n}</span>` : ''}</a></li>`;
 const TERM_SUB = [['short', 'To let \u2014 short term'], ['long', 'To let \u2014 long term']];
 
-function mobileGroups() {
+/* What sits under Properties, as DATA — [href, label, count]. The mobile branch and the
+   desktop dropdown both render this list, so the two menus cannot offer different things.
+   Every row is counted off LISTINGS, which is what stops either menu advertising a filter that
+   returns nothing: with no rentals there is no "To let" row at all, and the moment a let is
+   added in the dashboard both menus grow one on the next build. */
+function propRows() {
   const byPurpose = (k) => nCount((l) => purposeKey(l) === k);
   const types = TYPE_FILTERS.filter(([k]) => nCount((l) => typeKey(l) === k));
-  const props = [
-    mItem('properties.html', 'All listings', LISTINGS.length),
-    ...(byPurpose('sale') ? [mItem('properties.html?purpose=sale', 'For sale', byPurpose('sale'))] : []),
-    ...TERM_SUB.filter(([t]) => nCount((l) => l.purpose === 'rent' && l.term === t))
-      .map(([t, label]) => mItem(`properties.html?purpose=rent&term=${t}`, label, nCount((l) => l.purpose === 'rent' && l.term === t))),
-    ...(byPurpose('development') ? [mItem('properties.html?purpose=development', 'New developments', byPurpose('development'))] : []),
+  const letN = (t) => nCount((l) => l.purpose === 'rent' && l.term === t);
+  return [
+    ['properties.html', 'All listings', LISTINGS.length],
+    ...(byPurpose('sale') ? [['properties.html?purpose=sale', 'For sale', byPurpose('sale')]] : []),
+    /* Both terms in stock, so the menu is worth splitting; only one, and it says plainly
+       "To let" and links to every let. "To let — long term" when there are no short lets
+       advertises a choice the site cannot offer. */
+    ...(TERM_SUB.filter(([t]) => letN(t)).length > 1
+      ? TERM_SUB.filter(([t]) => letN(t)).map(([t, label]) => [`properties.html?purpose=rent&term=${t}`, label, letN(t)])
+      : byPurpose('rent') ? [['properties.html?purpose=rent', 'To let', byPurpose('rent')]] : []),
+    ...(byPurpose('development') ? [['properties.html?purpose=development', 'New developments', byPurpose('development')]] : []),
     // Only worth a row when it narrows anything: every listing is an apartment today, so a
-    // row reading "Apartments 11" beside "All listings 11" would be a branch to nowhere.
-    ...(types.length > 1 ? types.map(([k, t]) => mItem(`properties.html?type=${k}`, t, nCount((l) => typeKey(l) === k))) : []),
+    // row reading "Apartments 14" beside "All listings 14" would be a branch to nowhere.
+    ...(types.length > 1 ? types.map(([k, t]) => [`properties.html?type=${k}`, t, nCount((l) => typeKey(l) === k)]) : []),
   ];
+}
+const PROP_ROWS = propRows();
+
+function mobileGroups() {
+  const props = PROP_ROWS.map(([href, label, n]) => mItem(href, label, n));
   const devs = [
     mItem('developments.html', 'All developments', DEVELOPMENTS.length),
     ...DEVELOPMENTS.map((l) => mItem(`listing-${l.slug}.html`, l.name)),
@@ -340,8 +355,25 @@ export function header(current, variant = 'light') {
   const hero = variant === 'hero';
   const link = hero ? 'text-white/80 hover:text-white' : 'text-[#2F5248]';
   // the brand plate is the desktop link home; "Home" stays in the mobile panel and the footer
-  const desk = NAV.filter(([, , key]) => key !== 'home').map(([href, label, key]) =>
-    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}</a>`).join('\n          ');
+  /* Properties carries a dropdown on the desktop bar — the client asked for one, pointing at
+     "For sale" and "To let". It is the same PROP_ROWS the mobile branch opens into, so the two
+     cannot disagree, and the link itself still goes straight to properties.html for anyone who
+     just wants the page. Pure CSS: it opens on hover and on :focus-within, so it works with no
+     JavaScript; site.js only adds Escape to close it. The panel is a light one in both header
+     variants, because a translucent panel over a photograph is where contrast goes wrong. */
+  const deskLink = (href, label, key) =>
+    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}${key === 'properties' && PROP_ROWS.length > 1 ? `<span class="nav-caret" aria-hidden="true">${ICON.chev}</span>` : ''}</a>`;
+  const desk = NAV.filter(([, , key]) => key !== 'home').map(([href, label, key]) => {
+    if (key !== 'properties' || PROP_ROWS.length < 2) return deskLink(href, label, key);
+    return `<div class="nav-menu">
+            ${deskLink(href, label, key)}
+            <div class="nav-pop">
+              <ul>
+                ${PROP_ROWS.map(([h, l, n]) => `<li><a class="nav-pop-item" href="${h}"><span>${esc(l)}</span><span class="nav-pop-n">${n}</span></a></li>`).join('\n                ')}
+              </ul>
+            </div>
+          </div>`;
+  }).join('\n          ');
   /* The mobile panel is not the desktop row repeated: the client asked for an expandable menu
      (VorsaGroup's shape — Buy/Rent/Prime locations opening into sub-items). Plain links stay
      plain; the three branches below come from mobileGroups(), which is derived from LISTINGS,
@@ -360,7 +392,7 @@ export function header(current, variant = 'light') {
       : [`<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="mnav-link${key === current ? ' is-current' : ''}">${label}</a>`, ...grp.map(det)];
     return rows.join('\n          ');
   }).join('\n          ');
-  return `<header class="${overlay ? 'site-header--hero relative z-40' : 'relative z-40 border-b border-line bg-white'}">
+  return `<header class="${overlay ? `site-header--hero${hero ? ' site-header--dark' : ''} relative z-40` : 'relative z-40 border-b border-line bg-white'}">
       <div class="mx-auto flex h-24 max-w-[1400px] items-center justify-between px-6 lg:px-10">
         <a href="index.html" class="brand-plate" aria-label="${esc(BRAND.name)} — home">${lockup()}</a>
         <nav class="hidden items-center gap-8 lg:flex xl:gap-10" aria-label="Primary">

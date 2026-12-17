@@ -1485,4 +1485,13 @@
       openWhatsApp(parts.join(' ') + (details.length ? `\n\n${details.join('\n')}` : '') + (msg ? `\n\n${msg}` : ''));
     });
   }
+
+  /* The Properties dropdown opens on hover and on :focus-within, which is all CSS — it works
+     with this file blocked. The one thing CSS cannot do is let a keyboard user dismiss it
+     without leaving it, so Escape blurs out of the open menu. Nothing else here touches it. */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.activeElement && document.activeElement.closest && document.activeElement.closest('.nav-menu');
+    if (open) document.activeElement.blur();
+  });
 })();

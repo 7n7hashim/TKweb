@@ -198,6 +198,26 @@ listing, so the site carries exactly that:
 - The amenity row is the **union of every listing's `amenities`**, deduped where their captions
   name one thing twice (anything contained in a longer phrase is dropped: "CCTV" under "CCTV and
   security"; playground/play area collapse together).
+- **Properties carries a dropdown on the desktop bar (client's ask, 2026-12-17).** He pointed at
+  the nav and asked for "For sale / To let". The rows are `PROP_ROWS` in build-pages.mjs —
+  **the same list the mobile branch opens into**, so the two menus cannot offer different
+  things, and every row is counted off `LISTINGS`, so neither can advertise a filter that
+  returns nothing. Today: All listings 14 · For sale 7 · To let 2 · New developments 5.
+  The link itself still goes to properties.html for anyone who just wants the page.
+  **It is pure CSS** — `:hover` and `:focus-within` in components.css, so it opens for a
+  keyboard with JavaScript blocked; site.js only adds Escape to close. `.nav-pop::before`
+  bridges the 18px gap to the link, or the pointer crossing it would close the menu. The panel
+  is the light one in **both** header variants: a translucent panel over a photograph is where
+  contrast goes wrong. Worst pair is goldtext on the hovered row's limestone, 5.75:1.
+  **"To let" collapses when only one letting term is in stock.** With both, the menu splits
+  into short and long; with one, it says plainly "To let" and links to every let — "To let —
+  long term" when there are no short lets advertises a choice the site cannot offer.
+- **`site-header--dark` is the DARK hero's class; `site-header--hero` is both overlay variants.**
+  White nav ink was scoped to the latter, so from the day the homepage hero went light
+  (2026-12-05) hovering any nav link there turned it white on a pale plate — invisible, and
+  live for twelve days. The rule now lives in components.css under `.site-header--dark`, and
+  index.html's stale copy (commented "the homepage header sits on the dark hero") is gone.
+  No page uses the dark variant today; the variant exists, so the tone has to.
 - **The mobile menu has branches** (`MOBILE_GROUPS` in build-pages.mjs), the client's ask after
   VorsaGroup's Buy/Rent/Prime-locations accordion. Built from `<details>`, so it works with no
   JavaScript. Properties and Developments **replace** their plain nav links and carry the page
@@ -353,7 +373,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep9` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep10` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster
@@ -479,9 +499,10 @@ listing, so the site carries exactly that:
 - Leftover guard finds **no files** (`grep -l` exits 1 when clean — that is success):
   `grep -rilE 'blu real|blurealestate|740 777|Instrument Serif|lorem ipsum|KSh |placeholder slot|website template|demo property|sample property|insert property' ./*.html assets/*.css assets/*.js tailwind.config.js`
 - Horizontal-scroll audit at 360 / 390 / 768 / 1024 / 1440px on every page.
-- Desktop nav (`gap-8 xl:gap-10`): measured 250px clear of the brand plate at 1024 (no button
-  below 1280), and 140px either side at 1280 with the button. A longer BRAND name widens the plate:
-  re-measure after changing it.
+- Desktop nav (`gap-8 xl:gap-10`): measured **232px** clear of the brand plate at 1024 (no button
+  below 1280), and **130px** either side at 1280 with the button. Both lost ~18px when the
+  Properties caret went in (2026-12-17); there is still room. A longer BRAND name widens the
+  plate, and another dropdown caret narrows this again: re-measure after either.
 - Test the WhatsApp hand-offs (listing enquiry, viewing booking with date/time, contact form with
   `?intent=&listing=` pre-fill): they build a `wa.me` URL with the message written out.
   `window.open` must not get `'noopener'` as a feature (it returns null).
