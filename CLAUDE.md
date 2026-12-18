@@ -585,6 +585,19 @@ listing, so the site carries exactly that:
   worker.mjs as text and holds the line (it cannot import it — that needs a Workers runtime):
   no `out:` string may mention a repo, branch, host or `GITHUB_` var. **Keep the plumbing out
   of anything the dashboard renders.**
+- **The photographs are served from `media.evolvepearlestates.co.ke`** (R2 custom domain on the
+  client's own zone, since 2026-12-18), not the `pub-….r2.dev` endpoint. Cloudflare's docs call
+  that endpoint non-production and rate-limited, and this is a live, indexed site whose every
+  listing photograph came from it. **`PUBLIC_MEDIA_BASE` is read at UPLOAD time, not build
+  time** — `ingest()` stamps it into each manifest entry as `base` and `imgPath()` renders that
+  stored value, so changing the var moves only future uploads. Moving the existing library means
+  rewriting `base` in **both** KV (`photo:<key>`) and the committed
+  `brand_assets/uploads/manifest.json`, or the dashboard and the build disagree:
+  `dashboard/rebase-photos.mjs --from <old> --to <new>` does both, dry-run by default.
+  **Verify the new host serves before repointing anything** — all 90 objects the manifest can
+  reference were checked, bytes identical, before the 32 entries moved. A freshly attached R2
+  custom domain 403s for a minute while it provisions, and reports `ssl_status: pending` for a
+  while after it is already serving on the zone's universal certificate.
 - **`PUBLIC_MEDIA_BASE` takes no path.** `ingest()` writes the resized files at the **bucket
   root** (`originals/` is the one prefix it uses), so the var is the bucket's own public base and
   nothing more. A trailing `/photos` — which the placeholder had — puts a dead segment into the

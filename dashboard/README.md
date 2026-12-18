@@ -125,7 +125,7 @@ npx wrangler kv namespace create STATE
 | Name | What it is |
 |---|---|
 | `SITE_URL` | where the built site lives; the Worker reads `listings.json` from it |
-| `PUBLIC_MEDIA_BASE` | the public base for the R2 bucket, with **no path** — the resized files are written at the bucket root. Written into every uploaded photo's manifest entry and becomes the `src` on the live pages, so it must be reachable from anywhere. `wrangler r2 bucket dev-url enable <bucket>` returns a usable `https://pub-….r2.dev` base |
+| `PUBLIC_MEDIA_BASE` | the public base for the R2 bucket, with **no path** — the resized files are written at the bucket root. Written into every uploaded photo's manifest entry and becomes the `src` on the live pages, so it must be reachable from anywhere. **Use an R2 custom domain**, as this one does since 2026-12-18 (`media.evolvepearlestates.co.ke`): `wrangler r2 bucket domain add <bucket> --domain <host> --zone-id <id>`. The `https://pub-….r2.dev` base that `wrangler r2 bucket dev-url enable` returns is fine for a first test, but Cloudflare's docs say it "is intended for non-production traffic" and "should only be used for development purposes" — don't ship on it. **Changing this var only affects the NEXT upload**; everything already uploaded keeps the host stamped into its manifest entry, so use `rebase-photos.mjs` to move the existing library |
 | `GITHUB_REPO` | `owner/name` the Publish button commits to |
 | `GITHUB_BRANCH` | the branch it commits to (`evolve-pearl-estates`) |
 
