@@ -70,7 +70,20 @@ SITE_URL = "https://evolvepearlestates.co.ke"
 # entry, and becomes the src on the live pages — so it must be reachable from anywhere.
 # No path: ingest() writes the resized files at the bucket root (originals/ is the one prefix),
 # so this is the bucket's own public base and nothing more.
-PUBLIC_MEDIA_BASE = "https://pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev"
+#
+# An R2 CUSTOM DOMAIN since 2026-12-18, replacing pub-48b7c97184a94c3f83f81c9730c6b862.r2.dev.
+# Cloudflare's own docs say the r2.dev endpoint "is intended for non-production traffic", "is
+# rate-limited and should only be used for development purposes", and that you should "add your
+# domain to Cloudflare instead" for production — and this is a live, indexed site whose every
+# listing photograph is served from it.
+#
+# CHANGING THIS LINE ONLY AFFECTS THE NEXT UPLOAD. ingest() stamps the value into each manifest
+# entry as `base` at upload time, and imgPath() renders that stored value into the src on the
+# page, so everything already uploaded keeps the old host until the stored `base` is rewritten
+# in BOTH KV and brand_assets/uploads/manifest.json. That is what rebase-photos.mjs is for.
+# Verify a new host serves before pointing anything at it: all 90 objects were checked on this
+# one, bytes identical to the old host, before the 32 entries were moved.
+PUBLIC_MEDIA_BASE = "https://media.evolvepearlestates.co.ke"
 GITHUB_REPO = "7n7hashim/TKweb"
 GITHUB_BRANCH = "evolve-pearl-estates"
 
