@@ -170,8 +170,16 @@ async function commitFile(env, repo, branch, path, text, message) {
     /* A publish that changes nothing must commit nothing. The contents API happily writes
        identical bytes and leaves an empty commit behind, which then rebuilds the site for no
        reason and buries the real edits in the log. GitHub sends the file base64 with newlines
-       in it, hence the strip. */
-    if (cur.content && atob(cur.content.replace(/\s/g, '')) === text) return { unchanged: true };
+       in it, hence the strip.
+       COMPARE BASE64 TO BASE64, NEVER atob() TO THE STRING. atob() returns one character per
+       BYTE, so a UTF-8 em dash comes back as three characters and never equals the one-character
+       string it came from — the guard then reports "changed" for a file that is identical. This
+       decoded the stored base64 and compared that to the string for a day, which is wrong for
+       any file holding so much as an accent: content.json carries the client's own emoji and dashes (📍 – é ² —) and so
+       committed an EMPTY commit and rebuilt the site on every single Publish, while
+       manifest.json, which is pure ASCII, was correctly skipped. toB64 is what the PUT below
+       sends, so this compares exactly the bytes that would be written. */
+    if (cur.content && cur.content.replace(/\s/g, '') === toB64(text)) return { unchanged: true };
   } catch (e) {
     if (!/GitHub 404/.test(e.message)) throw e;   // a new file is fine; anything else is not
   }

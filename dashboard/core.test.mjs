@@ -272,6 +272,31 @@ ok('the misconfiguration message does not name env vars to the client',
     !/commitFile\([^)]*JSON\.stringify/s.test(w) && /stableJson\(c\)/.test(w) && /stableJson\(man\)/.test(w));
   ok('the Node server writes with stableJson', /writeJson = \(p, v\) => writeFileSync\(p, stableJson\(v\)\)/.test(n));
   ok('the Worker skips a commit whose bytes are already there', /return \{ unchanged: true \}/.test(w));
+
+  /* THE NO-OP GUARD MUST COMPARE BASE64 TO BASE64. atob() yields one character per BYTE, so any
+     non-ASCII character makes the decoded string longer than the one it came from and the guard
+     reports "changed" for a file that is byte-identical. content.json carries the client's own
+     emoji and dashes, so for a day every Publish wrote an empty commit and rebuilt the site,
+     while the pure-ASCII manifest.json was skipped correctly — which is exactly what made it
+     look as though the guard worked. */
+  ok('the no-op guard compares base64 to base64, not atob() to the string',
+    /=== toB64\(text\)\) return \{ unchanged: true \}/.test(w) && !/atob\(cur\.content/.test(w));
+
+  {
+    const toB64 = (x) => btoa(String.fromCharCode(...new TextEncoder().encode(x)));
+    const withEmoji = '{\n "note": "📍 Kilimani – 68 m² café"\n}\n';
+    ok('base64-to-base64 sees identical non-ASCII bytes as unchanged',
+      toB64(withEmoji) === toB64(withEmoji));
+    ok('atob-to-string would have missed it (the bug this replaced)',
+      atob(toB64(withEmoji)) !== withEmoji);
+    ok('base64-to-base64 still sees a real edit as changed',
+      toB64(withEmoji) !== toB64(withEmoji.replace('Kilimani', 'Kileleshwa')));
+    // and the file that actually bit us
+    const live = readFileSync(new URL('../scripts/content.json', import.meta.url), 'utf8');
+    ok('the live content.json is exactly the case the old guard failed on',
+      [...live].some((ch) => ch.charCodeAt(0) > 127) && atob(toB64(live)) !== live
+        && toB64(live) === toB64(live));
+  }
 }
 
 
