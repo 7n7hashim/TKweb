@@ -662,6 +662,20 @@ listing, so the site carries exactly that:
     the entire dashboard down — no listing, editing or publishing. It was held back for the
     whole day the domain existed but had no DNS, and only switched once the new domain returned
     200 with a valid certificate and 14 listings. Check that before changing it, not after.
+- **Static assets are cached by `vercel.json`, HTML is not (2026-12-18).** Vercel's default for
+  every file was `max-age=0, must-revalidate`, so each CSS, JS, font and image cost a network
+  round trip on every repeat visit — measured at ~140-150ms each from here, and worse on a
+  Nairobi phone, for a body that comes back empty. Now:
+  - `/assets/*` → `max-age=31536000, immutable`. Safe because CSS and JS are always referenced
+    with `?v=`, which is part of the browser's cache key, so bumping `V` in the generator is
+    what busts them. The fonts carry no `?v=` and need none — those files never change.
+    **If you ever reference something in `/assets/` without `?v=`, it is cached for a year.**
+  - `/brand_assets/*` → one day, plus `stale-while-revalidate` for thirty. NOT immutable, and
+    deliberately: `optimize-images.mjs` rewrites crops under the SAME filenames when a source
+    photograph is replaced, so a year-long immutable cache would leave returning buyers looking
+    at the old picture. A day of staleness is the price of being able to swap a photo.
+  - **HTML keeps `must-revalidate`** — do not cache it. A dashboard Publish has to be visible
+    at once, and the pages are the only thing a Publish changes.
 - **Do not touch the Vercel project `developer_website`** (`realestate-web-five.vercel.app`) —
   that is the universal demo.
 - Do not use `transition-all`.
