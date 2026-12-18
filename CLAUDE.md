@@ -525,6 +525,18 @@ listing, so the site carries exactly that:
   the same shapes sharp gives — 1080×720, 800×1000, 640×545, 1200×630 — with AVIF beside each
   WebP, so the Images binding is a true swap for sharp; R2 serves them; delete removes all 14
   files; the in-use guard holds.
+- **The dashboard shows the agency nothing about how the site is hosted (2026-12-18).** Publish
+  printed `${repo} will rebuild on this push`, so every publish showed the client a GitHub
+  owner/name that is the developer's, not theirs — they have no account there and nothing to do
+  with it. The failure path was the same leak: the error boundary at the bottom of `fetch()`
+  returned `e.message` verbatim, so a failed publish handed the browser a raw GitHub API error
+  with the repo path and a docs.github.com link in it. Both now say what the client can act on,
+  and the detail goes to the Worker log with `console.error`. The `GitHub <status>` prefix
+  stays on the thrown Error because `commitFile()` branches on `GitHub 404` to allow a
+  first-time file — only what reaches the browser is rewritten. `core.test.mjs` reads
+  worker.mjs as text and holds the line (it cannot import it — that needs a Workers runtime):
+  no `out:` string may mention a repo, branch, host or `GITHUB_` var. **Keep the plumbing out
+  of anything the dashboard renders.**
 - **`PUBLIC_MEDIA_BASE` takes no path.** `ingest()` writes the resized files at the **bucket
   root** (`originals/` is the one prefix it uses), so the var is the bucket's own public base and
   nothing more. A trailing `/photos` — which the placeholder had — puts a dead segment into the

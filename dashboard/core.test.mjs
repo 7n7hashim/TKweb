@@ -219,5 +219,34 @@ ok('every live record has a cover entry',
   Object.entries(realRecs).filter(([k, r]) => !(k in r)).map(([k]) => k).join(', '));
 
 
+/* ---------- the dashboard must not show the agency our plumbing ----------
+   Publish used to print "<owner>/<repo> will rebuild on this push", so the client saw a GitHub
+   account that is the developer's. The same went for failures: raw GitHub API errors went
+   straight to the browser with the repo path and a docs.github.com link in them. These read
+   worker.mjs as text because a test cannot import it — it needs a Workers runtime. */
+const worker = readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8');
+
+// every string the publish panel renders, i.e. the `out:` value of each step
+const outs = [...worker.matchAll(/\bout:\s*(`[^`]*`|'[^']*')/g)].map((m) => m[1]);
+ok('the publish panel renders at least the three steps', outs.length >= 3, `${outs.length} found`);
+ok('no publish step names the repo, branch or host',
+  outs.every((o) => !/\brepo\b|GITHUB_|github|\bbranch\b/i.test(o)),
+  outs.filter((o) => /\brepo\b|GITHUB_|github|\bbranch\b/i.test(o)).join(' | '));
+
+// the error boundary must not hand a raw GitHub message to the browser
+ok('GitHub errors are rewritten before they reach the browser',
+  /\/\^GitHub \\d\+\/\.test\(raw\)/.test(worker) && /console\.error\('publish failed:'/.test(worker),
+  'the boundary at the bottom of fetch() should match /^GitHub \\d+/ and log it instead');
+
+// commitFile still needs the prefix it branches on, so the rewrite must not have removed it
+ok('the GitHub status prefix survives for internal control flow',
+  /throw new Error\(`GitHub \$\{res\.status\}/.test(worker) && /GitHub 404/.test(worker),
+  'commitFile() tests e.message for "GitHub 404" to allow a first-time file');
+
+ok('the misconfiguration message does not name env vars to the client',
+  !/throw new Error\('GITHUB_REPO and GITHUB_TOKEN/.test(worker),
+  'that message is for the Worker log, not the agency');
+
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

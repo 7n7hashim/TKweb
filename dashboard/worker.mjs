@@ -179,7 +179,10 @@ async function commitFile(env, repo, branch, path, text, message) {
 
 async function publish(env) {
   const repo = env.GITHUB_REPO, branch = env.GITHUB_BRANCH || 'main';
-  if (!repo || !env.GITHUB_TOKEN) throw new Error('GITHUB_REPO and GITHUB_TOKEN must be set before Publish can work.');
+  if (!repo || !env.GITHUB_TOKEN) {
+    console.error('publish blocked: GITHUB_REPO and/or GITHUB_TOKEN are not set on the Worker');
+    throw new Error('Publishing is not switched on yet. Let your developer know.');
+  }
   const steps = [];
   const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
@@ -193,7 +196,11 @@ async function publish(env) {
     `Photographs updated from the dashboard, ${stamp}`);
   steps.push({ step: 'Save the photographs', ok: true, out: `${Object.keys(man).filter((k) => !k.endsWith('-og')).length} in the library` });
 
-  steps.push({ step: 'Rebuild the website', ok: true, out: `${repo} will rebuild on this push. The website usually catches up within a minute.` });
+  /* NOTHING IN THIS PANEL NAMES THE PLUMBING. This line used to interpolate `repo`, so every
+     Publish showed the agency a GitHub owner/name that is the developer's, not theirs. The
+     client has no account there and nothing to do with it; it only invites questions. Keep the
+     repo, the host and the branch out of anything the dashboard renders. */
+  steps.push({ step: 'Rebuild the website', ok: true, out: 'The website will rebuild from this update. It usually catches up within a minute.' });
   return { ok: true, steps };
 }
 
@@ -359,7 +366,17 @@ export default {
       if (req.method === 'GET' && env.ASSETS) return env.ASSETS.fetch(req);
       return new Response('not found', { status: 404 });
     } catch (e) {
-      return json({ error: e.message || String(e) }, 500);
+      /* Raw GitHub API errors carry the repo path and a docs.github.com link, and told the
+         agency where their site is hosted every time a publish failed. Keep the detail in the
+         Worker log, where it is useful, and give the dashboard something it can act on. The
+         `GitHub <status>` prefix stays on the thrown Error because commitFile() branches on
+         it — only what reaches the browser is rewritten. */
+      const raw = e.message || String(e);
+      if (/^GitHub \d+/.test(raw)) {
+        console.error('publish failed:', raw);
+        return json({ error: 'Could not save to the website just now. Try Publish again in a moment; if it keeps failing, let your developer know.' }, 500);
+      }
+      return json({ error: raw }, 500);
     }
   },
 };
