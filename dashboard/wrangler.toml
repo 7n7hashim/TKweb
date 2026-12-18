@@ -24,13 +24,16 @@ routes = [
   { pattern = "dashboard.evolvepearlestates.co.ke", custom_domain = true }
 ]
 
-# DO NOT UNCOMMENT THIS UNTIL THE LINE ABOVE IS PROVEN LIVE.
-# `workers_dev = false` removes evolve-pearl-dashboard.qb-test.workers.dev, which is the only
-# way into the dashboard today. Disabling it in the SAME deploy that first creates the custom
-# domain means that if the custom domain does not come up, there is no door left. Deploy once
-# with the route and the old subdomain both working, sign in on the new hostname, and only then
-# uncomment this and deploy a second time.
-# workers_dev = false
+# THIS LINE MUST STAY `true` FOR THE FIRST DEPLOY, AND IT IS NOT REDUNDANT.
+# Wrangler's default is not what you would guess: workers_dev "Defaults to true when the
+# configuration has no route or routes, and FALSE OTHERWISE". So simply adding the route above
+# would silently remove evolve-pearl-dashboard.qb-test.workers.dev on the very first deploy —
+# the only way into the dashboard today — and if the custom domain did not come up there would
+# be no door left. Setting it explicitly keeps both working.
+#
+# Flip it to false in a SECOND deploy, once you have signed in on the new hostname and done a
+# Publish from it. That is what retires the workers.dev address.
+workers_dev = true
 
 # The interface (index.html, app.css, app.js). Served for anything that is not /api/*.
 [assets]
