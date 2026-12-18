@@ -8,6 +8,30 @@ main = "worker.mjs"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+# ---------------------------------------------------------------------------------------------
+# WHERE THE DASHBOARD ANSWERS.
+#
+# A Workers Custom Domain needs the zone to be ON CLOUDFLARE — Cloudflare's docs say the
+# hostname must be "within a Cloudflare zone where the Worker is the origin". The domain is
+# registered at HostAfrica; only its NAMESERVERS move. Until that zone is active, `wrangler
+# deploy` will fail on this route rather than deploy to the wrong place, which is the behaviour
+# we want: it cannot half-succeed.
+#
+# Cloudflare creates and manages the DNS record for this hostname itself. Do NOT also add a
+# dashboard record by hand in the Cloudflare DNS panel — two owners of one name is how it ends
+# up pointing at the wrong thing.
+routes = [
+  { pattern = "dashboard.evolvepearlestates.co.ke", custom_domain = true }
+]
+
+# DO NOT UNCOMMENT THIS UNTIL THE LINE ABOVE IS PROVEN LIVE.
+# `workers_dev = false` removes evolve-pearl-dashboard.qb-test.workers.dev, which is the only
+# way into the dashboard today. Disabling it in the SAME deploy that first creates the custom
+# domain means that if the custom domain does not come up, there is no door left. Deploy once
+# with the route and the old subdomain both working, sign in on the new hostname, and only then
+# uncomment this and deploy a second time.
+# workers_dev = false
+
 # The interface (index.html, app.css, app.js). Served for anything that is not /api/*.
 [assets]
 directory = "./public"
