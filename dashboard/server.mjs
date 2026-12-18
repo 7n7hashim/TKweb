@@ -219,6 +219,7 @@ createServer(async (req, res) => {
         options: { locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
         photos: Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({
           key: k, dir: up[k] ? 'uploads' : 'optimized', uploaded: !!up[k], w: man[k].w, h: man[k].h,
+          widths: man[k].widths,
         })),
       });
     }

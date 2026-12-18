@@ -19,7 +19,9 @@
 >
 > **Update 2026-12-07:** the site now **builds on Vercel from a push** rather than from an
 > upload, and the agency's dashboard is live on Cloudflare at
-> `https://evolve-pearl-dashboard.qb-test.workers.dev`. Those two facts are one mechanism: the
+> `https://dashboard.evolvepearlestates.co.ke` (**moved 2026-12-18** from
+> `evolve-pearl-dashboard.qb-test.workers.dev`, which now 404s — the zone's nameservers are on
+> Cloudflare and the Worker answers on a Custom Domain). Those two facts are one mechanism: the
 > dashboard's Publish is a commit, and the commit is what regenerates the pages. See
 > "The dashboard" and Hard Rules.
 
@@ -505,6 +507,29 @@ listing, so the site carries exactly that:
   broke. Re-enable in a `finally` — on success the pane is replaced and the button is
   detached, which is harmless. The form also checks the name and price before sending now, and
   focuses the offending box rather than spending a round trip to say so.
+- **A thumbnail must ask for a file that exists, and the two runtimes name files differently
+  (2026-12-18).** `shot()` in `dashboard/public/app.js` built every thumbnail as
+  `/brand_assets/${p.dir}/${key}-${w}.webp`. Two separate faults, both invisible because the
+  `<img>` carries `onerror="this.style.visibility='hidden'"` — a broken thumbnail is a blank
+  space, never an error, so **the agency had been uploading photographs and seeing empty boxes**:
+  - **`dir` vs `base`.** The Node server sends `dir` ('uploads' | 'optimized') and no `base`; the
+    Worker keeps uploads in R2 and sends `base` (an absolute URL) and no `dir`. So on a laptop
+    thumbnails worked and on the LIVE dashboard every one of the 24 asked for
+    `/brand_assets/undefined/…`. `imgPath()` in build-pages.mjs already honoured `base`; the
+    dashboard did not. Read `base` first, fall back to `dir`.
+  - **The width was a guess.** `(p.widths && p.widths[0]) || 640` always hit the 640 because
+    **neither runtime sent `widths` at all**. 640 exists for a landscape and for a `-g` crop, so
+    it worked by luck; a 4:5 `-p` crop is emitted at 480/800, so all seven portrait thumbnails
+    404'd even after `base` was fixed. Both runtimes now send `widths` straight from the manifest
+    and `shot()` takes the smallest. Only `-og` entries lack `widths`, and those are filtered out.
+  The lesson is the one already written above about the delete guard: **anything the dashboard
+  renders must be assembled from fields BOTH runtimes send.** A field only one of them sends is
+  a bug that cannot show up on a laptop.
+- **The dashboard is served from `dashboard/public` ONLY.** `[assets] directory = "./public"`, so
+  the repo-root `brand_assets/` is unreachable from it — `app.css` masks the brand mark with
+  `/brand_assets/mark.svg` and `index.html` points the favicon at `/brand_assets/favicon.svg`,
+  and both 404'd on every page load until copies were put in `dashboard/public/brand_assets/`
+  (2026-12-18). They are copies: change an original and copy it over again. See the README there.
 - **The photo-delete guard reads drafts too.** `LISTINGS` leaves drafts out (`ready()` in
   site-data.mjs keeps a cover-less listing off the site), so the Node server was checking a set
   that excluded them while the Worker checked `[...base, ...added]` and refused. Unreachable
@@ -517,8 +542,13 @@ listing, so the site carries exactly that:
   the slug rules, the image shapes and the signed session cookie. Change a rule there, not in one
   of the two servers, or they drift. `node dashboard/core.test.mjs` covers it (42 checks).
 - **`dashboard/worker.mjs` is the same dashboard on Cloudflare, and it is LIVE** at
-  **`https://evolve-pearl-dashboard.qb-test.workers.dev`** (Worker `evolve-pearl-dashboard`,
-  deployed with `npx wrangler deploy` from `dashboard/`). Only three things differ from the Node
+  **`https://dashboard.evolvepearlestates.co.ke`** (Worker `evolve-pearl-dashboard`,
+  deployed with `npx wrangler deploy` from `dashboard/`). **The workers.dev address is retired**
+  (2026-12-18): the zone moved to Cloudflare's nameservers, the Worker took a Custom Domain, and
+  `workers_dev = false` removed the old URL in a second deploy — deliberately second, so the new
+  hostname was proved before the only way in was taken away. The agency signs in on the client's
+  own domain now, which is also the last place the dashboard still showed our account's name.
+  Cloudflare owns that DNS record; never add a `dashboard` record by hand beside it. Only three things differ from the Node
   server: sharp → the Images binding, disk → KV + R2, spawning the generator → a GitHub commit
   the host builds on push. Bindings, vars and secrets are tabled in `dashboard/README.md`.
   **The bindings are proved** (2026-12-07, first deploy): an upload produces all six crops at

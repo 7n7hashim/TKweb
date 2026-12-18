@@ -162,9 +162,23 @@
 
   const shot = (key, role, l) => {
     const p = data.photos.find((x) => x.key === key) || { dir: 'optimized' };
-    const w = (p.widths && p.widths[0]) || 640;
+    // The SMALLEST crop that was actually emitted. `widths` comes straight from the manifest
+    // ([640,1080,1600] for a landscape, [480,800] for a 4:5 portrait), so a thumbnail can only
+    // ask for a file that exists. Both runtimes now send it; before they did, this fell back to
+    // a hardcoded 640, which no `-p` crop has — all seven portrait thumbnails 404'd.
+    const w = (Array.isArray(p.widths) && p.widths.length ? Math.min(...p.widths) : 640);
+    // THE TWO RUNTIMES DESCRIBE A PHOTOGRAPH DIFFERENTLY, AND THIS HAS TO READ BOTH.
+    // Cloudflare keeps uploads in R2 and sends `base` (an absolute URL) with no `dir`; the Node
+    // server keeps them on disk and sends `dir` ('uploads' | 'optimized') with no `base`. This
+    // line only understood `dir`, so on the LIVE dashboard every uploaded photograph asked for
+    // /brand_assets/undefined/<key>-640.webp, 404'd, and was hidden by the onerror below — the
+    // agency saw empty boxes and no error. imgPath() in build-pages.mjs honours `base` the same
+    // way; keep the two in step.
+    const src = p.base
+      ? `${p.base}/${esc(key)}-${w}.webp`
+      : `/brand_assets/${p.dir || 'optimized'}/${esc(key)}-${w}.webp`;
     return `<figure class="shot" data-shot="${esc(key)}">
-      <img src="/brand_assets/${p.dir}/${esc(key)}-${w}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+      <img src="${src}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
       <div class="shot-body">
         <span class="shot-role">${esc(role)}</span>
         <span class="shot-key">${esc(key)}</span>
