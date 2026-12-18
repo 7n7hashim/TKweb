@@ -1,24 +1,6 @@
 {
- "listings": {},
- "removed": [],
  "added": [
   {
-   "slug": "gemini",
-   "kind": "property",
-   "name": "Gemini",
-   "purpose": "sale",
-   "type": "Apartment",
-   "category": "residential",
-   "location": "syokimau",
-   "address": "Airport road",
-   "status": "For sale",
-   "featured": true,
-   "ref": "EP-81466",
-   "intro": "🏡 MODERN LUXURY APARTMENTS FOR SALE – SYOKIMAU",
-   "headline": [
-    "Gemini",
-    "in Syokimau."
-   ],
    "about": [
     "📍 Just 100m behind Gateway Mall, with easy access to Nairobi Expressway, JKIA and SGR Terminus.",
     "Available Units & Prices:",
@@ -52,16 +34,17 @@
     "📞 Call/WhatsApp: 0725 880133",
     "Most of our projects offer flexible payment plans, typically starting with a 20% deposit. If you would like to know more about a specific project or schedule a viewing, please feel free to call or WhatsApp us at 0725880134"
    ],
-   "price": {
-    "label": "KES 13.8M",
-    "num": "13.8",
-    "unit": "M",
-    "note": "asking price"
+   "address": "Airport road",
+   "alt": {
+    "gemini-397750": "Master bedroom",
+    "gemini-397763-g": "Bathroom"
    },
-   "beds": "3",
-   "baths": "4",
    "area": "171",
    "areaUnit": "m²",
+   "baths": "4",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
    "facts": [
     [
      "3",
@@ -79,7 +62,12 @@
      "m²"
     ]
    ],
-   "nearby": [],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Gemini",
+    "in Syokimau."
+   ],
    "images": {
     "cover": "gemini-397750",
     "gallery": [
@@ -88,43 +76,34 @@
      "gemini-397739-g"
     ]
    },
-   "alt": {
-    "gemini-397750": "Master bedroom",
-    "gemini-397763-g": "Bathroom"
+   "intro": "🏡 MODERN LUXURY APARTMENTS FOR SALE – SYOKIMAU",
+   "kind": "property",
+   "location": "syokimau",
+   "name": "Gemini",
+   "nearby": [],
+   "price": {
+    "label": "KES 13.8M",
+    "note": "asking price",
+    "num": "13.8",
+    "unit": "M"
    },
-   "createdInDashboard": true,
+   "purpose": "sale",
+   "ref": "EP-81466",
+   "slug": "gemini",
+   "status": "For sale",
    "tenure": "Sale",
-   "features": []
+   "type": "Apartment"
   },
   {
-   "slug": "pinecrest",
-   "kind": "property",
-   "name": "PineCrest",
-   "purpose": "rent",
-   "type": "Apartment",
-   "category": "residential",
-   "location": "kilimani",
-   "address": "kilimani, Nairobi",
-   "status": "Ready to occupy",
-   "term": "long",
-   "featured": true,
-   "ref": "EP-21549",
-   "intro": "Fully Furnished 1 & 2 Bedroom Apartments for Rent in Kilimani",
-   "headline": [
-    "PineCrest",
-    "in Kilimani."
-   ],
    "about": [],
-   "price": {
-    "label": "KES 160K a month",
-    "num": "160",
-    "unit": "K",
-    "note": "a month"
-   },
-   "beds": "0",
-   "baths": "0",
+   "address": "kilimani, Nairobi",
+   "alt": {},
    "area": "—",
    "areaUnit": "m²",
+   "baths": "0",
+   "beds": "0",
+   "category": "residential",
+   "createdInDashboard": true,
    "facts": [
     [
      "0",
@@ -142,7 +121,12 @@
      "area on request"
     ]
    ],
-   "nearby": [],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "PineCrest",
+    "in Kilimani."
+   ],
    "images": {
     "cover": "pinecrest-furnished-2-bedroom-apartments-at-pinecrest-view-i",
     "gallery": [
@@ -155,11 +139,27 @@
      "pinecrest-4furnished-2-bedroom-apartments-at-pinecrest-view--g"
     ]
    },
-   "alt": {},
-   "createdInDashboard": true,
+   "intro": "Fully Furnished 1 & 2 Bedroom Apartments for Rent in Kilimani",
+   "kind": "property",
+   "location": "kilimani",
+   "name": "PineCrest",
+   "nearby": [],
+   "price": {
+    "label": "KES 160K a month",
+    "note": "a month",
+    "num": "160",
+    "unit": "K"
+   },
+   "purpose": "rent",
+   "ref": "EP-21549",
+   "slug": "pinecrest",
+   "status": "Ready to occupy",
    "tenure": "Rental",
-   "features": []
+   "term": "long",
+   "type": "Apartment"
   }
  ],
- "note": "Written by the dashboard (dashboard/server.mjs locally, dashboard/worker.mjs on Cloudflare). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over the listings in site-data.mjs; 'added' holds whole listings created in the dashboard; 'removed' hides a slug from the site without deleting it."
+ "listings": {},
+ "note": "Written by the dashboard (dashboard/server.mjs locally, dashboard/worker.mjs on Cloudflare). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over the listings in site-data.mjs; 'added' holds whole listings created in the dashboard; 'removed' hides a slug from the site without deleting it.",
+ "removed": []
 }

@@ -26,6 +26,25 @@ export const EDITABLE = ['status', 'intro', 'featured', 'images', 'alt', 'price'
 // who writes it. It lives here because both runtimes have to write the same one: the Node
 // server round-trips it with the file, but the Worker builds the object from KV, which starts
 // empty — without this the first Publish from Cloudflare silently dropped it.
+/* DETERMINISTIC JSON, so a Publish that changed nothing commits nothing.
+   The Worker assembles the uploads manifest from KV with
+   `Object.assign({}, ...recs)` over a list whose order is not guaranteed stable between
+   calls, so the same 32 entries serialised in a different order every time. The client's
+   Publish on 2026-12-18 produced a 40-line diff with zero value changes, plus an entirely
+   empty commit for content.json — two commits and a site rebuild for nothing. Sorting keys
+   on the way out makes the bytes depend only on the data. Arrays keep their order, which
+   matters: `added` and `removed` are ordered. */
+export function stableJson(value, indent = 1) {
+  const sort = (v) => {
+    if (Array.isArray(v)) return v.map(sort);
+    if (v && typeof v === 'object') {
+      return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])]));
+    }
+    return v;
+  };
+  return JSON.stringify(sort(value), null, indent) + '\n';
+}
+
 export const CONTENT_NOTE =
   "Written by the dashboard (dashboard/server.mjs locally, dashboard/worker.mjs on Cloudflare). Hand edits are fine; keep it valid JSON. 'listings' holds per-slug overrides merged over the listings in site-data.mjs; 'added' holds whole listings created in the dashboard; 'removed' hides a slug from the site without deleting it.";
 

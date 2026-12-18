@@ -27,7 +27,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
-import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret } from './core.mjs';
+import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret, stableJson } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -44,7 +44,9 @@ mkdirSync(ORIGINALS, { recursive: true });
 
 /* ---------- small io ---------- */
 const readJson = (p, fallback) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return fallback; } };
-const writeJson = (p, v) => writeFileSync(p, JSON.stringify(v, null, 1) + '\n');
+// stableJson, not JSON.stringify: both runtimes must write byte-identical files, or a Publish
+// from Cloudflare and one from here would produce diffs against each other forever.
+const writeJson = (p, v) => writeFileSync(p, stableJson(v));
 const content = () => { const c = readJson(CONTENT, {}); c.listings ||= {}; c.removed ||= []; c.added ||= []; c.note ||= CONTENT_NOTE; return c; };
 const upManifest = () => readJson(UP_MANIFEST, {});
 

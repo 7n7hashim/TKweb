@@ -525,6 +525,24 @@ listing, so the site carries exactly that:
   the same shapes sharp gives — 1080×720, 800×1000, 640×545, 1200×630 — with AVIF beside each
   WebP, so the Images binding is a true swap for sharp; R2 serves them; delete removes all 14
   files; the in-use guard holds.
+- **A Publish that changed nothing must commit nothing (2026-12-18).** The client pressed
+  Publish and it produced two commits: one entirely EMPTY, and one 40-line diff to
+  `manifest.json` with **zero value changes** — the same 32 entries in a different order. Two
+  commits and a site rebuild for nothing, and real edits buried in the log. Cause:
+  `uploadsManifest()` builds the flat manifest with `Object.assign({}, ...recs)` over a KV list
+  whose order is not stable between calls, so the bytes depended on how KV felt that minute.
+  Two halves:
+  - **`stableJson()` in core.mjs** sorts object keys on the way out, so the bytes depend only
+    on the data. Arrays keep their order — `added` and `removed` are ordered. **Both runtimes
+    use it** (the Worker's two commits, the Node server's `writeJson`), or a Publish from
+    Cloudflare and one from a laptop would diff against each other forever.
+  - **`commitFile()` returns `{ unchanged: true }`** instead of writing when the bytes are
+    already there. The contents API will happily write identical content and leave an empty
+    commit behind. The panel then says "nothing new to save" and "Nothing had changed, so the
+    website was left as it is" rather than promising a rebuild that is not coming.
+  Both committed files were rewritten in stable order in that commit, so the next Publish is
+  already clean; the generator output is byte-for-byte unchanged by the reordering. Guarded in
+  `core.test.mjs`, which also asserts the two files on disk stay stable.
 - **The dashboard shows the agency nothing about how the site is hosted (2026-12-18).** Publish
   printed `${repo} will rebuild on this push`, so every publish showed the client a GitHub
   owner/name that is the developer's, not theirs — they have no account there and nothing to do

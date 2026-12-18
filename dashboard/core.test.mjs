@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf } from './core.mjs';
+import { buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -226,12 +226,12 @@ ok('every live record has a cover entry',
    worker.mjs as text because a test cannot import it — it needs a Workers runtime. */
 const worker = readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8');
 
-// every string the publish panel renders, i.e. the `out:` value of each step
-const outs = [...worker.matchAll(/\bout:\s*(`[^`]*`|'[^']*')/g)].map((m) => m[1]);
+// every step the publish panel renders, whole — the `out:` value may span lines and be a ternary
+const outs = [...worker.matchAll(/steps\.push\(\{[\s\S]*?\}\);/g)].map((m) => m[0]);
 ok('the publish panel renders at least the three steps', outs.length >= 3, `${outs.length} found`);
-ok('no publish step names the repo, branch or host',
-  outs.every((o) => !/\brepo\b|GITHUB_|github|\bbranch\b/i.test(o)),
-  outs.filter((o) => /\brepo\b|GITHUB_|github|\bbranch\b/i.test(o)).join(' | '));
+const leaky = outs.filter((o) => /\brepo\b|GITHUB_|github|\bbranch\b|workers\.dev|vercel/i.test(o));
+ok('no publish step names the repo, branch or host', leaky.length === 0,
+  leaky.map((o) => o.replace(/\s+/g, ' ').slice(0, 90)).join(' | '));
 
 // the error boundary must not hand a raw GitHub message to the browser
 ok('GitHub errors are rewritten before they reach the browser',
@@ -246,6 +246,33 @@ ok('the GitHub status prefix survives for internal control flow',
 ok('the misconfiguration message does not name env vars to the client',
   !/throw new Error\('GITHUB_REPO and GITHUB_TOKEN/.test(worker),
   'that message is for the Worker log, not the agency');
+
+
+/* ---------- a Publish that changed nothing must commit nothing ---------- */
+{
+  const a = { b: 1, a: { z: 1, y: 2 }, list: [{ q: 1, p: 2 }] };
+  const b = { list: [{ p: 2, q: 1 }], a: { y: 2, z: 1 }, b: 1 };
+  ok('key order cannot change the bytes', stableJson(a) === stableJson(b));
+  ok('arrays keep their order', JSON.parse(stableJson({ x: [3, 1, 2] })).x.join(',') === '3,1,2');
+  ok('it still ends in a newline', stableJson({ a: 1 }).endsWith('}\n'));
+  ok('it round-trips the data untouched',
+    JSON.stringify(JSON.parse(stableJson(a))) === JSON.stringify(JSON.parse(stableJson(b))));
+
+  // the two files the dashboard commits are already stable, so the next Publish is a no-op
+  for (const f of ['../scripts/content.json', '../brand_assets/uploads/manifest.json']) {
+    const raw = readFileSync(new URL(f, import.meta.url), 'utf8');
+    ok(`${f.split('/').pop()} is committed in stable order`, raw === stableJson(JSON.parse(raw)),
+      'rewrite it with stableJson or the next Publish commits a pure reordering');
+  }
+
+  // both runtimes must serialise the same way, or they fight over the same files
+  const w = readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8');
+  const n = readFileSync(new URL('./server.mjs', import.meta.url), 'utf8');
+  ok('the Worker commits with stableJson',
+    !/commitFile\([^)]*JSON\.stringify/s.test(w) && /stableJson\(c\)/.test(w) && /stableJson\(man\)/.test(w));
+  ok('the Node server writes with stableJson', /writeJson = \(p, v\) => writeFileSync\(p, stableJson\(v\)\)/.test(n));
+  ok('the Worker skips a commit whose bytes are already there', /return \{ unchanged: true \}/.test(w));
+}
 
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

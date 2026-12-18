@@ -15,8 +15,7 @@
 import {
   SHAPES, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, applyEdit,
   slugify, buildListing, signSession, verifySession, sameSecret,
-  PHOTO_PREFIX, photoRecords,
-} from './core.mjs';
+  PHOTO_PREFIX, photoRecords, stableJson } from './core.mjs';
 
 const CONTENT_KEY = 'content.json';
 // The old single-record manifest. Nothing writes it any more — migrateManifest() reads it once
@@ -168,6 +167,11 @@ async function commitFile(env, repo, branch, path, text, message) {
   try {
     const cur = await gh(env, `/repos/${repo}/contents/${encodeURIComponent(path)}?ref=${branch}`);
     sha = cur.sha;
+    /* A publish that changes nothing must commit nothing. The contents API happily writes
+       identical bytes and leaves an empty commit behind, which then rebuilds the site for no
+       reason and buries the real edits in the log. GitHub sends the file base64 with newlines
+       in it, hence the strip. */
+    if (cur.content && atob(cur.content.replace(/\s/g, '')) === text) return { unchanged: true };
   } catch (e) {
     if (!/GitHub 404/.test(e.message)) throw e;   // a new file is fine; anything else is not
   }
@@ -187,20 +191,26 @@ async function publish(env) {
   const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
   const c = await content(env);
-  await commitFile(env, repo, branch, 'scripts/content.json', JSON.stringify(c, null, 1) + '\n',
+  const rc = await commitFile(env, repo, branch, 'scripts/content.json', stableJson(c),
     `Listings updated from the dashboard, ${stamp}`);
-  steps.push({ step: 'Save the listings', ok: true, out: `${Object.keys(c.listings).length} edited, ${c.added.length} added, ${c.removed.length} hidden` });
+  steps.push({ step: 'Save the listings', ok: true,
+    out: `${Object.keys(c.listings).length} edited, ${c.added.length} added, ${c.removed.length} hidden${rc.unchanged ? ' — nothing new to save' : ''}` });
 
   const man = await uploadsManifest(env);
-  await commitFile(env, repo, branch, 'brand_assets/uploads/manifest.json', JSON.stringify(man, null, 1) + '\n',
+  const rm = await commitFile(env, repo, branch, 'brand_assets/uploads/manifest.json', stableJson(man),
     `Photographs updated from the dashboard, ${stamp}`);
-  steps.push({ step: 'Save the photographs', ok: true, out: `${Object.keys(man).filter((k) => !k.endsWith('-og')).length} in the library` });
+  steps.push({ step: 'Save the photographs', ok: true,
+    out: `${Object.keys(man).filter((k) => !k.endsWith('-og')).length} in the library${rm.unchanged ? ' — nothing new to save' : ''}` });
+
+  const touched = !rc.unchanged || !rm.unchanged;
 
   /* NOTHING IN THIS PANEL NAMES THE PLUMBING. This line used to interpolate `repo`, so every
      Publish showed the agency a GitHub owner/name that is the developer's, not theirs. The
      client has no account there and nothing to do with it; it only invites questions. Keep the
      repo, the host and the branch out of anything the dashboard renders. */
-  steps.push({ step: 'Rebuild the website', ok: true, out: 'The website will rebuild from this update. It usually catches up within a minute.' });
+  steps.push({ step: 'Rebuild the website', ok: true, out: touched
+    ? 'The website will rebuild from this update. It usually catches up within a minute.'
+    : 'Nothing had changed, so the website was left as it is.' });
   return { ok: true, steps };
 }
 
