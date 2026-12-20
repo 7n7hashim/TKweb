@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep11'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep12'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -139,6 +139,7 @@ const ICON = {
   area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
   hash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>',
   expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>',
   prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
@@ -263,7 +264,7 @@ function listingLd(l) {
   return [
     { '@context': 'https://schema.org', '@type': 'RealEstateListing', name: l.name, description: l.intro, url: abs(`listing-${l.slug}.html`),
       image: images, offers, about, provider: { '@id': ORG_ID }, identifier: l.ref },
-    crumbs([['Home', 'index.html'], [isDev(l) ? 'Developments' : 'Properties', isDev(l) ? 'developments.html' : 'properties.html'], [l.name, `listing-${l.slug}.html`]]),
+    crumbs(listingTrail(l)),
   ];
 }
 const itemList = (items) => ({
@@ -355,6 +356,471 @@ function propRows() {
   ];
 }
 const PROP_ROWS = propRows();
+
+/* =====================================================================================
+   WHAT A BUYER TYPES (2026-12-20)
+   The client sent a list of searches he wants the site found for — "3 bedroom apartments for
+   sale in Nairobi", "apartments for sale in Kileleshwa" — and the aim, in his words, is "to
+   have multiple pages ranking for different searches rather than relying on homepage alone".
+   Two halves, both built ONLY from the listings' own fields:
+
+   1. Every listing page now leads with the phrase a buyer would type, in its <title> and H1,
+      instead of its name. "PineCrest" and "Gemini" are names nobody searches for; "3 bedroom
+      apartment for sale in Syokimau" is. The phrase is assembled from bedrooms, type, purpose,
+      area and furnishing — a field nobody filled in is LEFT OUT, never guessed. PineCrest has
+      no bedroom count in its data, so it reads "Apartment for rent in Kilimani" until one is
+      given. The name still shows above the heading wherever it is a real name.
+
+   2. One SEARCH PAGE per phrase (searchPage() below), written beside the listing pages.
+   ===================================================================================== */
+const bedsOf = (l) => {
+  if (isDev(l)) return l.units.map((u) => u.beds).filter((n) => Number.isInteger(n) && n >= 0);
+  if (!given(l.beds)) return [];
+  const n = String(l.beds).match(/\d+/g).map(Number);
+  // "1–4" is a range, not two counts: spell out every bedroom count in it
+  return n.length > 1 ? Array.from({ length: n[n.length - 1] - n[0] + 1 }, (_, i) => n[0] + i) : n;
+};
+const bedPhrase = (list) => {
+  const s = [...new Set(list)].sort((a, b) => a - b);
+  if (!s.length) return '';
+  if (s.length === 1) return s[0] === 0 ? 'studio' : `${s[0]} bedroom`;
+  const lo = s[0] === 0 ? 'studio' : String(s[0]);
+  return `${lo} ${s.length === 2 ? 'and' : 'to'} ${s[s.length - 1]} bedroom`;
+};
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const SMALL_WORDS = new Set(['for', 'in', 'and', 'to', 'a', 'an', 'of', 'the']);
+const titleCase = (s) => s.split(' ').map((w, i) => (i && SMALL_WORDS.has(w) ? w : cap(w))).join(' ');
+const isFurnished = (l) => /^(fully\s+)?furnished/i.test(String(l.furnished || ''));
+export function searchPhrase(l) {
+  const beds = bedPhrase(bedsOf(l));
+  const noun = l.type.toLowerCase();
+  const what = beds === 'studio' && /studio/.test(noun) ? noun : [beds, noun].filter(Boolean).join(' ');
+  return cap(`${isFurnished(l) ? 'furnished ' : ''}${what} ${l.purpose === 'rent' ? 'for rent' : 'for sale'} in ${locLabel(l)}`);
+}
+// "Kileleshwa — 3 Bed + SQ, ready to occupy" is a description, not a name; "Gemini" is a name.
+const isNamed = (l) => !new RegExp(`^(${locLabel(l)}|new apartments)\\b`, 'i').test(l.name);
+// the H1 sets the place in the heavy weight, the house style for every heading on the site
+const phraseHeading = (phrase, place) => {
+  const tail = ` in ${place}`;
+  return phrase.endsWith(tail) ? `${esc(phrase.slice(0, -tail.length))} <strong>in ${esc(place)}</strong>` : esc(phrase);
+};
+
+/* ---------- the photographs first ----------
+   The client pointed at a Ravi Homes listing on 2026-12-20: "Images then property details
+   below it." The page used to open on one photograph behind the name, with the rest of them
+   two screens down beside the key facts. Now: the heading, then every photograph.
+   Desktop shows one lead photograph and four beside it; a phone gets a strip you swipe, with a
+   counter. EVERY photograph is in the markup (lazy, and hidden past the fifth on a desktop, so
+   those are never fetched there), which is what the lightbox opens — one source of truth.
+   A photograph and its crops count once: the cover and its gallery crop are the same picture. */
+const MOSAIC_SHOWN = 5;
+function mosaic(l) {
+  const seen = new Set();
+  const names = [l.images.cover, ...(l.images.gallery || [])].filter((n) => {
+    const k = n.replace(/-(g|p)$/, '');
+    if (seen.has(k) || !MANIFEST[n]) return false;
+    seen.add(k);
+    return true;
+  });
+  const n = names.length;
+  const tiles = names.map((name, i) => {
+    const im = img(l, name);
+    const lead = i === 0;
+    const more = i === MOSAIC_SHOWN - 1 && n > MOSAIC_SHOWN
+      ? `<span class="lmosaic-more" aria-hidden="true">+${n - MOSAIC_SHOWN}</span>` : '';
+    return `<button type="button" class="lmosaic-tile${lead ? ' is-lead' : ''}" data-mosaic-open="${i}" data-full="${imgPath(im, im.widths[im.widths.length - 1])}" aria-label="Open photograph ${i + 1} of ${n}">
+          <img src="${src(im, lead ? 1080 : 640)}" srcset="${srcset(im)}" sizes="${lead ? '(min-width:1024px) 50vw, 100vw' : '(min-width:1024px) 22vw, 100vw'}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}"${lead ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" />${more}
+        </button>`;
+  }).join('\n        ');
+  return {
+    lead: img(l, names[0]),
+    html: `<div class="lmosaic-wrap" data-mosaic${l.imagery ? ` data-imagery="${esc(l.imagery)}"` : ''}>
+        <div class="lmosaic" data-mosaic-strip data-n="${Math.min(n, MOSAIC_SHOWN)}">
+        ${tiles}
+        </div>
+        ${l.imagery ? `<span class="lmosaic-caption" aria-hidden="true">${esc(l.imagery)}</span>` : ''}
+        ${n > 1 ? `<span class="lmosaic-count" aria-hidden="true" data-mosaic-count>1 / ${n}</span>
+        <button type="button" class="lmosaic-all" data-mosaic-open="0">${ICON.grid}View all ${n} photographs</button>` : ''}
+      </div>`,
+  };
+}
+
+/* ---------- search pages ----------
+   One page per search a buyer actually types. Built from LISTINGS like the menus are:
+
+   • A page exists only while at least MIN_LISTINGS listings answer it. Below that it is not
+     written, is left out of the sitemap, the footer and every link, and an old copy is
+     deleted. So the day the agency adds a second Kilimani sale, or its first plot of land, in
+     the dashboard, that page appears on the next Publish — and when the last one sells, it
+     goes. An empty "land for sale" page is a doorway page to Google and a false claim of stock
+     to a buyer; this site makes neither. On 2026-12-20 that holds back three of the eleven
+     phrases the client sent: Kilimani (its one listing, PineCrest, is a let), commercial and
+     land (none listed). One listing is not enough either — that is the listing page's own job,
+     and its H1 now carries the phrase (Embassy Residence answers "apartments for sale in
+     Parklands" by itself).
+   • "Houses for rent" IS written, because in Nairobi a "house to let" is any home — but its
+     heading says "Houses and apartments" and its first paragraph says plainly that every home
+     on it is an apartment while that is true.
+   • Every figure — counts, prices, bedrooms, areas, completion dates, payment terms — and
+     every FAQ answer is computed from the data. There is no prose about a neighbourhood or the
+     market that the firm has not published; an area page quotes the LOCATIONS blurb the site
+     already uses.
+   • The bedroom pages read the developments' UNIT TABLES, not their headline prices, so a
+     development is on the 1-bedroom page only if it really has a 1-bedroom layout, and the
+     comparison table names that layout, its floor area and its price. */
+/* A listing's <title>: the phrase first, because that is what is matched and what shows in
+   bold in the results, then whatever tells it apart from its neighbours — the name where it
+   has one, the price where it does not. Checked for uniqueness when the pages are written. */
+const listingTitle = (l) => {
+  // "LuckInn Ivy — 3 Bed + DSQ, 170 m²" is a name plus a description: keep the name, add the price
+  const [name, rest] = l.name.split(' — ');
+  const tail = !isNamed(l) ? l.price.label : rest ? `${name}, ${l.price.label}` : name;
+  return `${titleCase(searchPhrase(l))} — ${tail} | ${BRAND.name}`;
+};
+{
+  const seen = new Map();
+  for (const l of LISTINGS) {
+    const t = listingTitle(l);
+    if (seen.has(t)) console.warn(`  ! ${l.slug} and ${seen.get(t)} share the title "${t}"`);
+    seen.set(t, l.slug);
+  }
+}
+const MIN_LISTINGS = 2;
+const APARTMENTS = new Set(['apartment', 'penthouse']);
+const forSale = (l) => l.purpose !== 'rent';
+const kes = (n) => (n >= 1e6 ? `KES ${+(n / 1e6).toFixed(2)}M` : `KES ${Math.round(n / 1e3)}K`);
+
+/* One row per home a buyer could choose: each layout of a development, and each property.
+   A property that is also one of a development's layouts — the two LuckInn Ivy units are both
+   — would otherwise be listed twice, so the layout gives way to the property, which has a page
+   of its own. "The same home" is read off the data: same area, bedrooms and price. */
+function homesOf(l, { dedupe = true } = {}) {
+  if (!isDev(l)) {
+    const b = bedsOf(l);
+    return [{ l, name: l.type, beds: b.length ? Math.max(...b) : null,
+      size: given(l.area) ? `${l.area} ${l.areaUnit || ''}`.trim() : '',
+      price: money(l.price.num, l.price.unit), label: l.price.label }];
+  }
+  return l.units.map((u) => ({ l, name: u.name, beds: Number.isInteger(u.beds) ? u.beds : null,
+    size: /\d/.test(u.size || '') ? u.size : '', price: unitPrice(u.price), label: u.price }))
+    .filter((h) => !dedupe || !LISTINGS.some((p) => !isDev(p) && p.purpose === 'sale' && p.location === l.location
+      && bedsOf(p).length && Math.max(...bedsOf(p)) === h.beds && money(p.price.num, p.price.unit) === h.price));
+}
+const layoutOf = (h) => (isDev(h.l) ? h.name : h.beds ? plural(h.beds, 'bedroom') : h.l.type);
+
+const SALE_CRUMB = ['For sale', 'properties.html?purpose=sale'];
+const SEARCH_DEFS = [
+  ...[1, 2, 3, 4, 5, 6].map((n) => ({
+    file: `${n}-bedroom-apartments-for-sale-in-nairobi.html`, group: 'beds', beds: n,
+    phrase: `${n} bedroom apartments for sale in Nairobi`, place: 'Nairobi', crumb: SALE_CRUMB,
+    fits: (l) => forSale(l) && APARTMENTS.has(typeKey(l)), home: (h) => h.beds === n,
+  })),
+  ...Object.entries(LOCATIONS).map(([key, a]) => ({
+    file: `apartments-for-sale-in-${key}.html`, group: 'area', location: key,
+    phrase: `Apartments for sale in ${a.label}`, place: a.label, blurb: a.blurb, crumb: SALE_CRUMB,
+    fits: (l) => forSale(l) && APARTMENTS.has(typeKey(l)) && l.location === key, home: () => true,
+  })),
+  { file: 'houses-for-rent-in-nairobi.html', group: 'rent', rent: true,
+    phrase: 'Houses for rent in Nairobi', heading: 'Houses and apartments to rent', place: 'Nairobi',
+    crumb: ['To let', 'properties.html?purpose=rent'],
+    fits: (l) => l.purpose === 'rent' && (APARTMENTS.has(typeKey(l)) || typeKey(l) === 'house'), home: () => true },
+  { file: 'commercial-property-for-sale-in-nairobi.html', group: 'type',
+    phrase: 'Commercial property for sale in Nairobi', place: 'Nairobi', crumb: SALE_CRUMB,
+    fits: (l) => forSale(l) && typeKey(l) === 'office', home: () => true },
+  { file: 'land-for-sale-in-nairobi.html', group: 'type',
+    phrase: 'Land for sale in Nairobi', place: 'Nairobi', crumb: SALE_CRUMB,
+    fits: (l) => forSale(l) && typeKey(l) === 'land', home: () => true },
+];
+export const SEARCHES = SEARCH_DEFS.map((d) => {
+  const items = LISTINGS.filter(d.fits).filter((l) => homesOf(l, { dedupe: false }).some(d.home))
+    .sort((a, b) => priceRange(a)[0] - priceRange(b)[0] || a.name.localeCompare(b.name));
+  const homes = items.flatMap(homesOf).filter(d.home).filter((h) => h.price)
+    .sort((a, b) => a.price - b.price || a.l.name.localeCompare(b.l.name));
+  return { ...d, items, homes, live: items.length >= MIN_LISTINGS && homes.length > 0 };
+});
+export const LIVE_SEARCHES = SEARCHES.filter((s) => s.live);
+const SEARCH_FILE_RE = /^[a-z0-9-]+-for-(?:sale|rent)-in-[a-z-]+\.html$/;
+const areaSearch = (key) => LIVE_SEARCHES.find((s) => s.group === 'area' && s.location === key);
+const rentSearch = () => LIVE_SEARCHES.find((s) => s.group === 'rent');
+// the search pages a listing answers, for the links under it
+const searchesOf = (l) => LIVE_SEARCHES.filter((s) => s.items.includes(l));
+
+/* The trail from the homepage to a listing, used by the breadcrumb on the page AND by its
+   BreadcrumbList structured data, so the two cannot disagree. Each step goes to the most
+   specific live page there is: the area's search page when it is written, the filtered
+   properties page when it is not. */
+function listingTrail(l) {
+  const dev = isDev(l);
+  const purpose = dev ? ['Developments', 'developments.html']
+    : l.purpose === 'rent' ? (rentSearch() ? ['To let', rentSearch().file] : ['To let', 'properties.html?purpose=rent'])
+    : SALE_CRUMB;
+  const area = forSale(l) && APARTMENTS.has(typeKey(l)) && areaSearch(l.location);
+  return [['Home', 'index.html'], purpose,
+    [locLabel(l), area ? area.file : `properties.html?location=${l.location}`],
+    [l.name, `listing-${l.slug}.html`]];
+}
+const crumbNav = (trail) => `<nav class="lhero-crumb" aria-label="Breadcrumb"><ol>${trail.map(([t, h], i) => i === trail.length - 1
+  ? `<li><span aria-current="page">${esc(t)}</span></li>`
+  : `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ol></nav>`;
+
+const faqHtml = (items) => items.map(([q, ans], i) => `<div class="faq-item${i === 0 ? ' is-open' : ''}" data-reveal style="--reveal-delay:${i * 45}ms">
+            <button type="button" class="faq-q" data-faq-toggle aria-expanded="${i === 0}" aria-controls="faq-a-${i}" id="faq-q-${i}">
+              <span>${q}</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-a" id="faq-a-${i}" role="region" aria-labelledby="faq-q-${i}" aria-hidden="${i !== 0}">
+              <div class="faq-a-inner"><p>${ans}</p></div>
+            </div>
+          </div>`).join('\n          ');
+
+const listLink = (l) => `<a href="listing-${l.slug}.html">${esc(l.name)}</a>`;
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const word = (n) => numWord(n, 'no').toLowerCase();
+const completionOf = (l) => l.completion || (l.construction && l.construction.completion)
+  || (/^completing\s+(.+)$/i.exec(l.status || '') || [])[1] || '';
+const isReady = (l) => /ready/i.test(l.status || '');
+const perMonth = (s) => (s.rent ? ' a month' : '');
+const priceSpan = (s) => {
+  const lo = s.homes[0].price, hi = s.homes[s.homes.length - 1].price;
+  return lo === hi ? `${kes(lo)}${perMonth(s)}` : `${kes(lo)} to ${kes(hi)}${perMonth(s)}`;
+};
+// "two 1-bedroom layouts, three 2-bedroom layouts" — the size mix, counted off the homes
+const bedMix = (homes) => {
+  const by = new Map();
+  for (const h of homes) if (h.beds != null) by.set(h.beds, (by.get(h.beds) || 0) + 1);
+  return [...by.entries()].sort((a, b) => a[0] - b[0])
+    .map(([b, c]) => `${word(c)} ${b === 0 ? 'studio' : `${b}-bedroom`}`);
+};
+
+function searchCopy(s) {
+  const devs = s.items.filter(isDev), props = s.items.filter((l) => !isDev(l));
+  const areas = [...new Set(s.items.map(locLabel))];
+  const kinds = [devs.length && plural(devs.length, 'development').replace(/^\d+/, word(devs.length)),
+    props.length && `${word(props.length)} individual ${s.rent || s.group !== 'type' ? (props.length === 1 ? 'apartment' : 'apartments') : (props.length === 1 ? 'listing' : 'listings')}`].filter(Boolean);
+  const lo = s.homes[0], hi = s.homes[s.homes.length - 1];
+  const at = (h) => `${listLink(h.l)}${s.group !== 'area' && !h.l.name.includes(locLabel(h.l)) ? ` in ${esc(locLabel(h.l))}` : ''} (${esc(layoutOf(h))})`;
+  const paras = [];
+  if (s.group === 'beds') {
+    paras.push(`${cap(word(s.items.length))} places to buy a ${s.beds} bedroom apartment in Nairobi right now: ${andList(kinds)}, in ${andList(areas.map(esc))}.`);
+    paras.push(lo === hi ? `The price is ${kes(lo.price)}.` : `The least expensive is ${at(lo)}, at ${kes(lo.price)}; the most, ${at(hi)}, at ${kes(hi.price)}. Every one is in the table below with its floor area.`);
+  } else if (s.group === 'area') {
+    paras.push(`${cap(plural(s.items.length, 'listing').replace(/^\d+/, word(s.items.length)))} for sale in ${esc(s.place)} right now: ${andList(kinds)}, with ${word(s.homes.length)} ${s.homes.length === 1 ? 'layout' : 'layouts'} between them: ${andList(bedMix(s.homes))}.`);
+    paras.push(`Prices run from ${priceSpan(s)}. ${esc(s.blurb)}`);
+  } else if (s.group === 'rent') {
+    const houses = s.items.filter((l) => typeKey(l) === 'house').length;
+    paras.push(`${cap(word(s.items.length))} ${s.items.length === 1 ? 'home' : 'homes'} to rent right now, in ${andList(areas.map(esc))}, from ${priceSpan(s)}.`);
+    if (!houses) paras.push(s.items.length === 2 ? 'Both are apartments. A house to let will be listed here as soon as we have one.' : 'Every one is an apartment. A house to let will be listed here as soon as we have one.');
+  } else {
+    paras.push(`${cap(plural(s.items.length, 'listing').replace(/^\d+/, word(s.items.length)))} in ${andList(areas.map(esc))}, from ${priceSpan(s)}.`);
+  }
+  return paras;
+}
+
+function searchFaq(s) {
+  const lo = s.homes[0], hi = s.homes[s.homes.length - 1];
+  const what = s.group === 'beds' ? `a ${s.beds} bedroom apartment in Nairobi`
+    : s.group === 'area' ? `an apartment in ${s.place}` : s.rent ? 'a home to rent' : s.phrase.toLowerCase().replace(/ for sale.*/, '');
+  const at = (h) => `${listLink(h.l)} (${esc(layoutOf(h))})`;
+  const q = [];
+  q.push([`How much does ${esc(what)} cost?`, lo === hi
+    ? `On our books today, ${kes(lo.price)}${perMonth(s)}: ${at(lo)}.`
+    : `On our books today, from ${kes(lo.price)}${perMonth(s)} at ${at(lo)} to ${kes(hi.price)}${perMonth(s)} at ${at(hi)}. The table above lists every one in between.`]);
+  if (s.group === 'beds') {
+    const by = s.items.reduce((m, l) => m.set(l.location, (m.get(l.location) || 0) + 1), new Map());
+    q.push([`Which areas have ${s.beds} bedroom apartments for sale?`, `${andList([...by.entries()].map(([k, c]) => {
+      const a = areaSearch(k);
+      const label = esc(LOCATIONS[k].label);
+      return `${a ? `<a href="${a.file}">${label}</a>` : label} (${plural(c, 'listing')})`;
+    }))}.`]);
+  }
+  if (s.group === 'area') q.push([`What sizes are there?`, `${cap(andList(bedMix(s.homes)))} ${s.homes.length === 1 ? 'layout' : 'layouts'}. Floor areas and prices for each are in the table above.`]);
+  if (!s.rent) {
+    const ready = s.items.filter(isReady);
+    const later = s.items.filter((l) => !isReady(l) && completionOf(l));
+    const parts = [
+      ready.length === s.items.length ? 'Yes. Every listing here is ready to occupy today.'
+        : ready.length ? `Yes: ${word(ready.length)} of the ${word(s.items.length)} listings here ${ready.length === 1 ? 'is' : 'are'} ready to occupy today, ${ready.length === 1 ? 'marked' : 'each marked'} &ldquo;Ready to occupy&rdquo; in the list above.`
+        : 'Not yet. Nothing here is ready to occupy today.',
+      later.length ? `${andList(later.map((l) => `${listLink(l)} completes in ${esc(completionOf(l))}`))}.` : '',
+    ].filter(Boolean);
+    q.push(['Can I move in straight away?', parts.join(' ')]);
+    const plans = s.items.filter((l) => l.payment);
+    if (plans.length) q.push(['Is there a payment plan?', `${plans.map((l) => `${listLink(l)}: ${esc(l.payment.map(([p, what, w]) => `${p} ${what.toLowerCase()} ${w}`).join(', '))}.`).join(' ')} For anything else, the terms are the seller&rsquo;s; ask us for them on the listing you want.`]);
+  }
+  q.push(['How do I arrange a viewing?', `Message us on WhatsApp or call ${BRAND.phone}, and tell us which listing you want to see. The form at the foot of this page opens WhatsApp with your details already written out.`]);
+  return q;
+}
+
+function searchTable(s) {
+  const priceHead = s.rent ? 'Rent' : 'Price';
+  return `<div class="ctable-wrap" data-reveal>
+        <table class="ctable">
+          <caption class="sr-only">${esc(cap(s.phrase))}: every layout, least expensive first</caption>
+          <thead><tr><th scope="col">Listing</th><th scope="col">Layout</th><th scope="col">Floor area</th><th scope="col">Status</th><th scope="col" class="is-num">${priceHead}</th></tr></thead>
+          <tbody>
+            ${s.homes.map((h) => `<tr>
+              <th scope="row" data-label="Listing"><a href="listing-${h.l.slug}.html">${esc(h.l.name)}</a>${s.group === 'area' ? '' : `<span>${esc(locLabel(h.l))}</span>`}</th>
+              <td data-label="Layout">${esc(layoutOf(h))}</td>
+              <td data-label="Floor area">${h.size ? esc(h.size) : '<span class="ctable-na">On request</span>'}</td>
+              <td data-label="Status">${esc(h.l.status)}</td>
+              <td data-label="${priceHead}" class="is-num">${esc(h.label)}</td>
+            </tr>`).join('\n            ')}
+          </tbody>
+        </table>
+      </div>`;
+}
+
+/* The links between search pages: every other live one, with its count. These and the
+   footer's list are how a crawler — and a buyer who landed on the wrong one — finds the rest. */
+const searchChips = (except = '') => LIVE_SEARCHES.filter((s) => s.file !== except).map((s) =>
+  `<li><a href="${s.file}" class="search-chip"><span>${esc(cap(s.phrase))}</span><span class="search-chip-n" aria-label="${plural(s.items.length, 'listing')}">${s.items.length}</span></a></li>`).join('\n          ');
+
+export function searchesBand() {
+  if (!LIVE_SEARCHES.length) return '';
+  return `<section class="searches" aria-labelledby="searches-title">
+        <div class="searches-inner">
+          <div class="searches-head">
+            <p class="guide-eyebrow">Popular searches</p>
+            <h2 class="guide-title" id="searches-title">Start from <strong>what you are after</strong></h2>
+          </div>
+          <ul class="search-chips" role="list">
+          ${searchChips()}
+          </ul>
+        </div>
+      </section>`;
+}
+
+function searchPage(s) {
+  const heading = s.heading ? `${esc(s.heading)} <strong>in ${esc(s.place)}</strong>` : phraseHeading(cap(s.phrase), s.place);
+  const copy = searchCopy(s);
+  const lo = s.homes[0];
+  const devs = s.items.filter(isDev).length;
+  const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&rsquo;/g, '\u2019').replace(/&amp;/g, '&');
+  const description = `${plain(copy[0])} ${s.group === 'area' ? `From ${kes(lo.price)}.` : ''} Compare every layout and price side by side, then book a viewing on WhatsApp.`.replace(/\s+/g, ' ').trim();
+  const wa = waLink(`Hello ${BRAND.name}, I'm looking at ${s.phrase.toLowerCase()} on your website. `);
+  const facts = [
+    ['Listings', `${s.items.length}${devs ? ` <small>(${devs} ${devs === 1 ? 'development' : 'developments'})</small>` : ''}`],
+    [s.rent ? 'Rent' : 'Prices', esc(priceSpan(s)).replace(' to ', ' &ndash; ')],
+    s.group === 'beds'
+      ? ['Areas', esc([...new Set(s.items.map(locLabel))].join(', '))]
+      : ['Bedrooms', esc(cap(bedPhrase(s.homes.map((h) => h.beds).filter((b) => b != null)).replace(/ bedroom$/, '')) || '—')],
+  ];
+  const trail = [['Home', 'index.html'], s.crumb, [cap(s.phrase), s.file]];
+  /* The head's photographs are the listings' own covers, each captioned with the listing it
+     belongs to and linking to it — never a picture standing in for an area. Distinct
+     photographs only: several listings share reel stills. */
+  const seenPic = new Set();
+  const pics = s.items.filter((l) => {
+    const k = l.images.cover.replace(/-(g|p)$/, '');
+    if (seenPic.has(k)) return false;
+    seenPic.add(k);
+    return true;
+  }).slice(0, 2);
+  const others = searchChips(s.file);
+  const body = `
+  <!-- ============ SEARCH HEAD ============ -->
+  <section class="shero" aria-labelledby="search-title">
+    <div class="shero-inner">
+      ${crumbNav(trail)}
+      <div class="shero-grid">
+      <div class="shero-main">
+      <h1 class="shero-title" id="search-title">${heading}</h1>
+      <div class="shero-copy">
+        ${copy.map((p) => `<p>${p}</p>`).join('\n        ')}
+      </div>
+      <dl class="shero-facts">
+        ${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('\n        ')}
+      </dl>
+      <div class="shero-actions">
+        <a href="contact.html?intent=viewing#enquire" class="btn-navy" data-enquire-open data-mode="viewing">${ICON.calendar}Book a viewing</a>
+        <a href="${wa}" target="_blank" rel="noopener" class="btn-line">${ICON.chat}Ask on WhatsApp</a>
+      </div>
+      </div>
+      <div class="shero-pics" data-count="${pics.length}">
+        ${pics.map((l) => { const im = img(l, l.images.cover); return `<a href="listing-${l.slug}.html" class="shero-pic">
+          <img src="${src(im, 800)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 34vw, 0px" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
+          <span class="shero-pic-cap"><strong>${esc(l.name)}</strong>${esc(l.price.label)}</span>
+        </a>`; }).join('\n        ')}
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THE LISTINGS ============ -->
+  <section class="bg-paper" aria-label="Listings">
+    <div class="mx-auto max-w-[1280px] px-6 pb-20 pt-4 lg:px-10 lg:pb-24">
+      <div class="dev-grid">
+        ${s.items.map((l, k) => propCard(l, k)).join('\n        ')}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SIDE BY SIDE ============ -->
+  <section id="compare" class="bg-limestone">
+    <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
+      <header class="res-head" data-reveal>
+        <p class="wel-eyebrow">Side by side</p>
+        <h2 class="wel-title">Every layout, <span>least expensive first</span></h2>
+        <p class="wel-lead">${s.homes.length} ${s.homes.length === 1 ? 'layout' : 'layouts'} across ${plural(s.items.length, 'listing')}. Development prices are the developer&rsquo;s current list prices; ask us what is still available on the floor you want.</p>
+      </header>
+      ${searchTable(s)}
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq" class="bg-paper">
+    <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
+      <div class="faq-wrap">
+        <div class="faq-aside" data-reveal>
+          <p class="wel-eyebrow">Good to know</p>
+          <h2 class="wel-title">Questions <span>buyers ask</span></h2>
+          <div class="faq-help">
+            <h3>Still have a question?</h3>
+            <p>Send it on WhatsApp, or call ${BRAND.phone}.</p>
+            <a href="${wa}" target="_blank" rel="noopener">Message us ${ICON.arrow}</a>
+          </div>
+        </div>
+        <div class="faq-list" data-faq>
+          ${faqHtml(searchFaq(s))}
+        </div>
+      </div>
+    </div>
+  </section>
+${others ? `
+  <!-- ============ OTHER SEARCHES ============ -->
+  <section class="searches" aria-labelledby="searches-title">
+    <div class="searches-inner">
+      <div class="searches-head">
+        <p class="guide-eyebrow">Keep looking</p>
+        <h2 class="guide-title" id="searches-title">Other <strong>searches</strong></h2>
+      </div>
+      <ul class="search-chips" role="list">
+          ${others}
+      </ul>
+    </div>
+  </section>
+` : ''}
+  ${leadForm({
+    heading: `Not quite <strong>the right one?</strong>`,
+    lead: 'Tell us the area, the size and the budget, and we will send what matches, including anything that is not on the site yet.',
+  })}
+`;
+  return pageShell({
+    title: `${titleCase(s.phrase)} from ${kes(lo.price)}${s.rent ? ' a Month' : ''} | ${BRAND.name}`,
+    description,
+    body,
+    current: 'properties',
+    path: s.file, image: s.items[0].images.cover, type: 'website',
+    ld: [
+      { '@context': 'https://schema.org', '@type': 'CollectionPage', name: cap(s.phrase), url: abs(s.file), description,
+        isPartOf: { '@type': 'WebSite', name: BRAND.name, url: abs() }, provider: { '@id': ORG_ID },
+        mainEntity: { '@type': 'ItemList', numberOfItems: s.items.length,
+          itemListElement: s.items.map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`listing-${l.slug}.html`), name: l.name })) } },
+      crumbs(trail),
+    ],
+  });
+}
+
 
 /* What sits under Developments, in two groups: [heading, rows]. The client asked for the areas
    — "Kilimani, Kileleshwa, Syokimau, Westlands" — so areas lead.
@@ -525,6 +991,12 @@ export function footer() {
           </div>
         </div>
       </div>
+      ${LIVE_SEARCHES.length ? `<nav class="foot-searches" aria-labelledby="foot-searches-title">
+        <h3 id="foot-searches-title" class="text-[12px] font-semibold uppercase tracking-[0.2em] text-white/60">Popular searches</h3>
+        <ul role="list">
+          ${LIVE_SEARCHES.map((x) => `<li><a href="${x.file}">${esc(cap(x.phrase))}</a></li>`).join('\n          ')}
+        </ul>
+      </nav>` : ''}
       <div class="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-7 text-center text-xs text-white/60 sm:flex-row sm:text-left">
         <p>&copy; <span id="year">2026</span> ${esc(BRAND.name)}. All rights reserved.</p>
         <p>${esc(BRAND.disclaimer)}</p>
@@ -704,31 +1176,6 @@ function unitRow(l, u, k) {
         </article>`;
 }
 
-function propertyRow(l) {
-  const f = [
-    ...(given(l.beds) ? [['Bedrooms', l.beds]] : []),
-    ...(given(l.baths) ? [['Bathrooms', l.baths]] : []),
-    ...(given(l.area) ? [[l.category === 'land' ? 'Plot size' : 'Floor area', `${l.area} ${l.areaUnit}`.trim()]] : []),
-    [l.purpose === 'rent' ? 'Rent' : 'Price', l.price.label],
-  ];
-  return `<article class="res-row" data-reveal>
-          <div class="res-copy">
-            <div class="res-badges">
-              <span class="res-badge">${esc(l.status)}</span><span class="res-badge res-badge-out">Ref ${esc(l.ref)}</span>
-            </div>
-            <h3 class="res-name">${esc(l.type)} in ${esc(locLabel(l))}</h3>
-            <div class="res-rule" aria-hidden="true"></div>
-            <div class="res-figs res-figs--grid">
-              ${f.map(([k, v]) => `<p class="res-fig"><span class="res-from">${k}</span><span class="res-amount res-amount--sm">${esc(v)}</span></p>`).join('\n              ')}
-            </div>
-            <div class="res-ctas">
-              <a href="contact.html?intent=viewing&amp;listing=${l.slug}#enquire" class="wel-cta res-cta" data-enquire-open data-mode="viewing" data-development="${esc(l.name)}">${ICON.calendar}Book a viewing</a>
-            </div>
-          </div>
-          ${gallery(l, l.images.gallery, 0, l.name, { caption: l.imagery || '' })}
-        </article>`;
-}
-
 function plansSection(l) {
   const plans = [];
   for (const u of l.units) {
@@ -851,7 +1298,6 @@ ${body}
 /* ---------- a listing page ---------- */
 export function listingPage(l) {
   const dev = isDev(l);
-  const hero = img(l, l.images.cover);
   const wa = waLink(`Hello, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
   const glance = dev ? [
     [ICON.pin, 'Location', l.address],
@@ -912,18 +1358,24 @@ export function listingPage(l) {
     </div>
   </section>` : '';
   const others = LISTINGS.filter((x) => x.slug !== l.slug && (x.kind === l.kind || x.location === l.location)).slice(0, 3);
-  const heroIm = l.images.hero ? img(l, l.images.hero) : hero;
+  const phrase = searchPhrase(l);
+  const photos = mosaic(l);
+  const related = searchesOf(l);
 
   const body = `
-  <!-- ============ LISTING HERO ============ -->
-  <section class="phero">
-    <img class="phero-img" src="${src(heroIm, 1600)}" srcset="${srcset(heroIm)}" sizes="100vw" width="${heroIm.w}" height="${heroIm.h}" alt="${esc(heroIm.alt)}" fetchpriority="high" />
-    <div class="phero-grade" aria-hidden="true"></div>
-    <div class="phero-inner">
-      <nav class="phero-crumb" aria-label="Breadcrumb"><a href="${dev ? 'developments.html' : 'properties.html'}">${dev ? 'Developments' : 'Properties'}</a> <span aria-hidden="true">/</span> <a href="properties.html?location=${l.location}">${esc(locLabel(l))}</a></nav>
-      <span class="phero-status"><i aria-hidden="true"></i>${esc(l.status)} &middot; ${esc(l.type)}</span>
-      <h1 class="phero-name">${esc(l.name)}</h1>
-      <p class="phero-loc">${ICON.pin}${esc(l.address)}</p>
+  <!-- ============ LISTING HEAD: the heading, then every photograph ============ -->
+  <section class="lhero" aria-labelledby="listing-title">
+    <div class="lhero-inner">
+      ${crumbNav(listingTrail(l))}
+      <div class="lhero-head">
+        <div>
+          <p class="lhero-status"><i aria-hidden="true"></i>${esc(l.status)}${isNamed(l) ? ` <span>${esc(l.name)}</span>` : ''}</p>
+          <h1 class="lhero-title" id="listing-title">${phraseHeading(phrase, locLabel(l))}</h1>
+          <p class="lhero-loc">${ICON.pin}${esc(l.address)}</p>
+        </div>
+        <p class="lhero-price"><span>${dev ? 'Prices' : l.purpose === 'rent' ? 'Rent' : 'Price'}</span>${esc(l.price.label)}</p>
+      </div>
+      ${photos.html}
     </div>
   </section>
 
@@ -970,19 +1422,20 @@ export function listingPage(l) {
     lead: 'Tell us what you are after and we will come back with what fits, including anything similar that is not on the site yet.',
   })}
 
-  <!-- ============ ${dev ? 'AVAILABILITY' : 'GALLERY'} ============ -->
+${dev ? `
+  <!-- ============ AVAILABILITY ============ -->
   <section id="homes" class="bg-paper">
     <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
       <header class="res-head" data-reveal>
-        <p class="wel-eyebrow">${dev ? (unitSum(l.units, 'available') != null ? 'Availability' : 'The homes') : 'The details'}</p>
-        <h2 class="wel-title">${dev ? `${numWord(l.units.length)} home ${l.units.length === 1 ? 'type' : 'types'}${unitSum(l.units, 'available') != null ? `, <span>${unitSum(l.units, 'available')} available</span>` : `<span>, side by side</span>`}` : `Photographs <span>and key facts</span>`}</h2>
-        <p class="wel-lead">${dev ? (unitSum(l.units, 'available') != null ? 'Availability is updated as units are reserved. Prices are the current list prices; ask for the price list for a specific floor.' : 'Prices are the developer\u2019s current list prices. Ask us what is still available on the floor you want.') : `Reference ${esc(l.ref)}. Book a viewing and we will confirm a time, usually the same day.`}</p>
+        <p class="wel-eyebrow">${unitSum(l.units, 'available') != null ? 'Availability' : 'The homes'}</p>
+        <h2 class="wel-title">${numWord(l.units.length)} home ${l.units.length === 1 ? 'type' : 'types'}${unitSum(l.units, 'available') != null ? `, <span>${unitSum(l.units, 'available')} available</span>` : `<span>, side by side</span>`}</h2>
+        <p class="wel-lead">${unitSum(l.units, 'available') != null ? 'Availability is updated as units are reserved. Prices are the current list prices; ask for the price list for a specific floor.' : 'Prices are the developer\u2019s current list prices. Ask us what is still available on the floor you want.'}</p>
       </header>
       <div class="res-rows">
-        ${dev ? l.units.map((u, k) => unitRow(l, u, k)).join('\n        ') : propertyRow(l)}
+        ${l.units.map((u, k) => unitRow(l, u, k)).join('\n        ')}
       </div>
     </div>
-  </section>
+  </section>` : ''}
 ${dev ? plansSection(l) + (l.construction ? constructionSection(l) : '') : ''}${amen}${pay}${near}
   <!-- ============ FAQ ============ -->
   <section id="faq" class="bg-limestone">
@@ -1017,14 +1470,20 @@ ${dev ? plansSection(l) + (l.construction ? constructionSection(l) : '') : ''}${
       <div class="dev-grid mt-12">
         ${others.map((x, k) => propCard(x, k)).join('\n        ')}
       </div>
+      ${related.length ? `<div class="more-searches" data-reveal>
+        <h3>Search for more like this</h3>
+        <ul class="search-chips" role="list">
+          ${related.map((x) => `<li><a href="${x.file}" class="search-chip"><span>${esc(cap(x.phrase))}</span><span class="search-chip-n" aria-label="${plural(x.items.length, 'listing')}">${x.items.length}</span></a></li>`).join('\n          ')}
+        </ul>
+      </div>` : ''}
       <p class="ref-note">${ICON.info}<span>${esc(BRAND.disclaimer)} Reference ${esc(l.ref)}.</span></p>
     </div>
   </section>
 `;
   return pageShell({
-    title: `${l.name}, ${locLabel(l)} — ${l.price.label} | ${BRAND.name}`,
-    description: `${l.intro} ${l.type} ${l.purpose === 'rent' ? 'to let' : 'for sale'} in ${locLabel(l)}, ${LOCATIONS[l.location].city}.`,
-    preload: `<link rel="preload" as="image" fetchpriority="high" imagesizes="100vw" imagesrcset="${srcset(heroIm)}" />`,
+    title: listingTitle(l),
+    description: `${phrase}, ${l.price.label.replace(/^From /, 'from ')}. ${l.intro}`,
+    preload: `<link rel="preload" as="image" fetchpriority="high" imagesizes="(min-width:1024px) 50vw, 100vw" imagesrcset="${srcset(photos.lead)}" />`,
     body,
     current: dev ? 'developments' : 'properties',
     path: `listing-${l.slug}.html`, image: l.images.cover, type: 'article', ld: listingLd(l),
@@ -1359,6 +1818,13 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   }
   for (const l of LISTINGS) writeFileSync(`listing-${l.slug}.html`, withAvif(listingPage(l)));
   console.log(`wrote ${LISTINGS.length} listing pages`);
+  // search pages: written while enough listings answer them, deleted the day they do not
+  const wantSearch = new Set(LIVE_SEARCHES.map((x) => x.file));
+  for (const f of readdirSync('.')) {
+    if (SEARCH_FILE_RE.test(f) && !wantSearch.has(f)) { unlinkSync(f); console.log('removed', f); }
+  }
+  for (const x of LIVE_SEARCHES) writeFileSync(x.file, withAvif(searchPage(x)));
+  console.log(`wrote ${LIVE_SEARCHES.length} search pages; not written (too few listings): ${SEARCHES.filter((x) => !x.live).map((x) => `${x.file} (${x.items.length})`).join(', ')}`);
 
   const hero = LISTINGS.find((l) => l.images.hero) || DEVELOPMENTS[0];
   const pageKey = { 'index.html': 'home', 'properties.html': 'properties', 'developments.html': 'developments', 'contact.html': 'contact' };
@@ -1401,6 +1867,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
     lead: 'Not seeing it? Tell us the area, the size and the budget, and we will send what matches.',
   }) + '\n      ');
   inject('properties.html', 'guide', '\n      ' + marketGuide() + '\n      ');
+  inject('properties.html', 'searches', '\n      ' + searchesBand() + '\n      ');
   inject('developments.html', 'dev-showcase', '\n' + DEVELOPMENTS.map(devShowcase).join('\n\n        ') + '\n');
   inject('contact.html', 'listing-options', '\n                  ' + LISTINGS.map((l) => `<option value="${l.slug}">${esc(l.name)} (${esc(locLabel(l))})</option>`).join('\n                  ') + '\n                  ');
   inject('contact.html', 'location-cards', '\n' + locationCards() + '\n');
@@ -1416,6 +1883,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   const urls = [
     ['index.html', '1.0', 'weekly'], ['properties.html', '0.9', 'daily'], ['developments.html', '0.9', 'weekly'],
     ['contact.html', '0.6', 'monthly'],
+    ...LIVE_SEARCHES.map((x) => [x.file, '0.8', 'weekly']),
     ...LISTINGS.map((l) => [`listing-${l.slug}.html`, '0.8', 'weekly']),
   ];
   writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

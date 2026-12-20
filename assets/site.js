@@ -1136,7 +1136,7 @@
       if (!item) return;
       imgEl.src = item.src;
       imgEl.alt = item.alt || '';
-      countEl.textContent = `${index + 1} / ${items.length}`;
+      countEl.textContent = `${index + 1} / ${items.length}${item.note ? ` \u00b7 ${item.note}` : ''}`;
       const multiple = items.length > 1;
       wrap.querySelectorAll('.lbox-arrow').forEach((a) => (a.hidden = !multiple));
     };
@@ -1193,6 +1193,15 @@
       wrap.querySelectorAll('[data-lbox-close]').forEach((b) => b.addEventListener('click', close));
       wrap.querySelector('[data-lbox-prev]').addEventListener('click', () => step(-1));
       wrap.querySelector('[data-lbox-next]').addEventListener('click', () => step(1));
+
+      /* swipe on a phone: a mostly-sideways drag of 40px or more steps one image */
+      const stage = wrap.querySelector('.lbox-stage');
+      let sx = 0, sy = 0;
+      stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+      }, { passive: true });
 
       document.addEventListener('keydown', (e) => {
         if (!wrap || wrap.hidden) return;
@@ -1361,6 +1370,29 @@
       return { src: img ? img.src : '', alt: img ? img.alt : '' };
     });
     shots.forEach((b, i) => b.addEventListener('click', () => lightbox.open(list, i, b)));
+  });
+
+  /* Listing photographs (the head of every listing page). Every photograph is in the markup;
+     each tile, and "View all", opens the lightbox on the full list at the largest size. On a
+     phone the strip scrolls sideways and the counter follows the photograph in view. */
+  document.querySelectorAll('[data-mosaic]').forEach((root) => {
+    const tiles = Array.from(root.querySelectorAll('.lmosaic-tile'));
+    const list = tiles.map((t) => {
+      const img = t.querySelector('img');
+      return { src: t.dataset.full || (img ? img.currentSrc || img.src : ''), alt: img ? img.alt : '', note: root.dataset.imagery || '' };
+    });
+    root.querySelectorAll('[data-mosaic-open]').forEach((b) =>
+      b.addEventListener('click', () => lightbox.open(list, Number(b.dataset.mosaicOpen) || 0, b)));
+    const strip = root.querySelector('[data-mosaic-strip]');
+    const count = root.querySelector('[data-mosaic-count]');
+    if (strip && count && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) count.textContent = `${tiles.indexOf(en.target) + 1} / ${tiles.length}`;
+        });
+      }, { root: strip, threshold: 0.6 });
+      tiles.forEach((t) => io.observe(t));
+    }
   });
 
   /* Location map — gentle parallax on the aerial image as it scrolls through
