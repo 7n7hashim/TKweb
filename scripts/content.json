@@ -300,6 +300,118 @@
    "status": "off-plan",
    "tenure": "Sale",
    "type": "Apartment"
+  },
+  {
+   "about": [
+    "Own a 4 bedroom Apartment plus DSQ near Marina Heights Parklands from USD 140,000. It is set along 3rd Avenue in one of Parklands’ quiet, well established residential pockets. This is an off plan simplex apartment with a completion timeline of Q4 2028, ideal if you want space, comfort, and a solid long term hold in a prime address.",
+    "What makes this place really easy to like is how practical it is. For the size you’re getting, the price is affordable compared to  today’s Parklands market, especially for a full 4 bedroom home. The DSQ is properly thought out, which is great if you need staff space or a flexible extra room. And location wise, you’re right near Marina Heights, meaning Westlands, Aga Khan Hospital, schools, and shopping are all just minutes away, without dealing with constant traffic or noise.",
+    "Inside the Apartment",
+    "Well laid out 4 bedroom simplex with generous living and dining space",
+    "Ensuite Bedroom for privacy",
+    "Separate DSQ with its own access",
+    "Large windows that bring in natural light and keep the house feeling airy",
+    "Modern kitchen finished with clean, practical fittings",
+    "Smart access control for everyday security",
+    "Lifestyle and Building Amenities",
+    "Welcoming lobby with concierge services",
+    "Fully equipped residents gym",
+    "Children play area",
+    "Social hall for family gatherings and private events",
+    "Manned gatehouse, electric fence, and 24 hour CCTV",
+    "Borehole and full backup generator",
+    "High speed lifts",
+    "Ample parking for residents and visitors",
+    "Apartment Price",
+    "4 Bedroom plus DSQ Simplex (223 sqm) – From USD 140,000 (Kes 18,060,000)",
+    "Social Amenities",
+    "Marina Heights Parklands just a short walk or drive away",
+    "3rd Avenue Parklands within walking distance",
+    "Westlands CBD under 5 minutes drive",
+    "Aga Khan Hospital around 6 minutes",
+    "Major shopping malls, schools, and offices within close reach",
+    "Book a Site Visit",
+    "If you’ve been looking for a 4 bedroom plus DSQ near Marina Heights Parklands that actually feels like a home and not a squeezed investment unit, this one is worth a closer look. Reach out for floor plans, availability, and a private appointment before prices move closer to completion.",
+    "WhatsApp to book a free site visit. 0725880133"
+   ],
+   "address": "3rd parklands avaenue",
+   "alt": {
+    "4-bedrooms-simplex-apartment-in-parklands-sultana-residency-": "entry porch"
+   },
+   "area": "223",
+   "areaUnit": "m²",
+   "baths": "5",
+   "beds": "4",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "4",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "5",
+     "",
+     "bathrooms"
+    ],
+    [
+     "223",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": false,
+   "features": [
+    "generous living and dining space",
+    "Ensuite Bedroom for privacy",
+    "Separate DSQ with its own access",
+    "Large windows that bring in natural light and keep the house feeling airy",
+    "Modern kitchen finished with clean, practical fittings",
+    "Smart access control for everyday security",
+    "Lifestyle and Building Amenities",
+    "Welcoming lobby with concierge services",
+    "Fully equipped residents gym",
+    "Children play area",
+    "Social hall for family gatherings and private events",
+    "Manned gatehouse, electric fence, and 24 hour CCTV",
+    "Borehole and full backup generator",
+    "High speed lifts",
+    "Ample parking for residents and visitors"
+   ],
+   "headline": [
+    "4 bedrooms simplex apartment in parklands",
+    "in Parklands."
+   ],
+   "images": {
+    "cover": "4-bedrooms-simplex-apartment-in-parklands-sultana-residency-",
+    "gallery": [
+     "4-bedrooms-simplex-apartment-in-parklands-sultana-residency-"
+    ]
+   },
+   "intro": "4 Bedroom Apartment Plus DSQ  to buy Near Marina Heights Parklands, Nairobi",
+   "kind": "property",
+   "location": "parklands",
+   "name": "4 bedrooms simplex apartment in parklands- Sultana Residency",
+   "nearby": [],
+   "price": {
+    "label": "KES 18.06M",
+    "note": "asking price",
+    "num": "18.06",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-84338",
+   "slug": "4-bedrooms-simplex-apartment-in-parklands-sultana-residency",
+   "status": "0ff-plan",
+   "tenure": "Sale",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "4 bedrooms",
+     "price": "KES 18.06M",
+     "size": "223"
+    }
+   ]
   }
  ],
  "listings": {},
