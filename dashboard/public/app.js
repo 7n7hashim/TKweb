@@ -54,8 +54,23 @@
   async function load() {
     data = await api('/listings');
     renderList();
-    if (current) renderOne(current); else $('[data-pane]').innerHTML = '<p class="empty">Choose a property on the left.</p>';
+    if (current) renderOne(current); else $('[data-pane]').innerHTML = '<p class="empty">Choose a property from the list.</p>';
   }
+
+  /* ON A PHONE THE LIST SITS ABOVE THE PANE. The layout is one column below 900px, so the pane
+     starts under every listing — 2,100px down with 19 of them — and tapping "Add a property"
+     or a listing changed nothing the client could see. He reported the button as dead
+     (2026-12-21). So a tap that opens something in the pane also scrolls to it, clear of the
+     sticky bar, and the pane carries a way back to the list. Desktop shows both side by side
+     and is left alone. */
+  const stacked = () => !window.matchMedia('(min-width: 900px)').matches;
+  function scrollClear(el) {
+    const bar = $('.bar');
+    const top = el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+  }
+  function revealPane() { if (stacked()) scrollClear($('[data-pane]')); }
+  const BACK = '<button type="button" class="back-btn" data-back>All properties</button>';
 
   function renderList() {
     const drafts = data.listings.filter((l) => l.draft).length;
@@ -94,7 +109,7 @@
     for (const r of ['cover', 'portrait', 'hero']) if (l.images && l.images[r]) assigned.push([l.images[r], roles[r]]);
     for (const k of gallery) assigned.push([k, 'In the gallery']);
 
-    $('[data-pane]').innerHTML = `
+    $('[data-pane]').innerHTML = `${BACK}
       <div class="head">
         <div>
           <h2>${esc(l.name)}</h2>
@@ -283,7 +298,7 @@ ${l.units ? `
       }
       if (b.hasAttribute('data-delete')) {
         if (!confirm(`Delete "${l.name}" completely? This one was created here, so it is gone for good — not just hidden.`)) return;
-        try { await api('/listing/delete', { slug: l.slug }); markDirty(l.slug); current = null; toast('Deleted.'); await load(); $('[data-pane]').innerHTML = '<p class="empty">Choose a property on the left.</p>'; }
+        try { await api('/listing/delete', { slug: l.slug }); markDirty(l.slug); current = null; toast('Deleted.'); await load(); $('[data-pane]').innerHTML = '<p class="empty">Choose a property from the list.</p>'; }
         catch (ex) { toast(ex.message, 'bad'); }
       }
       if (b.hasAttribute('data-hide')) {
@@ -374,7 +389,7 @@ ${l.units ? `
     current = null;
     renderList();
     const o = data.options || { locations: [], types: [] };
-    $('[data-pane]').innerHTML = `
+    $('[data-pane]').innerHTML = `${BACK}
       <div class="head">
         <div>
           <h2>Add a property</h2>
@@ -468,7 +483,7 @@ ${l.units ? `
 
     const pane = $('[data-pane]');
     pane.querySelector('[data-cancel]').addEventListener('click', () => {
-      $('[data-pane]').innerHTML = '<p class="empty">Choose a property on the left.</p>';
+      $('[data-pane]').innerHTML = '<p class="empty">Choose a property from the list.</p>';
     });
     const purposeSel = pane.querySelector('[data-purpose-select]');
     const termField = pane.querySelector('[data-term-field]');
@@ -506,6 +521,7 @@ ${l.units ? `
         toast('Created. Add a photograph and it goes on the website.');
         await load();
         renderOne(r.slug);
+        revealPane();
       } catch (ex) {
         toast(ex.message, 'bad');
       } finally {
@@ -516,12 +532,17 @@ ${l.units ? `
     });
   }
 
-  $('[data-new]').addEventListener('click', renderNew);
+  $('[data-new]').addEventListener('click', () => { renderNew(); revealPane(); });
+  $('[data-pane]').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-back]')) return;
+    const on = current && $(`[data-list] [data-open="${CSS.escape(current)}"]`);
+    scrollClear(on || $('.side'));
+  });
 
   /* ---------- list navigation ---------- */
   $('[data-list]').addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.open) return renderOne(b.dataset.open);
+    if (b.dataset.open) { const r = renderOne(b.dataset.open); revealPane(); return r; }
     if (b.dataset.show) {
       try { await api('/listing/visibility', { slug: b.dataset.show, hidden: false }); markDirty(b.dataset.show); toast('Back on the website once you Publish.'); await load(); }
       catch (ex) { toast(ex.message, 'bad'); }
