@@ -1,4 +1,37 @@
 {
+ "embassy-residences-parklands-1-2-bedroom-apartments-for-sale": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 266,
+  "w": 399,
+  "widths": [
+   399
+  ]
+ },
+ "embassy-residences-parklands-1-2-bedroom-apartments-for-sale-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 340,
+  "w": 399,
+  "widths": [
+   399
+  ]
+ },
+ "embassy-residences-parklands-1-2-bedroom-apartments-for-sale-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "embassy-residences-parklands-1-2-bedroom-apartments-for-sale-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "embassy-residences-parklands-1-2-bedroom-apartments-for-sale-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 499,
+  "w": 399,
+  "widths": [
+   399
+  ]
+ },
  "gemini-397739": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
@@ -108,6 +141,276 @@
   "widths": [
    480,
    800
+  ]
+ },
+ "muthangari-residency-wp-listing-06459f3c420d82301f869ebbb072": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-06459f3c420d82301f869ebbb072-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-06459f3c420d82301f869ebbb072-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "muthangari-residency-wp-listing-06459f3c420d82301f869ebbb072-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "muthangari-residency-wp-listing-06459f3c420d82301f869ebbb072-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
+  ]
+ },
+ "muthangari-residency-wp-listing-11dec0aff73fcbe4eccd16334eb4": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-11dec0aff73fcbe4eccd16334eb4-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-11dec0aff73fcbe4eccd16334eb4-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "muthangari-residency-wp-listing-11dec0aff73fcbe4eccd16334eb4-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "muthangari-residency-wp-listing-11dec0aff73fcbe4eccd16334eb4-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
+  ]
+ },
+ "muthangari-residency-wp-listing-239870bcb633e8265e0a96c729e2": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-239870bcb633e8265e0a96c729e2-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-239870bcb633e8265e0a96c729e2-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "muthangari-residency-wp-listing-239870bcb633e8265e0a96c729e2-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "muthangari-residency-wp-listing-239870bcb633e8265e0a96c729e2-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
+  ]
+ },
+ "muthangari-residency-wp-listing-6fbdcec0f601bb233b18f362c97f": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-6fbdcec0f601bb233b18f362c97f-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-6fbdcec0f601bb233b18f362c97f-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "muthangari-residency-wp-listing-6fbdcec0f601bb233b18f362c97f-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "muthangari-residency-wp-listing-6fbdcec0f601bb233b18f362c97f-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
+  ]
+ },
+ "muthangari-residency-wp-listing-8514e126bb82f39d4b6cbfbcb608": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 720,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "muthangari-residency-wp-listing-8514e126bb82f39d4b6cbfbcb608-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "muthangari-residency-wp-listing-8514e126bb82f39d4b6cbfbcb608-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "muthangari-residency-wp-listing-8514e126bb82f39d4b6cbfbcb608-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "muthangari-residency-wp-listing-8514e126bb82f39d4b6cbfbcb608-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "muthangari-residency-wp-listing-ad288520b3b3452f05a5322b5a54": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-ad288520b3b3452f05a5322b5a54-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-ad288520b3b3452f05a5322b5a54-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "muthangari-residency-wp-listing-ad288520b3b3452f05a5322b5a54-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "muthangari-residency-wp-listing-ad288520b3b3452f05a5322b5a54-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
+  ]
+ },
+ "muthangari-residency-wp-listing-da63e46d6973640ed0e4f201feb2": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 720,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "muthangari-residency-wp-listing-da63e46d6973640ed0e4f201feb2-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "muthangari-residency-wp-listing-da63e46d6973640ed0e4f201feb2-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "muthangari-residency-wp-listing-da63e46d6973640ed0e4f201feb2-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "muthangari-residency-wp-listing-da63e46d6973640ed0e4f201feb2-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "muthangari-residency-wp-listing-df0b137299d12300e9a7067b67f4": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-df0b137299d12300e9a7067b67f4-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "muthangari-residency-wp-listing-df0b137299d12300e9a7067b67f4-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "muthangari-residency-wp-listing-df0b137299d12300e9a7067b67f4-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "muthangari-residency-wp-listing-df0b137299d12300e9a7067b67f4-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
   ]
  },
  "pinecrest-2furnished-2-bedroom-apartments-at-pinecrest-view-": {

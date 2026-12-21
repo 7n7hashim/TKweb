@@ -177,6 +177,26 @@ listing, so the site carries exactly that:
   enquiry modal, so the two cannot describe a band differently; blank fields are left out.
   **Still nothing is stored** — no server, no database, no lead list. The form says so.
 
+## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
+- He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
+  of 21 to choose from. **`LOCATIONS` now holds all 21** (Riverside, Kitisuru, Loresho, Gigiri,
+  Runda, Valley Arcade, Ngong Road, Mombasa Road, Ruiru, Ngong, plus Nyali, Mtwapa and Vipingo
+  under a new `coast` region), and `LOCATION_KEYS` in core.mjs matches it, A–Z. The form
+  preselects Westlands, so an untouched menu files a listing where the old default did.
+- **That makes LOCATIONS "where a listing can be filed", not "where there is stock"**, so the
+  search filters (properties.html, the homepage band) now offer **only areas with a listing**
+  (`locationOptions()`), dropping Lavington, Upper Hill and Karen, which had been dead ends
+  since launch. The enquiry form passes `{ all: true }`: asking for Runda is fair before
+  anything is listed there. An area appears in the filters on the Publish that gives it a
+  listing.
+- `AREAS` (the "Where we work" band and the footer) is unchanged, because it is his coverage
+  claim and this list was a menu of options. The homepage "Areas" figure now counts AREAS and
+  links to `#areas` on that band. It used to count LOCATIONS and point at a `contact.html#areas`
+  that does not exist.
+- The footer printed AREAS once per region; it now prints one Nairobi block.
+- The blurbs for the 13 new areas are plain geography written by us (as the first eight were).
+  They appear only on a listing page in that area.
+
 ## Letting term — short (BnB) vs long (client's ask, 2026-12-08)
 - A listing with `purpose: 'rent'` carries **`term: 'short' | 'long'`**; sales carry none. The
   properties page shows a second pill row (`.filter-term`, `[data-term-row]`) **only while "To

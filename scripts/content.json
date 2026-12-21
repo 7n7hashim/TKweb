@@ -157,6 +157,125 @@
    "tenure": "Rental",
    "term": "long",
    "type": "Apartment"
+  },
+  {
+   "about": [],
+   "address": "muthangari drive",
+   "alt": {},
+   "area": "140",
+   "areaUnit": "m²",
+   "baths": "2",
+   "beds": "2",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "2",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "2",
+     "",
+     "bathrooms"
+    ],
+    [
+     "140",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Muthangari Residency",
+    "in Lavington."
+   ],
+   "images": {
+    "cover": "muthangari-residency-wp-listing-6fbdcec0f601bb233b18f362c97f",
+    "gallery": [
+     "muthangari-residency-wp-listing-11dec0aff73fcbe4eccd16334eb4-g",
+     "muthangari-residency-wp-listing-06459f3c420d82301f869ebbb072-g",
+     "muthangari-residency-wp-listing-8514e126bb82f39d4b6cbfbcb608-g",
+     "muthangari-residency-wp-listing-239870bcb633e8265e0a96c729e2-g",
+     "muthangari-residency-wp-listing-ad288520b3b3452f05a5322b5a54-g",
+     "muthangari-residency-wp-listing-da63e46d6973640ed0e4f201feb2-g",
+     "muthangari-residency-wp-listing-df0b137299d12300e9a7067b67f4-g"
+    ]
+   },
+   "intro": "2 & 3 BEDROOM APARTMENTS FOR RENT IN LAVINGTON",
+   "kind": "property",
+   "location": "lavington",
+   "name": "Muthangari Residency",
+   "nearby": [],
+   "price": {
+    "label": "KES 120K a month",
+    "note": "a month",
+    "num": "120",
+    "unit": "K"
+   },
+   "purpose": "rent",
+   "ref": "EP-01405",
+   "slug": "muthangari-residency",
+   "status": "to let",
+   "tenure": "Rental",
+   "term": "long",
+   "type": "Apartment"
+  },
+  {
+   "about": [],
+   "address": "ring road",
+   "alt": {},
+   "area": "",
+   "areaUnit": "m²",
+   "baths": "2",
+   "beds": "2",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "2",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "2",
+     "",
+     "bathrooms"
+    ],
+    [
+     "—",
+     "",
+     "area on request"
+    ]
+   ],
+   "featured": false,
+   "features": [],
+   "headline": [
+    "Embassy Residences Parklands | 1 & 2 Bedroom Apartments for Sale",
+    "in Parklands."
+   ],
+   "images": {
+    "cover": "embassy-residences-parklands-1-2-bedroom-apartments-for-sale",
+    "gallery": []
+   },
+   "intro": "Discover 1 and 2 bedroom apartments for sale at Embassy Residences, Ring Road Parklands, Nairobi. Prices from KES 8.16M. Explore layouts, amenities and location.",
+   "kind": "property",
+   "location": "parklands",
+   "name": "Embassy Residences Parklands | 1 & 2 Bedroom Apartments for Sale",
+   "nearby": [],
+   "price": {
+    "label": "KES 8.6M",
+    "note": "asking price",
+    "num": "8.6",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-55073",
+   "slug": "embassy-residences-parklands-1-2-bedroom-apartments-for-sale",
+   "status": "off-plan",
+   "tenure": "Sale",
+   "type": "Apartment"
   }
  ],
  "listings": {},

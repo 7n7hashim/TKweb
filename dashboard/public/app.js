@@ -350,7 +350,7 @@
             <small>As it should read on the card and the page heading.</small>
           </label>
           <label class="field"><span>Where it is</span>
-            <select data-n="location">${o.locations.map((k) => `<option value="${k}">${esc(LOC_LABEL(k))}</option>`).join('')}</select>
+            <select data-n="location">${o.locations.map((k) => `<option value="${k}"${k === 'westlands' ? ' selected' : ''}>${esc(LOC_LABEL(k))}</option>`).join('')}</select>
           </label>
         </div>
         <div class="grid three" style="margin-top:14px">
