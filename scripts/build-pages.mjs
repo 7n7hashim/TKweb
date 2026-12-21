@@ -653,6 +653,12 @@ function gallery(l, names, start, label, { caption = '' } = {}) {
      log, and keep going. A gallery with NOTHING usable still throws — that is a broken
      listing, not a missing picture. Duplicates are dropped too: the same Publish listed one
      photograph twice, which would have shown as two identical slides. */
+  /* A listing created in the dashboard with ONE photograph has that photograph as its cover
+     and an empty gallery — the first upload becomes the cover, only later ones join the
+     gallery. On 2026-12-21 the client published exactly that and the throw below refused to
+     build the whole site, so his listing never went live. An empty gallery is a real state,
+     not a broken one: show the cover as the only frame. */
+  if (!names.length && l.images && l.images.cover) names = [l.images.cover];
   const seen = new Set();
   const usable = names.filter((n) => {
     if (seen.has(n)) { console.warn(`  ! ${l.slug}: gallery lists "${n}" twice — showing it once`); return false; }
