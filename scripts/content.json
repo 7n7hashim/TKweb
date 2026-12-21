@@ -412,6 +412,153 @@
      "size": "223"
     }
    ]
+  },
+  {
+   "about": [
+    "Palm Court Estate is located in Mugutha, Ruiru, Kiambu County, offering spacious 5-bedroom all-ensuite villas for sale at KSh 27.5 million.",
+    "The development is a gated residential estate designed for family living, with 34 executive villas, private rooftop terraces and shared lifestyle facilities including a clubhouse and swimming pool. The official project site identifies the homes as five-bedroom, all-ensuite villas within a guarded community near Spur Mall and Thika Superhighway.",
+    "Available Villas and Price",
+    "5-Bedroom All-Ensuite Villa",
+    "Price: KSh 27.5 million",
+    "5 bedrooms",
+    "All bedrooms ensuite",
+    "Approximate size: 280 sqm",
+    "Spacious family layout",
+    "Rooftop terrace",
+    "Modern kitchen",
+    "Private outdoor areas",
+    "Parking",
+    "A secondary listing describes Palm Court as a 5-bedroom, 5-bathroom villa of approximately 280 sqm in Mugutha.",
+    "House Features",
+    "5 spacious bedrooms",
+    "All bedrooms ensuite",
+    "Large living room",
+    "Separate dining area",
+    "Modern kitchen",
+    "Family-friendly layout",
+    "Large windows for natural lighting",
+    "Built-in wardrobes",
+    "Modern bathrooms",
+    "Rooftop terrace",
+    "Private outdoor space",
+    "Contemporary finishes",
+    "Multiple parking spaces",
+    "Development Amenities",
+    "🏊 Residents’ swimming pool",
+    "🏠 Clubhouse",
+    "🌳 Landscaped communal areas",
+    "🌇 Private rooftop terraces",
+    "🧸 Family-friendly estate environment",
+    "🅿️ Resident parking",
+    "🔐 Controlled gated entrance",
+    "🛡️ Guarded residential community",
+    "The developer specifically highlights the clubhouse, swimming pool, rooftop terraces and gated security as key features of the estate.",
+    "Low-Density Gated Community",
+    "Palm Court Estate comprises only 34 villas, providing a more private residential setting compared with larger high-density developments.",
+    "The estate is planned around a single controlled community with landscaped streets, shared facilities and larger family homes.",
+    "Prime Mugutha, Ruiru Location",
+    "Palm Court Estate is located in Mugutha, Ruiru, with convenient access to Thika Superhighway and Ruiru’s main residential and commercial areas.",
+    "Nearby destinations include:",
+    "Spur Mall",
+    "Thika Superhighway",
+    "Ruiru Town",
+    "Mugutha",
+    "Kamakis",
+    "Schools",
+    "Hospitals",
+    "Shopping centres",
+    "Restaurants",
+    "Nairobi CBD",
+    "The official developer site places the project near Spur Mall, off Thika Superhighway in Ruiru, Kiambu County.",
+    "Palm Court Estate is suitable for families looking for a large 5-bedroom home in Ruiru with all-ensuite bedrooms, rooftop space and access to shared recreational facilities within a gated community.",
+    "Arrange a viewing, 0725880133",
+    "Prices and availability are subject to change."
+   ],
+   "address": "ruiru, Nairobi",
+   "alt": {},
+   "area": "280",
+   "areaUnit": "m²",
+   "baths": "4",
+   "beds": "5",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "5",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "4",
+     "",
+     "bathrooms"
+    ],
+    [
+     "280",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": false,
+   "features": [
+    "🏊 Residents’ swimming pool",
+    "🏠 Clubhouse",
+    "🌳 Landscaped communal areas",
+    "🌇 Private rooftop terraces",
+    "🧸 Family-friendly estate environment",
+    "🅿️ Resident parking",
+    "🔐 Controlled gated entrance",
+    "🛡️ Guarded residential communi"
+   ],
+   "headline": [
+    "Palm Court",
+    "in Ruiru."
+   ],
+   "images": {
+    "cover": "palm-court-ruiru-mugutha-palm-court-estate-1-1024x7682",
+    "gallery": [
+     "palm-court-ruiru-mugutha-palm-court-estate-2-1024x7683-g",
+     "palm-court-ruiru-mugutha-palm-court-estate-4-1024x7684-g",
+     "palm-court-ruiru-mugutha-palm-court-estate-5-1024x7685-g",
+     "palm-court-ruiru-mugutha-palm-court-estate-mugutha-1-1024x76-g",
+     "palm-court-ruiru-mugutha-palm-court-estate-mugutha-3-g",
+     "palm-court-ruiru-mugutha-palm-court-estate-mugutha-27-g",
+     "palm-court-ruiru-mugutha-palm-court-estate-mugutha-48-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-22-1024x76819-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-26-1024x76820-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-29-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-310-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-411-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-612-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-1613-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-1714-g",
+     "palm-court-ruiru-mugutha-palm-court-mugotha-1815-g"
+    ]
+   },
+   "intro": "Palm Court Estate 5-Bedroom Villas for Sale in Mugutha, Ruiru",
+   "kind": "property",
+   "location": "ruiru",
+   "name": "Palm Court- RUIRU MUGUTHA",
+   "nearby": [],
+   "price": {
+    "label": "KES 27.5M",
+    "note": "asking price",
+    "num": "27.5",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-85351",
+   "slug": "palm-court-ruiru-mugutha",
+   "status": "Ready",
+   "tenure": "Sale",
+   "type": "Villa",
+   "units": [
+    {
+     "name": "5bedrooms plus dsq",
+     "price": "KES 27.5M",
+     "size": "280"
+    }
+   ]
   }
  ],
  "listings": {},
