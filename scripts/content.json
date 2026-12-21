@@ -159,18 +159,21 @@
    "type": "Apartment"
   },
   {
-   "about": [],
-   "address": "muthangari drive",
+   "about": [
+    "Enjoy spacious, modern living in the serene and leafy neighbourhood of Lavington. Muthangari Residency offers elegantly designed apartments in a secure, low-density development.",
+    "Conveniently located close to shopping centres, restaurants and other lifestyle amenities."
+   ],
+   "address": "Muthangari Drive, Lavington",
    "alt": {},
-   "area": "140",
-   "areaUnit": "m²",
+   "area": "1,335–1,940",
+   "areaUnit": "sqft",
    "baths": "2",
-   "beds": "2",
+   "beds": "2–3",
    "category": "residential",
    "createdInDashboard": true,
    "facts": [
     [
-     "2",
+     "2–3",
      "BR",
      "bedrooms"
     ],
@@ -180,13 +183,22 @@
      "bathrooms"
     ],
     [
-     "140",
+     "1,335–1,940",
      "",
-     "m²"
+     "sqft"
     ]
    ],
    "featured": true,
-   "features": [],
+   "features": [
+    "Full backup generator",
+    "Borehole and underground water storage",
+    "Solar water heating",
+    "Two high-speed lifts",
+    "Ample basement parking",
+    "Children's play area",
+    "DSTV and internet connectivity",
+    "Secure and tranquil environment"
+   ],
    "headline": [
     "Muthangari Residency",
     "in Lavington."
@@ -203,13 +215,13 @@
      "muthangari-residency-wp-listing-df0b137299d12300e9a7067b67f4-g"
     ]
    },
-   "intro": "2 & 3 BEDROOM APARTMENTS FOR RENT IN LAVINGTON",
+   "intro": "2 & 3 bedroom apartments for rent in Lavington.",
    "kind": "property",
    "location": "lavington",
    "name": "Muthangari Residency",
    "nearby": [],
    "price": {
-    "label": "KES 120K a month",
+    "label": "From KES 120K a month",
     "note": "a month",
     "num": "120",
     "unit": "K"
@@ -220,7 +232,19 @@
    "status": "to let",
    "tenure": "Rental",
    "term": "long",
-   "type": "Apartment"
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "2 bedroom, all en-suite",
+     "price": "KES 120K a month",
+     "size": "1,335 sqft"
+    },
+    {
+     "name": "3 bedroom + DSQ, all en-suite",
+     "price": "KES 150K a month",
+     "size": "1,940 sqft"
+    }
+   ]
   },
   {
    "about": [],

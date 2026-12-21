@@ -177,6 +177,33 @@ listing, so the site carries exactly that:
   enquiry modal, so the two cannot describe a band differently; blank fields are left out.
   **Still nothing is stored** — no server, no database, no lead list. The form says so.
 
+## Write-up, amenities and unit types in the dashboard (client's ask, 2026-12-21)
+- He created Muthangari Residency and "couldn't get the write-up in". The description box was
+  labelled "the paragraph under the heading", three rows tall, and reopened showing only the
+  first line — so he typed a heading. Worse, the edit form sent that one line back on EVERY
+  Save, so changing a photo deleted every paragraph under it. Now the box is 12 rows, says
+  "paste the full write-up", shows intro + paragraphs, and is sent only once touched
+  (likewise amenities and units). `describe()` still splits it: first line = `intro`, the rest
+  = `about`.
+- **Amenities** box: one per line, cleaned by `cleanAmenities()` (bullets, ticks, repeats).
+  Routed by `amenityField()`: a development's go to `amenities`, a property's to `features`
+  — that is what the generator reads for each.
+- **Unit types** (properties only): rows of type / size / price, cleaned by `cleanUnits()`,
+  rendered by `unitTypes()` in build-pages.mjs as a table with a WhatsApp ask per row. Prices
+  are normalised to "KES 120K a month" / "KES 8.6M" **because `priceRange()` reads the digits
+  and K/M off the string** — "KES 120,000/month" would have filed a let at 120,000 million.
+  A bare number means thousands for a let and millions for a sale; a non-number is refused.
+  **A development's unit table is never written by the dashboard** (floor plans, availability
+  are hand-authored); `editorFields()` sends `units: null` for one, so the form hides the box.
+- Hand-authored listings go through `overrideFields()`, the same cleaning as `applyEdit()`.
+  Both runtimes send `editorFields()` from `/api/listings`. Covered in core.test.mjs.
+- Muthangari was filled in from his write-up (2026-12-21) in **both** the repo and KV: the
+  Worker's Publish rebuilds content.json from KV, so a repo-only edit is wiped on the next
+  Publish. Heading set in sentence case; his phone line left out (the page has the buttons);
+  beds "2–3", area "1,335–1,940 sqft" (his figures). Baths left at his "2".
+- The spec strip sets a figure longer than six characters smaller (`.spec-cell--long`): his
+  "1,335–1,940" pushed a 360px phone to 419px. The "At a glance" box drops empty rows.
+
 ## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
 - He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
   of 21 to choose from. **`LOCATIONS` now holds all 21** (Riverside, Kitisuru, Loresho, Gigiri,
@@ -416,7 +443,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep11` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep13` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

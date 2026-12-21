@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep11'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep13'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -304,7 +304,7 @@ export function spec(cells, { variant = 'dark', compact = false, lead = '' } = {
     (lead ? `<p class="spec-lead">${esc(lead)}</p>` : '') +
     `<div class="spec-cells">` +
     cells.map(([num, unit, note, pre]) =>
-      `<div class="spec-cell"><span class="spec-num">${pre ? `<span class="pre">${esc(pre)}</span>` : ''}${esc(num)}${unit ? `<small>${esc(unit)}</small>` : ''}</span><span class="spec-note">${esc(note)}</span></div>`).join('') +
+      `<div class="spec-cell${String(num).length > 6 ? ' spec-cell--long' : ''}"><span class="spec-num">${pre ? `<span class="pre">${esc(pre)}</span>` : ''}${esc(num)}${unit ? `<small>${esc(unit)}</small>` : ''}</span><span class="spec-note">${esc(note)}</span></div>`).join('') +
     `</div></div>`;
 }
 /* sum a unit field, but only when every unit states it — a development may not publish counts */
@@ -712,6 +712,38 @@ function unitRow(l, u, k) {
         </article>`;
 }
 
+/* Unit types on a PROPERTY — one building with more than one kind of home (Muthangari
+   Residency: a 2-bedroom and a 3-bedroom + DSQ, each with its own rent). Entered in the
+   dashboard, where cleanUnits() has already put every price into "KES 120K a month" form.
+   A development's units are the per-layout rows with floor plans; this is only the table. */
+const propUnits = (l) => (!isDev(l) && Array.isArray(l.units) ? l.units.filter((u) => u && u.name) : []);
+function unitTypes(l) {
+  const units = propUnits(l);
+  if (!units.length) return '';
+  const hasSize = units.some((u) => u.size);
+  const hasPrice = units.some((u) => u.price);
+  const priceHead = l.purpose === 'rent' ? 'Rent' : 'Price';
+  return `
+  <!-- ============ UNIT TYPES ============ -->
+  <section id="units" class="bg-paper">
+    <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
+      <header class="res-head" data-reveal>
+        <p class="wel-eyebrow">Unit types</p>
+        <h2 class="wel-title">${numWord(units.length)} ${units.length === 1 ? 'kind of home' : 'kinds of home'}, <span>${l.purpose === 'rent' ? 'to let' : 'for sale'}</span></h2>
+      </header>
+      <table class="utable" data-reveal>
+        <thead><tr><th scope="col">Home</th>${hasSize ? '<th scope="col">Size</th>' : ''}${hasPrice ? `<th scope="col">${priceHead}</th>` : ''}<th scope="col"><span class="sr-only">Enquire</span></th></tr></thead>
+        <tbody>
+          ${units.map((u) => `<tr>
+            <th scope="row">${esc(u.name)}</th>${hasSize ? `<td data-label="Size">${esc(u.size || '—')}</td>` : ''}${hasPrice ? `<td data-label="${priceHead}" class="utable-price">${esc(u.price || 'On request')}</td>` : ''}
+            <td class="utable-act"><a href="${waLink(`Hello, I'm interested in the ${u.name} at ${l.name} (${locLabel(l)}, ref ${l.ref}).`)}" target="_blank" rel="noopener" class="utable-wa">${ICON.chat}Ask about this</a></td>
+          </tr>`).join('\n          ')}
+        </tbody>
+      </table>
+    </div>
+  </section>`;
+}
+
 function propertyRow(l) {
   const f = [
     ...(given(l.beds) ? [['Bedrooms', l.beds]] : []),
@@ -963,7 +995,7 @@ export function listingPage(l) {
           <div class="highlights">
             <h3 class="hl-title">At a <span>glance</span></h3>
             <ul class="hl-list">
-              ${glance.map(([ico, k, v]) => `<li class="hl-item"><span class="hl-ico">${ico}</span><span class="hl-text"><span class="hl-label">${k}</span><span class="hl-value">${esc(v)}</span></span></li>`).join('\n              ')}
+              ${glance.filter(([, , v]) => String(v || '').trim()).map(([ico, k, v]) => `<li class="hl-item"><span class="hl-ico">${ico}</span><span class="hl-text"><span class="hl-label">${k}</span><span class="hl-value">${esc(v)}</span></span></li>`).join('\n              ')}
             </ul>
           </div>
           ${deskBlock(l)}
@@ -972,6 +1004,7 @@ export function listingPage(l) {
     </div>
   </section>
 
+${unitTypes(l)}
   ${leadForm({
     listing: l,
     heading: `Interested in <strong>${esc(l.name)}</strong>?`,

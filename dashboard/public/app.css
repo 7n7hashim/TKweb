@@ -167,3 +167,9 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
   background: rgba(195,164,86,.14); border: 1px solid rgba(195,164,86,.45); border-radius: 7px;
   font-size: 13.5px; color: var(--ink); }
 .draft-note strong { font-size: 13.5px; }
+
+/* unit types: three fields and a remove button per row, stacked on a phone */
+.units { display: grid; gap: 14px; margin-bottom: 14px; }
+.unit-row { display: grid; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line, #DBE4D9); }
+@media (min-width: 680px) { .unit-row { grid-template-columns: 1.5fr 1fr 1.3fr auto; align-items: end; } }
+.unit-del { align-self: end; }

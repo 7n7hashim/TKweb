@@ -20,7 +20,10 @@ export const AVIF = { quality: 52, effort: 5 };
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
-export const EDITABLE = ['status', 'intro', 'featured', 'images', 'alt', 'price'];
+// `amenities` and `units` are owned by applyEdit (cleaned, and routed to the field the
+// generator reads), like `intro` and `price`; the servers copy only the rest straight across.
+export const EDITABLE = ['status', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units'];
+export const OWNED_BY_APPLY = ['intro', 'price', 'amenities', 'units'];
 
 // The note that rides along in content.json, so whoever opens the file knows what it is and
 // who writes it. It lives here because both runtimes have to write the same one: the Node
@@ -124,6 +127,74 @@ export function describe(text, fallback) {
   return { intro: clip(lines[0], 240), about: lines.slice(1) };
 }
 
+/* Amenities arrive as one box, a line each, usually pasted from an advert — so leading bullets,
+   ticks and dashes are stripped, blank and punctuation-only lines dropped, repeats removed.
+   A development keeps them in `amenities` and a property in `features`: that is what the
+   generator reads for each (amenityFeature in JSON-LD, the amenities band on the page). */
+export function cleanAmenities(v) {
+  const lines = Array.isArray(v) ? v : String(v || '').split(/\r?\n/);
+  const out = [];
+  for (const raw of lines) {
+    const x = clip(String(raw || '').replace(/^[\s\-–—•*·▪●◦✓✔✅☑️]+/u, '').replace(/\s+/g, ' ').trim(), 80);
+    if (/[\p{L}\p{N}]/u.test(x) && !out.some((y) => y.toLowerCase() === x.toLowerCase())) out.push(x);
+  }
+  return out.slice(0, 40);
+}
+export const amenityField = (l) => (l.kind === 'development' ? 'amenities' : 'features');
+
+/* Unit types on a PROPERTY: a building with more than one kind of home to let or sell
+   (Muthangari: a 2-bedroom at 120K and a 3-bedroom + DSQ at 150K). Each row is a type, size
+   and price. The price is normalised into the shape the generator's budget filter parses —
+   "KES 120K a month" — because priceRange() reads the digits and the K/M off the string, and
+   "KES 120,000/month" would read as 120,000 MILLION. A bare number is read in the listing's
+   own currency scale: thousands for a let, millions for a sale. A row with no type is dropped;
+   a row with a type and a price that is not a number is refused, not guessed at.
+   Developments keep their hand-authored unit tables (floor plans, availability) — this never
+   writes one. */
+export function cleanUnits(v, purpose) {
+  const rent = purpose === 'rent';
+  const rows = Array.isArray(v) ? v : [];
+  const out = [];
+  for (const r of rows.slice(0, 12)) {
+    const name = clip(String((r && r.name) || '').replace(/\s+/g, ' ').trim(), 60);
+    if (!/[\p{L}\p{N}]/u.test(name)) continue;
+    const size = clip(String((r && r.size) || '').replace(/\s+/g, ' ').trim(), 40);
+    const rawPrice = String((r && r.price) || '').trim();
+    let price = '';
+    if (/\d/.test(rawPrice)) {
+      const unit = /\d\s*(k|thousand)\b/i.test(rawPrice) ? 'K' : /\d\s*(m|mn|million)\b/i.test(rawPrice) ? 'M' : (rent ? 'K' : 'M');
+      const p = normalisePrice(rawPrice.replace(/(k|m|mn|thousand|million)\b/gi, ''), unit);
+      if (!p) throw new Error(`Give the price for "${name}" as a number, for example ${rent ? '120,000' : '8.6M'}.`);
+      price = `KES ${p.num}${p.unit}${rent ? ' a month' : ''}`;
+    } else if (rawPrice) {
+      throw new Error(`Give the price for "${name}" as a number, for example ${rent ? '120,000' : '8.6M'}.`);
+    }
+    out.push({ name, ...(size ? { size } : {}), ...(price ? { price } : {}) });
+  }
+  return out;
+}
+
+/* What the edit form needs to show a listing's write-up, amenities and unit types. Both
+   runtimes send exactly this, so the form is assembled from fields BOTH of them send. */
+export const editorFields = (l) => ({
+  about: Array.isArray(l.about) ? l.about : [],
+  amenities: (l[amenityField(l)] || []),
+  units: l.kind === 'development' ? null : (l.units || []),
+});
+
+/* The fields an edit writes, cleaned, for the overrides layer (a hand-authored listing).
+   Mirrors applyEdit so a base listing and a created one take the same edit the same way. */
+export function overrideFields(listing, patch) {
+  const out = {};
+  if (patch.intro !== undefined) {
+    const { intro, about } = describe(patch.intro, listing.intro);
+    out.intro = intro; out.about = about;
+  }
+  if (patch.amenities !== undefined) out[amenityField(listing)] = cleanAmenities(patch.amenities);
+  if (patch.units !== undefined && listing.kind !== 'development') out.units = cleanUnits(patch.units, listing.purpose);
+  return out;
+}
+
 export function buildListing(form, existingSlugs) {
   const name = String(form.name || '').trim();
   if (!name) throw new Error('Give the property a name.');
@@ -217,11 +288,7 @@ export function buildListing(form, existingSlugs) {
    a pasted advert is split into a lead and a body, and a price typed in shillings becomes
    millions. Without this, editing a listing would undo what creating it got right. */
 export function applyEdit(listing, patch) {
-  if (patch.intro !== undefined) {
-    const { intro, about } = describe(patch.intro, listing.intro);
-    listing.intro = intro;
-    listing.about = about;
-  }
+  Object.assign(listing, overrideFields(listing, patch));
   if (patch.price) {
     const priced = normalisePrice(patch.price.num ?? listing.price.num, patch.price.unit ?? listing.price.unit);
     if (priced) {

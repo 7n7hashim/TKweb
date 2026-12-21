@@ -464,3 +464,25 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .no-anim .res-slide, .no-anim .res-bar span, .no-anim .lbox-overlay, .no-anim .lbox-dialog,
 .no-anim .enquire-overlay, .no-anim .enquire-dialog, .no-anim .faq-a { transition: none; }
 .no-anim .faq-icon::before, .no-anim .faq-icon::after { transition: none; }
+
+/* ---------- unit types on a property (dashboard-entered) ---------- */
+.utable { width: 100%; margin-top: 40px; border-collapse: collapse; font-size: 15px; color: #1B2A26; }
+.utable thead th { padding: 0 20px 14px 0; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #566B63; border-bottom: 1px solid #DBE4D9; }
+.utable tbody th, .utable td { padding: 22px 20px 22px 0; text-align: left; vertical-align: middle; border-bottom: 1px solid #DBE4D9; }
+.utable tbody th { font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; font-weight: 600; font-size: 17px; line-height: 1.35; }
+.utable-price { font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; font-weight: 800; color: #6F5A1C; white-space: nowrap; }
+.utable-act { text-align: right !important; padding-right: 0 !important; width: 1%; white-space: nowrap; }
+.utable-wa { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid #24433B; border-radius: 999px; font-size: 13px; font-weight: 600; color: #24433B; transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease; }
+.utable-wa svg { width: 16px; height: 16px; }
+.utable-wa:hover { background: #24433B; color: #F8FBF8; }
+.utable-wa:active { transform: scale(0.97); }
+.utable-wa:focus-visible { outline: 2px solid #24433B; outline-offset: 3px; }
+@media (max-width: 639px) {
+  .utable thead { display: none; }
+  .utable, .utable tbody, .utable tr { display: block; }
+  .utable tr { padding: 20px 0; border-bottom: 1px solid #DBE4D9; }
+  .utable tbody th, .utable td { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; border: 0; }
+  .utable tbody th { margin-bottom: 8px; }
+  .utable td[data-label]::before { content: attr(data-label); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #566B63; }
+  .utable-act { width: auto; margin-top: 12px; text-align: left !important; }
+}
