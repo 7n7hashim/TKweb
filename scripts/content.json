@@ -814,29 +814,126 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "1bed + study",
-     "price": "KES 96.2M",
-     "size": "74"
+     "name": "4beds plus dsq",
+     "price": "KES 36.3M",
+     "size": "275"
     },
     {
-     "name": "2beds",
-     "price": "KES 11.57M",
-     "size": "89"
+     "name": "5beds plus dsq",
+     "price": "KES 45M",
+     "size": "365"
+    }
+   ]
+  },
+  {
+   "about": [
+    "SPACIOUS LIVING IN BROOKSIDE, WESTLANDS",
+    "Discover exceptional space and comfort in one of the largest residential developments currently available in the market. These thoughtfully designed 3, 4 and 5-bedroom all-en-suite apartments come with a DSQ, generous layouts and premium lifestyle amenities.",
+    "Available Units:",
+    "🏡 3 Bedroom + DSQ (192–219 sqm)",
+    "KES 25.3M | USD 196,124",
+    "🏡 4 Bedroom + DSQ (275 sqm)",
+    "KES 36.3M | USD 281,395",
+    "🏡 5 Bedroom + DSQ (365–387 sqm)",
+    "KES 45M | USD 348,837",
+    "✨ Lifestyle Amenities Include:",
+    "* Private rooftop helipad",
+    "* Heated swimming pool",
+    "* Rooftop lounge",
+    "* Fully equipped gym",
+    "* Spa and yoga studio",
+    "* Jogging track",
+    "* Tennis court",
+    "* Children’s play area",
+    "* Concierge services",
+    "* And much more!",
+    "📅 Expected Completion: June 2028",
+    "A perfect blend of generous living spaces, modern conveniences and lifestyle amenities in one of Westlands’ sought-after neighbourhoods.",
+    "📩 Get in touch for more details, floor plans and availability.",
+    "0725889133"
+   ],
+   "address": "Brookside",
+   "alt": {},
+   "area": "219",
+   "areaUnit": "m²",
+   "baths": "4",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "4",
+     "",
+     "bathrooms"
+    ],
+    [
+     "219",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "GAIA BROOKSIDE",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "gaia-brookside-450684",
+    "gallery": [
+     "gaia-brookside-450685-g",
+     "gaia-brookside-450686-g",
+     "gaia-brookside-450687-g",
+     "gaia-brookside-450688-g",
+     "gaia-brookside-450689-g",
+     "gaia-brookside-450690-g",
+     "gaia-brookside-450691-g",
+     "gaia-brookside-450692-g",
+     "gaia-brookside-450693-g",
+     "gaia-brookside-450694-g",
+     "gaia-brookside-450695-g",
+     "gaia-brookside-450696-g",
+     "gaia-brookside-450697-g",
+     "gaia-brookside-450698-g",
+     "gaia-brookside-450699-g",
+     "gaia-brookside-450700-g",
+     "gaia-brookside-450701-g",
+     "gaia-brookside-450702-g",
+     "gaia-brookside-450703-g"
+    ]
+   },
+   "intro": "www.evolvepearlrealty.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "GAIA BROOKSIDE",
+   "nearby": [],
+   "price": {
+    "label": "KES 25M",
+    "note": "asking price",
+    "num": "25",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-40400",
+   "slug": "gaia-brookside",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "4beds plus dsq",
+     "price": "KES 36.3M",
+     "size": "275"
     },
     {
-     "name": "2beds",
-     "price": "KES 12.09M",
-     "size": "93"
-    },
-    {
-     "name": "2beds",
-     "price": "KES 13.26M",
-     "size": "102"
-    },
-    {
-     "name": "3bedrooms",
-     "price": "KES 18.3M",
-     "size": "141"
+     "name": "5beds plus dsq",
+     "price": "KES 45M",
+     "size": "365"
     }
    ]
   }
