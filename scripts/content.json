@@ -221,6 +221,61 @@
    "tenure": "Rental",
    "term": "long",
    "type": "Apartment"
+  },
+  {
+   "about": [],
+   "address": "ring road",
+   "alt": {},
+   "area": "",
+   "areaUnit": "m²",
+   "baths": "2",
+   "beds": "2",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "2",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "2",
+     "",
+     "bathrooms"
+    ],
+    [
+     "—",
+     "",
+     "area on request"
+    ]
+   ],
+   "featured": false,
+   "features": [],
+   "headline": [
+    "Embassy Residences Parklands | 1 & 2 Bedroom Apartments for Sale",
+    "in Parklands."
+   ],
+   "images": {
+    "cover": "embassy-residences-parklands-1-2-bedroom-apartments-for-sale",
+    "gallery": []
+   },
+   "intro": "Discover 1 and 2 bedroom apartments for sale at Embassy Residences, Ring Road Parklands, Nairobi. Prices from KES 8.16M. Explore layouts, amenities and location.",
+   "kind": "property",
+   "location": "parklands",
+   "name": "Embassy Residences Parklands | 1 & 2 Bedroom Apartments for Sale",
+   "nearby": [],
+   "price": {
+    "label": "KES 8.6M",
+    "note": "asking price",
+    "num": "8.6",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-55073",
+   "slug": "embassy-residences-parklands-1-2-bedroom-apartments-for-sale",
+   "status": "off-plan",
+   "tenure": "Sale",
+   "type": "Apartment"
   }
  ],
  "listings": {},
