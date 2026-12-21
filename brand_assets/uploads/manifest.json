@@ -1,4 +1,37 @@
 {
+ "4-bedrooms-simplex-apartment-in-parklands-sultana-residency-": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "4-bedrooms-simplex-apartment-in-parklands-sultana-residency--g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "4-bedrooms-simplex-apartment-in-parklands-sultana-residency--og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "4-bedrooms-simplex-apartment-in-parklands-sultana-residency--og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "4-bedrooms-simplex-apartment-in-parklands-sultana-residency--p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
+  ]
+ },
  "embassy-residences-parklands-1-2-bedroom-apartments-for-sale": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
