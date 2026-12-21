@@ -515,7 +515,7 @@
     "in Ruiru."
    ],
    "images": {
-    "cover": "palm-court-ruiru-mugutha-palm-court-estate-1-1024x7682",
+    "cover": "national-park-villas-and-townhouses-4-bedrooms-with-dsq-in-s",
     "gallery": [
      "palm-court-ruiru-mugutha-palm-court-estate-2-1024x7683-g",
      "palm-court-ruiru-mugutha-palm-court-estate-4-1024x7684-g",
@@ -554,9 +554,9 @@
    "type": "Villa",
    "units": [
     {
-     "name": "5bedrooms plus dsq",
-     "price": "KES 27.5M",
-     "size": "280"
+     "name": "4 bedrooms villas",
+     "price": "KES 30M",
+     "size": "250"
     }
    ]
   },
@@ -710,6 +710,133 @@
      "name": "4 bedrooms villas",
      "price": "KES 30M",
      "size": "250"
+    }
+   ]
+  },
+  {
+   "about": [
+    "Imagine coming home to a private waterfront sanctuary where 60% of the property is pure 🌴greenery, Zen gardens, 🌴and open living. 🔥",
+    "⚡️We didn’t just build apartments; we created a 5-star resort lifestyle in the heart of Nairobi.📍",
+    "📍 Riverside, Nairobi📍",
+    "🗓️ Completion: H2 2029 | 5 Levels of Dedicated Parking",
+    "🏡 Executive Residences & Starting Prices:",
+    "✅1 Bed (54 sqm) — KES 7.02M",
+    "✅1 Bed + Study (69 sqm) — KES 8.97M",
+    "✅1 Bed + Study II (74 sqm) — KES 9.62M",
+    "✅2 Bed Type A (89 sqm) — KES 11.57M",
+    "✅2 Bed Type B (93 sqm) — KES 12.09M",
+    "✅2 Bed Type C (102 sqm) — KES 13.26M",
+    "✅3 Bed (141 sqm) — KES 18.33M.",
+    "🌟 Signature Resort Living:",
+    "⚡️Hotel-style concierge lobby, private cinema & residents’ restaurant",
+    "⚡️Bar lounge, co-working hub & indoor/outdoor kids’ zones",
+    "⚡️Lush courtyard, Zen garden & climbing wall",
+    "☁️ Elevated Rooftop Oasis:",
+    "⚡️Heated infinity pool, jacuzzi & sauna",
+    "⚡️Modern gym,",
+    "⚡️yoga studio,",
+    "⚡️rooftop garden",
+    "⚡️BBQ Deck",
+    "🔐Lock in early off-plan rates with flexible installment plans today. 🔑📈",
+    "📩 DM “RIVERSIDE” for brochures and payment plans, or call/WhatsApp",
+    "📞0725880133 to book your private viewing.",
+    "#RiversideNairobi #LuxuryLivingKenya #NairobiRealEstate #PropertyInvestmentKenya #DreamHomeNairobi OffPlanNairobi"
+   ],
+   "address": "westlands, Nairobi",
+   "alt": {},
+   "area": "54",
+   "areaUnit": "m²",
+   "baths": "1",
+   "beds": "1",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "1",
+     "BR",
+     "bedroom"
+    ],
+    [
+     "1",
+     "",
+     "bathroom"
+    ],
+    [
+     "54",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Zen Gardens Riverside",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "zen-gardens-riverside-450617-g",
+    "gallery": [
+     "zen-gardens-riverside-450617-g",
+     "zen-gardens-riverside-450618-g",
+     "zen-gardens-riverside-450619-g",
+     "zen-gardens-riverside-450620-g",
+     "zen-gardens-riverside-450621-g",
+     "zen-gardens-riverside-450622-g",
+     "zen-gardens-riverside-450623-g",
+     "zen-gardens-riverside-450624-g",
+     "zen-gardens-riverside-450625-g",
+     "zen-gardens-riverside-450626-g",
+     "zen-gardens-riverside-450627-g",
+     "zen-gardens-riverside-450628-g",
+     "zen-gardens-riverside-450629-g",
+     "zen-gardens-riverside-450630-g",
+     "zen-gardens-riverside-450631-g",
+     "zen-gardens-riverside-450632-g",
+     "zen-gardens-riverside-450616"
+    ]
+   },
+   "intro": "🔱Luxury, space, and serenity—redefined in Riverside. 🌿✨",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Zen Gardens Riverside",
+   "nearby": [],
+   "price": {
+    "label": "KES 7.2M",
+    "note": "asking price",
+    "num": "7.2",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-30537",
+   "slug": "zen-gardens-riverside",
+   "status": "For sale",
+   "tenure": "Sale",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "1bed + study",
+     "price": "KES 96.2M",
+     "size": "74"
+    },
+    {
+     "name": "2beds",
+     "price": "KES 11.57M",
+     "size": "89"
+    },
+    {
+     "name": "2beds",
+     "price": "KES 12.09M",
+     "size": "93"
+    },
+    {
+     "name": "2beds",
+     "price": "KES 13.26M",
+     "size": "102"
+    },
+    {
+     "name": "3bedrooms",
+     "price": "KES 18.3M",
+     "size": "141"
     }
    ]
   }
