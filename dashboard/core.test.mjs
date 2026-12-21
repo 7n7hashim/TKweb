@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -296,6 +296,52 @@ ok('the misconfiguration message does not name env vars to the client',
     ok('the live content.json is exactly the case the old guard failed on',
       [...live].some((ch) => ch.charCodeAt(0) > 127) && atob(toB64(live)) !== live
         && toB64(live) === toB64(live));
+  }
+}
+
+/* ---------- unit types, amenities, and a save that must not wipe the write-up (2026-12-21) ---------- */
+{
+  const u = cleanUnits([
+    { name: '2 bedroom, all en-suite', size: '1,335 sqft', price: '120,000' },
+    { name: '3 bedroom + DSQ', size: '1,940 sqft', price: 'KES 150,000/month' },
+    { name: 'Penthouse', price: '200K' },
+    { name: '', price: '1' },
+  ], 'rent');
+  ok('a bare rent reads in thousands', u[0].price === 'KES 120K a month', u[0].price);
+  ok('a pasted rent with commas and /month normalises', u[1].price === 'KES 150K a month', u[1].price);
+  ok('a K suffix is honoured', u[2].price === 'KES 200K a month', u[2].price);
+  ok('a row with no type is dropped', u.length === 3);
+  ok('a sale price reads in millions', cleanUnits([{ name: 'x', price: '8.6' }], 'sale')[0].price === 'KES 8.6M');
+  ok('a sale price in full shillings becomes M', cleanUnits([{ name: 'x', price: '8,600,000' }], 'sale')[0].price === 'KES 8.6M');
+  ok('a saved price survives a second save unchanged', cleanUnits(u, 'rent').map((r) => r.price).join() === u.map((r) => r.price).join());
+  let threw = false; try { cleanUnits([{ name: 'x', price: 'call us' }], 'rent'); } catch { threw = true; }
+  ok('a price that is not a number is refused, not guessed', threw);
+  // the generator's budget filter must read these as thousands, not millions
+  const bp = readFileSync(new URL('../scripts/build-pages.mjs', import.meta.url), 'utf8');
+  const unitOf = new Function(`return ${bp.match(/const unitOf = (\(s\) => [^;]+);/)[1]}`)();
+  ok('the generator reads a cleaned rent as K', unitOf(u[0].price) === 'K');
+
+  const a = cleanAmenities('✅ Gym\n- Pool\n\n• gym\n***\n▪ Borehole');
+  ok('amenities lose bullets, blanks and repeats', JSON.stringify(a) === '["Gym","Pool","Borehole"]', JSON.stringify(a));
+
+  const prop = { kind: 'property', purpose: 'rent', intro: 'Lead', about: ['Body one', 'Body two'], features: [] };
+  applyEdit(prop, { status: 'to let', images: {} });
+  ok('a save without the description keeps every paragraph', prop.about.length === 2);
+  applyEdit(prop, { intro: 'New lead\n\nPara A\nPara B', amenities: 'Lift', units: [{ name: '2 bed', price: '90,000' }] });
+  ok('the description splits into lead and paragraphs', prop.intro === 'New lead' && prop.about.join('|') === 'Para A|Para B');
+  ok('a property keeps amenities in features', prop.features.join() === 'Lift' && !prop.amenities);
+  ok('a property takes unit types', prop.units.length === 1);
+
+  const dev = { kind: 'development', purpose: 'sale', intro: 'x', about: [], amenities: ['Pool'], units: [{ name: 'Hand-authored', plan: '2br' }] };
+  const o = overrideFields(dev, { amenities: 'Gym', units: [{ name: 'Overwrite', price: '1' }] });
+  ok('a development keeps amenities in amenities', o.amenities && o.amenities[0] === 'Gym' && !o.features);
+  ok('a development\'s unit table is never written by the dashboard', o.units === undefined);
+  ok('the editor gets no unit rows for a development', editorFields(dev).units === null);
+
+  for (const f of ['server.mjs', 'worker.mjs']) {
+    const src = readFileSync(new URL(`./${f}`, import.meta.url), 'utf8');
+    ok(`${f} sends the editor fields`, /\.\.\.editorFields\(/.test(src));
+    ok(`${f} cleans an override edit`, /overrideFields\(/.test(src));
   }
 }
 

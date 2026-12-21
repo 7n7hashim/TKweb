@@ -74,6 +74,14 @@
       </button></li>`).join('');
   }
 
+  const unitRowHtml = (u, purpose) => `
+          <div class="unit-row" data-unit-row>
+            <label class="field"><span>Type</span><input data-u="name" value="${esc(u.name || '')}" placeholder="2 bedroom, all en-suite" /></label>
+            <label class="field"><span>Size</span><input data-u="size" value="${esc(u.size || '')}" placeholder="1,335 sqft" /></label>
+            <label class="field"><span>${purpose === 'rent' ? 'Rent a month' : 'Price'}</span><input data-u="price" value="${esc(u.price || '')}" placeholder="${purpose === 'rent' ? '120,000' : '8.6M'}" /></label>
+            <button type="button" class="ghost unit-del" data-unit-del aria-label="Remove this unit type">Remove</button>
+          </div>`;
+
   /* ---------- the editor for one listing ---------- */
   function renderOne(slug) {
     const l = data.listings.find((x) => x.slug === slug);
@@ -134,10 +142,25 @@
 
       <section class="card">
         <h3>Description</h3>
-        <p class="hint">The paragraph under the heading, on the card and in search results.</p>
-        <textarea data-f="intro" rows="3">${esc(l.intro)}</textarea>
+        <p class="hint">Paste the full write-up. The first line is the summary shown on the card and in Google; every line after it becomes a paragraph on the property's page.</p>
+        <textarea data-f="intro" rows="12">${esc([l.intro, ...(l.about || [])].filter(Boolean).join('\n\n'))}</textarea>
       </section>
 
+      <section class="card">
+        <h3>Amenities</h3>
+        <p class="hint">One per line, for example "Borehole" or "Backup generator". Bullets and ticks pasted from an advert are tidied away.</p>
+        <textarea data-f="amenities" rows="8" placeholder="Backup generator&#10;Borehole&#10;Ample parking">${esc((l.amenities || []).join('\n'))}</textarea>
+      </section>
+${l.units ? `
+      <section class="card">
+        <h3>Unit types</h3>
+        <p class="hint">For a building with more than one kind of home. Each row shows on the page as one line of a table. Leave it empty for a single home.</p>
+        <div class="units" data-units>
+          ${(l.units.length ? l.units : [{}]).map((u) => unitRowHtml(u, l.purpose)).join('')}
+        </div>
+        <button type="button" class="ghost" data-unit-add>Add a unit type</button>
+      </section>
+` : ''}
       <section class="card">
         <h3>Photographs</h3>
         <p class="hint">Drop a photo in and it is resized for phones, tablets and desktops automatically. Describe each one — that text is read aloud to people using a screen reader, and Google reads it too.</p>
@@ -195,9 +218,17 @@
   /* ---------- editing ---------- */
   function wire(l) {
     const pane = $('[data-pane]');
+    /* The write-up, amenities and unit types go back ONLY once they have been touched. The
+       form used to send `intro` on every Save, holding just the summary line — so saving a
+       new main photo quietly deleted every paragraph under it. */
     const draft = JSON.parse(JSON.stringify({
-      slug: l.slug, status: l.status, intro: l.intro, featured: l.featured,
+      slug: l.slug, status: l.status, featured: l.featured,
       price: l.price || {}, images: l.images || {}, alt: l.alt || {},
+    }));
+    const readUnits = () => [...pane.querySelectorAll('[data-unit-row]')].map((r) => ({
+      name: r.querySelector('[data-u="name"]').value,
+      size: r.querySelector('[data-u="size"]').value,
+      price: r.querySelector('[data-u="price"]').value,
     }));
 
     pane.addEventListener('input', (e) => {
@@ -207,10 +238,20 @@
         if (f.startsWith('price.')) draft.price[f.slice(6)] = v; else draft[f] = v;
       }
       if (e.target.dataset.alt) draft.alt[e.target.dataset.alt] = e.target.value;
+      if (e.target.dataset.u) draft.units = readUnits();
     });
 
     pane.addEventListener('click', async (e) => {
       const b = e.target.closest('button, a'); if (!b) return;
+
+      if (b.hasAttribute('data-unit-add')) {
+        pane.querySelector('[data-units]').insertAdjacentHTML('beforeend', unitRowHtml({}, l.purpose));
+        pane.querySelector('[data-units] [data-unit-row]:last-child [data-u="name"]').focus();
+      }
+      if (b.hasAttribute('data-unit-del')) {
+        b.closest('[data-unit-row]').remove();
+        draft.units = readUnits();
+      }
 
       if (b.dataset.roleSet === 'cover') {
         draft.images.cover = b.dataset.key;
@@ -411,7 +452,7 @@
           </div>
         </div>
         <label class="field" style="margin-top:14px"><span>Description</span>
-          <textarea data-n="intro" rows="3" placeholder="What someone should know in one or two sentences."></textarea>
+          <textarea data-n="intro" rows="8" placeholder="Paste the full write-up. The first line is the summary; each line after it is a paragraph."></textarea>
         </label>
       </section>
 

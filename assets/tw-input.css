@@ -77,6 +77,13 @@
   .spec--compact .spec-note { font-size: 8.5px; letter-spacing: 0.08em; white-space: normal; max-width: 10em; }
   @media (min-width: 400px) { .spec--compact .spec-num { font-size: 25px; } .spec--compact .spec-cell { padding: 0 13px; } }
   @media (min-width: 640px) { .spec--compact .spec-num { font-size: 27px; } }
+  /* A figure longer than six characters — a range typed into the dashboard, "1,335–1,940" —
+     pushed the strip off a phone screen at full size (419px on a 360px phone). Set it smaller
+     instead of cutting it. Last in the block so it beats the compact sizes above. */
+  .spec-cell--long .spec-num { font-size: 17px; }
+  @media (min-width: 400px) { .spec-cell--long .spec-num { font-size: 21px; } }
+  @media (min-width: 640px) { .spec-cell--long .spec-num { font-size: 30px; } }
+  .spec--compact .spec-cell--long .spec-num { font-size: 17px; }
 
   /* ===== WhatsApp / call buttons ===== */
   .btn-gold {

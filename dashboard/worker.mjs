@@ -13,7 +13,7 @@
    Bindings and secrets are listed in dashboard/README.md and wrangler.toml.
    ============================================================================================ */
 import {
-  SHAPES, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, applyEdit,
+  SHAPES, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit,
   slugify, buildListing, signSession, verifySession, sameSecret,
   PHOTO_PREFIX, photoRecords, stableJson } from './core.mjs';
 
@@ -278,6 +278,7 @@ export default {
               slug: m.slug, name: m.name, kind: m.kind, type: m.type, location: m.location,
               address: m.address, status: m.status, featured: !!m.featured, ref: m.ref,
               price: m.price, intro: m.intro, images: m.images, alt: m.alt || {},
+              purpose: m.purpose, ...editorFields(m),
               edited: !!e, mine: c.added.some((a) => a.slug === m.slug), draft: !ready(m),
             };
           }),
@@ -293,13 +294,19 @@ export default {
         const mine = c.added.find((l) => l.slug === patch.slug);
         if (mine) {
           for (const f of EDITABLE) {
-            if (f === 'intro' || f === 'price') continue; // applyEdit owns these two
+            if (OWNED_BY_APPLY.includes(f)) continue; // applyEdit cleans these
             if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
           }
           applyEdit(mine, patch);
         } else {
+          const base = (await baseListingsOf(env)).find((l) => l.slug === patch.slug);
+          if (!base) return json({ error: 'No listing with that reference.' }, 404);
           const next = { ...(c.listings[patch.slug] || {}) };
-          for (const f of EDITABLE) if (patch[f] !== undefined) next[f] = patch[f];
+          for (const f of EDITABLE) {
+            if (f !== 'price' && OWNED_BY_APPLY.includes(f)) continue; // cleaned just below
+            if (patch[f] !== undefined) next[f] = patch[f];
+          }
+          Object.assign(next, overrideFields({ ...base, ...next }, patch));
           c.listings[patch.slug] = next;
         }
         await putJson(env, CONTENT_KEY, c);

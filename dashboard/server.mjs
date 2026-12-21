@@ -27,7 +27,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
-import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, CONTENT_NOTE, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret, stableJson } from './core.mjs';
+import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret, stableJson } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -211,6 +211,7 @@ createServer(async (req, res) => {
           slug: l.slug, name: l.name, kind: l.kind, type: l.type, location: l.location,
           address: l.address, status: l.status, featured: !!l.featured, ref: l.ref,
           price: l.price, intro: l.intro, images: l.images, alt: l.alt || {},
+          purpose: l.purpose, ...editorFields(l),
           edited: !!c.listings[l.slug],
           mine: c.added.some((a) => a.slug === l.slug),
           draft: !live.includes(l.slug),
@@ -241,13 +242,18 @@ createServer(async (req, res) => {
         // edit the created listing in place; an overrides layer on top of it would be a
         // second copy of the same fields and they would drift
         for (const f of FIELDS) {
-          if (f === 'intro' || f === 'price') continue; // applyEdit owns these two
+          if (OWNED_BY_APPLY.includes(f)) continue; // applyEdit cleans these
           if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
         }
         applyEdit(mine, patch);
       } else {
+        const base = LISTINGS.find((l) => l.slug === slug);
         const next = { ...(c.listings[slug] || {}) };
-        for (const f of FIELDS) if (patch[f] !== undefined) next[f] = patch[f];
+        for (const f of FIELDS) {
+          if (f !== 'price' && OWNED_BY_APPLY.includes(f)) continue; // cleaned just below
+          if (patch[f] !== undefined) next[f] = patch[f];
+        }
+        Object.assign(next, overrideFields({ ...base, ...next }, patch));
         c.listings[slug] = next;
       }
       writeJson(CONTENT, c);
