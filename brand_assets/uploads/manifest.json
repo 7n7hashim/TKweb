@@ -1,4 +1,37 @@
 {
+ "embassy-residences-parklands-1-2-bedroom-apartments-for-sale": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 266,
+  "w": 399,
+  "widths": [
+   399
+  ]
+ },
+ "embassy-residences-parklands-1-2-bedroom-apartments-for-sale-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 340,
+  "w": 399,
+  "widths": [
+   399
+  ]
+ },
+ "embassy-residences-parklands-1-2-bedroom-apartments-for-sale-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "embassy-residences-parklands-1-2-bedroom-apartments-for-sale-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "embassy-residences-parklands-1-2-bedroom-apartments-for-sale-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 499,
+  "w": 399,
+  "widths": [
+   399
+  ]
+ },
  "gemini-397739": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
