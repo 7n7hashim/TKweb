@@ -833,9 +833,21 @@ export const DEVELOPMENTS = LISTINGS.filter((l) => l.kind === 'development');
 export const PROPERTIES = LISTINGS.filter((l) => l.kind === 'property');
 
 /* Page titles and descriptions for the hand-written pages (generated into their <head>). */
+// the areas the firm has listings in, most listings first — for the page descriptions below
+const LISTED_AREAS = (() => {
+  const by = new Map();
+  for (const l of LISTINGS) by.set(l.location, (by.get(l.location) || 0) + 1);
+  const names = [...by.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => LOCATIONS[k].label);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
+})();
 export const PAGES = {
-  'index.html': { title: `${BRAND.name} — Property for Sale and Rent in Nairobi`, description: `Apartments, houses, commercial space and new developments for sale and to let in and around Nairobi. Residential and commercial sales, rentals and property management. Book a viewing with ${BRAND.name}.`, image: 'ivy-living' },
-  'properties.html': { title: `Property for Sale and to Rent in Nairobi | ${BRAND.name}`, description: `Search apartments, houses, commercial space and land for sale and to let in Westlands, Kilimani, Lavington, Kileleshwa, Upper Hill and Karen. Prices, photographs and viewings online.`, image: 'ivy-bedroom-balcony' },
+  /* The homepage is the page for "apartments for sale in Nairobi", the broadest phrase on the
+     client's list (2026-12-20); the narrower ones have pages of their own (searchPage() in
+     build-pages.mjs). These two descriptions used to promise houses, commercial space and land
+     in Lavington, Upper Hill and Karen — none of which the firm has listed — so they now read
+     their areas and counts off LISTINGS, like every other figure on the site. */
+  'index.html': { title: `Apartments for Sale in Nairobi | ${BRAND.name}`, description: `Apartments for sale in Nairobi: ${LISTINGS.length} listings in ${LISTED_AREAS}, from new developments to homes ready to occupy, plus apartments to let. Book a viewing with ${BRAND.name}.`, image: 'ivy-living' },
+  'properties.html': { title: `Apartments for Sale and to Let in Nairobi | ${BRAND.name}`, description: `Search ${LISTINGS.length} apartments and developments for sale and to let in ${LISTED_AREAS}. Prices, floor areas and photographs, with viewings booked on WhatsApp.`, image: 'ivy-bedroom-balcony' },
   'developments.html': { title: `New Developments in Nairobi | ${BRAND.name}`, description: `New apartments in and around Nairobi: layouts, unit availability, floor plans, amenities and prices, with viewings booked online or over WhatsApp.`, image: 'ivy-dining' },
   'contact.html': { title: `Contact & Book a Viewing | ${BRAND.name}`, description: `Call, WhatsApp or email ${BRAND.name} to book a viewing, ask about a property, or sell, let or manage your property in Nairobi.`, image: 'ivy-balcony' },
 };

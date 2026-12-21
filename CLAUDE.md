@@ -332,6 +332,49 @@ listing, so the site carries exactly that:
   8.16M / 12.24M / 17.52M are current — they are precise enough to look like a conversion off
   another currency, and a stale price is the one error a buyer acts on.
 
+## Search pages and the listing head (client's ask, 2026-12-20 — on branch `seo-landing-pages`, awaiting his approval)
+- He sent eleven phrases with the page each should rank on ("3 bedroom apartments for sale in
+  Nairobi", "Apartments for sale in Kileleshwa", "Land for sale in Nairobi"…) — "multiple pages
+  ranking for different searches rather than relying on homepage alone" — and a Ravi Homes
+  listing as the model for a listing page: "Images then property details below it."
+- **`SEARCH_DEFS` in build-pages.mjs defines every search page; `searchPage()` writes it.**
+  A page is written only while **`MIN_LISTINGS` (2)** listings answer it — below that it is not
+  written, not in the sitemap, the footer or any link, and an old copy is deleted
+  (`SEARCH_FILE_RE`). On 2026-12-20 that is 8 of the 11: 1/2/3/4-bedroom Nairobi, Westlands,
+  Kileleshwa, Syokimau, houses for rent. **Not written:** Kilimani sale (its one listing is a
+  let), commercial, land (none listed), Parklands and 5-bedroom (one each). They appear by
+  themselves on the next Publish once stock exists. **Never hand-add one** — an empty "land for
+  sale" page is a doorway page to Google and a false claim of stock to a buyer.
+- Every figure and every FAQ answer on a search page is computed from `LISTINGS`; the only
+  prose about a place is the `LOCATIONS` blurb the site already shows. No market claims.
+  FAQ is visible markup only — no `FAQPage` JSON-LD (Google limits that rich result to
+  government and health sites). Each page carries `CollectionPage` + `ItemList` + `BreadcrumbList`.
+- Bedroom pages read the developments' **unit tables** (`homesOf()`), so a development is on the
+  1-bedroom page only if it has a 1-bedroom layout. A development layout that is also listed as
+  a property (the two LuckInn Ivy units) shows once in the comparison table, as the property.
+  Rows are **layouts**, not homes — a development's unit table lists types, not individual flats.
+- **"Houses for rent in Nairobi"** is written because a Nairobi "house to let" means any home,
+  but its H1 says "Houses and apartments to rent" and its copy says both lets are apartments.
+- **Listing pages now lead with the phrase, not the name.** `searchPhrase(l)` builds it from
+  bedrooms, type, purpose, area and furnishing — a blank field is left out, never guessed —
+  and it is the `<title>` and H1; the listing's name sits above where it is a real name
+  (`isNamed()`). PineCrest has no bedroom count, so it reads "Apartment for rent in Kilimani":
+  `beds` is not in the dashboard's `EDITABLE`, so the client cannot fix it there.
+  Titles are checked unique at build. **Listing URLs did not change** — they are indexed.
+- **`mosaic()`** is the listing head's photographs: lead + four on a desktop (past five are
+  `display:none`, so never fetched), a swipe strip with a counter on a phone; every tile and
+  "View all" opens the shared lightbox, which now swipes. A photograph and its `-g` crop
+  count once. `imagery` (renders) labels the mosaic AND the lightbox counter. The property
+  "Photographs and key facts" row is gone — its photographs are at the top and its figures
+  are in the spec band; developments keep their per-layout rows.
+- Breadcrumbs (`listingTrail()`) feed both the visible trail and `BreadcrumbList`, and go to
+  the area's search page where one is written. Footer has a "Popular searches" row; properties
+  has `GEN:searches`; listing pages link the search pages they appear on.
+- The homepage `<title>` is now "Apartments for Sale in Nairobi" (the broadest phrase); the H1
+  is still the client's own headline. The home and properties descriptions read their areas
+  and counts off `LISTINGS` (`LISTED_AREAS`) — they used to promise land, commercial space and
+  Lavington/Upper Hill/Karen, none of which is listed.
+
 ## SEO (all generated — set `BRAND.siteUrl` to the live domain before launch)
 - Every page: one `<title>`, one `<h1>`, meta description, `rel=canonical`, robots meta, Open Graph +
   Twitter card with a **1200×630 JPEG share card** (`<cover>-og.jpg`, written by optimize-images).
@@ -443,7 +486,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep13` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep14` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

@@ -68,7 +68,7 @@ const DARK_GROUND_OK = [
   ['.desk-label',                'label on the near-black contact card on the homepage (light gold on forest, 13.1:1)'],
   ['.desk-number:hover',         'phone number hover on the near-black contact card (light gold on forest, 13.1:1)'],
   ['.dev-hero-eyebrow',          'eyebrow over the dark image scrim on the listings hero (light gold on darkest)'],
-  ['.phero-loc',                 'pin icon over the dark scrim of a listing hero (gold on darkest, 6.8:1)'],
+  ['.shero-pic-cap',             'price on the darkest-green caption chip over a search page photograph (light gold on darkest)'],
   ['.proj-loc svg',              'pin icon on the dark scrim of a carousel card (gold on deep, 6.1:1)'],
   ['.proj-price',                'price on the dark scrim of a carousel card (gold on deep, 6.1:1)'],
   ['.build-eyebrow',             'eyebrow on the build-scrub stage (gold on deep, 8.0:1)'],

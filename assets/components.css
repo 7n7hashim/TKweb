@@ -833,3 +833,29 @@ picture { display: contents; }
 .agent-slot svg { width: 56px; height: 56px; opacity: 0.55; }
 .agent-slot-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: #1B2A26; }
 .agent-slot-note { margin-top: 8px; font-size: 14px; line-height: 1.65; color: #566B63; }
+
+/* Popular searches in the footer: every search page the generator wrote, by its full phrase,
+   so each one has a link from every page of the site. */
+.foot-searches { padding: 30px 0 28px; border-top: 1px solid rgba(255,255,255,0.10); }
+.foot-searches ul { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.foot-searches a { font-size: 13.5px; color: rgba(255,255,255,0.75); transition: color .3s ease; }
+.foot-searches a:hover { color: #FFFFFF; }
+.foot-searches a:focus-visible { outline-color: #C59332; }
+
+/* The links between search pages (2026-12-20): properties.html, every search page and the
+   foot of every listing. Here, not in listing-sections.css, because properties.html does not
+   load that file. Heading styles match the buyer's guide band above it. */
+.searches { background: #EAF0E9; border-top: 1px solid #DBE4D9; }
+.searches-inner { max-width: 1280px; margin: 0 auto; padding: 64px 24px; display: grid; gap: 28px; }
+@media (min-width: 1024px) { .searches-inner { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; padding: 80px 40px; align-items: start; } }
+.search-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.search-chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 999px;
+  border: 1px solid #DBE4D9; background: #FFFFFF; color: #1B2A26; font-size: 14px; font-weight: 500;
+  box-shadow: 0 1px 2px rgba(16,35,32,0.05);
+  transition: transform .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease; }
+.search-chip:hover { transform: translateY(-1px); border-color: #6F5A1C; color: #24433B; box-shadow: 0 10px 24px -16px rgba(16,35,32,0.45); }
+.search-chip:active { transform: translateY(0); }
+.search-chip-n { min-width: 26px; padding: 3px 8px; border-radius: 999px; background: #EAF0E9; color: #24433B;
+  font-size: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.searches-head .guide-title { font-size: 28px; }
+@media (min-width: 1024px) { .searches-head .guide-title { font-size: 32px; } }
