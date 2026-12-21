@@ -58,7 +58,11 @@ export { slugify };
 /* LOCATION_KEYS has to stay in step with LOCATIONS in site-data.mjs: a key missing here cannot
    be chosen in the form, and buildListing falls back to westlands, so a listing is quietly
    filed in the wrong area. Parklands went onto the site on 2026-12-11 and was missed here. */
-export const LOCATION_KEYS = ['westlands', 'kilimani', 'lavington', 'kileleshwa', 'upper-hill', 'karen', 'syokimau', 'parklands'];
+// A-Z, because the menu is now 21 long (client's list, 2026-12-21) and a buyer's area is easier
+// to find in order than in the order they were added.
+export const LOCATION_KEYS = ['gigiri', 'karen', 'kileleshwa', 'kilimani', 'kitisuru', 'lavington', 'loresho',
+  'mombasa-road', 'mtwapa', 'ngong', 'ngong-road', 'nyali', 'parklands', 'riverside', 'ruiru', 'runda',
+  'syokimau', 'upper-hill', 'valley-arcade', 'vipingo', 'westlands'];
 
 /* What a listing IS, in the words a Nairobi agent uses. Two separate jobs ride on this list,
    and they do not want the same granularity:

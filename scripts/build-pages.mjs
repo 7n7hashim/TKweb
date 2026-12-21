@@ -479,7 +479,9 @@ export function footer() {
      without is plain text, because a link into a filter that returns nothing is a dead end.
      Same rule as the "Where we work" band — one list, AREAS, so the two cannot disagree. */
   const byLabel = Object.fromEntries(Object.entries(LOCATIONS).map(([k, v]) => [v.label.toLowerCase(), k]));
-  const locs = Object.entries(REGIONS).map(([, rl]) => {
+  // One block, headed Nairobi: AREAS is one list and every name on it is a Nairobi area. This
+  // used to loop over REGIONS and would print the whole list again under each new region.
+  const locs = [REGIONS.nairobi].map((rl) => {
     const items = AREAS.map((label) => {
       const key = byLabel[label.toLowerCase()];
       const n = key ? count(key) : 0;
@@ -1067,7 +1069,9 @@ function stats() {
     card('properties.html', 'Listings', LISTINGS.length, 'Homes, land and offices for sale and to let', ICON.home, 0),
     card('developments.html', 'Developments', DEVELOPMENTS.length, `${DEVELOPMENTS.reduce((n, l) => n + l.units.length, 0)} home ${DEVELOPMENTS.reduce((n, l) => n + l.units.length, 0) === 1 ? 'type' : 'types'} to choose from`, ICON.crane, 1),
     card(`listing-${cheapest.slug}.html`, 'Homes from', `<small>${BRAND.currency}</small>${cheapest.price.num}${cheapest.price.unit}`, esc(`${cheapest.name}, ${locLabel(cheapest)}`), ICON.tag, 2),
-    card('contact.html#areas', 'Areas', Object.keys(LOCATIONS).length, `Across ${Object.values(REGIONS).join(' and ').replace('The ', 'the ')}, with one number to call`, ICON.pin, 3, true),
+    // Counts the "Where we work" band it links to (AREAS), so the figure and the list it opens can
+    // never disagree. It used to count LOCATIONS and point at a contact.html#areas that does not exist.
+    card('#areas', 'Areas', AREAS.length, 'Across Nairobi and its satellite towns, with one number to call', ICON.pin, 3, true),
   ].join('\n\n        ');
 }
 
@@ -1173,8 +1177,15 @@ function trust() {
 }
 
 /* ---------- options for the search forms ---------- */
-const locationOptions = () => Object.entries(REGIONS).map(([rk, rl]) =>
-  `<optgroup label="${esc(rl)}">${Object.entries(LOCATIONS).filter(([, a]) => a.region === rk).map(([k, a]) => `<option value="${k}">${esc(a.label)}</option>`).join('')}</optgroup>`).join('\n                  ');
+/* The search filters offer only areas that have a listing — an area with none can only ever
+   return "Showing 0", and LOCATIONS now holds every area the dashboard can file a listing under
+   (21 on 2026-12-21), most of them empty. The enquiry form passes all: true, because "I want
+   Runda" is a fair thing to ask for even when nothing there is listed yet. A region with no
+   options is left out rather than printed as an empty group. */
+const locationOptions = ({ all = false } = {}) => Object.entries(REGIONS).map(([rk, rl]) => {
+  const opts = Object.entries(LOCATIONS).filter(([k, a]) => a.region === rk && (all || count(k)));
+  return opts.length ? `<optgroup label="${esc(rl)}">${opts.map(([k, a]) => `<option value="${k}">${esc(a.label)}</option>`).join('')}</optgroup>` : '';
+}).filter(Boolean).join('\n                  ');
 const budgetOptions = (indent = '                  ') => BUDGETS.map((b) => `<option value="${b.value}">${esc(b.label)}</option>`).join('\n' + indent);
 
 /* ---------- the inline enquiry form ----------
@@ -1199,8 +1210,8 @@ function leadForm({ listing = null, heading, lead } = {}) {
             <label class="lead-field">
               <span>Preferred location</span>
               <select name="location">
-                <option value="">Anywhere in Nairobi</option>
-                ${locationOptions()}
+                <option value="">Anywhere</option>
+                ${locationOptions({ all: true })}
               </select>
             </label>
             <label class="lead-field">

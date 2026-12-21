@@ -204,7 +204,7 @@ export const BUDGETS = [
   { value: '25-',   label: 'KES 25M and above', min: 25, max: null },
 ];
 
-export const REGIONS = { nairobi: 'Nairobi' };
+export const REGIONS = { nairobi: 'Nairobi', coast: 'The Coast' };
 export const LOCATIONS = {
   westlands: { label: 'Westlands', region: 'nairobi', city: 'Nairobi', blurb: 'Nairobi’s business and dining district, ten minutes from the CBD.' },
   kilimani: { label: 'Kilimani', region: 'nairobi', city: 'Nairobi', blurb: 'Leafy, central and close to Yaya Centre and the Arboretum.' },
@@ -214,6 +214,23 @@ export const LOCATIONS = {
   karen: { label: 'Karen', region: 'nairobi', city: 'Nairobi', blurb: 'Large plots, mature gardens and houses on the edge of the city.' },
   syokimau: { label: 'Syokimau', region: 'nairobi', city: 'Nairobi', blurb: 'New-build apartments off Mombasa Road, by Gateway Mall and the SGR station.' },
   parklands: { label: 'Parklands', region: 'nairobi', city: 'Nairobi', blurb: 'Established residential streets off Ring Road, close to Karura Forest and Westlands.' },
+  // Added 2026-12-21: the client sent this list (screen recording of the dashboard's "Where it
+  // is" menu + 21 names) so he can file listings there. Being here makes an area CHOOSABLE in
+  // the dashboard and the enquiry form; the search filters still offer only areas that have a
+  // listing (locationOptions), so none of these is a dead end on the site.
+  riverside: { label: 'Riverside', region: 'nairobi', city: 'Nairobi', blurb: 'Offices and apartments along Riverside Drive, between Westlands and Chiromo.' },
+  kitisuru: { label: 'Kitisuru', region: 'nairobi', city: 'Nairobi', blurb: 'Low-density homes on large, leafy plots north of Westlands.' },
+  loresho: { label: 'Loresho', region: 'nairobi', city: 'Nairobi', blurb: 'A quiet residential estate north-west of Westlands, beside Kitisuru.' },
+  gigiri: { label: 'Gigiri', region: 'nairobi', city: 'Nairobi', blurb: 'Home to the United Nations offices in Nairobi and a number of embassies.' },
+  runda: { label: 'Runda', region: 'nairobi', city: 'Nairobi', blurb: 'Houses on large plots in a quiet estate north of the city, next to Gigiri.' },
+  'valley-arcade': { label: 'Valley Arcade', region: 'nairobi', city: 'Nairobi', blurb: 'The streets around the Valley Arcade shopping centre on Gitanga Road, Lavington.' },
+  'ngong-road': { label: 'Ngong Road', region: 'nairobi', city: 'Nairobi', blurb: 'The main road west from the city centre, past Adams Arcade and The Junction.' },
+  'mombasa-road': { label: 'Mombasa Road', region: 'nairobi', city: 'Nairobi', blurb: 'The corridor south-east of the city centre, towards JKIA and Syokimau.' },
+  ruiru: { label: 'Ruiru', region: 'nairobi', city: 'Kiambu', blurb: 'A growing town off the Thika Superhighway, north-east of Nairobi.' },
+  ngong: { label: 'Ngong', region: 'nairobi', city: 'Kajiado', blurb: 'A town at the foot of the Ngong Hills, south-west of Nairobi.' },
+  nyali: { label: 'Nyali', region: 'coast', city: 'Mombasa', blurb: 'Mombasa’s north-coast suburb across Nyali Bridge, close to the beach.' },
+  mtwapa: { label: 'Mtwapa', region: 'coast', city: 'Kilifi', blurb: 'A coastal town on Mtwapa Creek, north of Mombasa.' },
+  vipingo: { label: 'Vipingo', region: 'coast', city: 'Kilifi', blurb: 'Coastal developments north of Mtwapa, in Kilifi County.' },
 };
 
 /* ---------- 3b. AREAS COVERED ----------
