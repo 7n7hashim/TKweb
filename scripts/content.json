@@ -1147,6 +1147,111 @@
      "size": "58"
     }
    ]
+  },
+  {
+   "about": [
+    "🏙️ ZEPHYR WESTLANDS | THE ART OF ELEVATED LIVING",
+    "A striking new residential address on Westlands Road, beside the Nairobi Expressway. Discover contemporary architecture, thoughtfully designed residences and an exceptional collection of lifestyle amenities.",
+    "🏡 AVAILABLE RESIDENCES & PRICES",
+    "▪️ 1 Bedroom | 63 sqm – From KES 7.79M",
+    "▪️ 2 Bedroom | 93 sqm – From KES 11.66M",
+    "▪️ 2 Bedroom | 105 sqm – From KES 13.08M",
+    "▪️ 2 Bedroom | 116 sqm – From KES 14.05M",
+    "▪️ 3 Bedroom | 146 sqm – From KES 20.09M",
+    "💰 Prices shown are based on 100% upfront payment. 30% payment-plan options are also available, with prices starting from KES 8.89M for a 1-bedroom residence.",
+    "✨ LIFESTYLE AMENITIES",
+    "🏊 Three swimming pools at different levels",
+    "🥂 Executive Lounge on Level 24",
+    "🌆 Rooftop Club",
+    "🌿 Sunken garden courtyard",
+    "💻 Co-working spaces and boardroom",
+    "🏋️ Gym, yoga studio and jogging track",
+    "🎬 Private cinema",
+    "🔥 Social deck and BBQ area",
+    "📍 Location: Westlands Road, Nairobi",
+    "🏗️ Development: Two 32-storey towers",
+    "📅 Expected Completion: March 2030",
+    "📞 Call/WhatsApp: 0725880133"
+   ],
+   "address": "westlands, Nairobi",
+   "alt": {},
+   "area": "146",
+   "areaUnit": "m²",
+   "baths": "3",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "3",
+     "",
+     "bathrooms"
+    ],
+    [
+     "146",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Zephyr Westlands",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "zephyr-westlands-452095-g",
+    "gallery": [
+     "zephyr-westlands-452095-g",
+     "zephyr-westlands-452096-g",
+     "zephyr-westlands-452097-g",
+     "zephyr-westlands-452098-g",
+     "zephyr-westlands-452099-g",
+     "zephyr-westlands-452100-g",
+     "zephyr-westlands-452101-g",
+     "zephyr-westlands-452102-g"
+    ]
+   },
+   "intro": "www.evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Zephyr Westlands",
+   "nearby": [],
+   "price": {
+    "label": "KES 20.09M",
+    "note": "asking price",
+    "num": "20.09",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-47711",
+   "slug": "zephyr-westlands",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "1, 2 and 3 bedrooms for sale in Westlands",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "1 bedrooms",
+     "price": "KES 7.79M",
+     "size": "63"
+    },
+    {
+     "name": "2 bedrooms",
+     "price": "KES 13.08M",
+     "size": "105"
+    },
+    {
+     "name": "2 bedrooms",
+     "price": "KES 14.05M",
+     "size": "116"
+    }
+   ]
   }
  ],
  "listings": {},
