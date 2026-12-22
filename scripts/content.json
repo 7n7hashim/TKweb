@@ -1043,6 +1043,110 @@
      "size": "54"
     }
    ]
+  },
+  {
+   "about": [
+    "🏙️ MODERN LUXURY APARTMENTS FOR SALE & TO LET | WESTLANDS, NAIROBI",
+    "Discover contemporary urban living in the heart of Westlands. These elegant residences combine stylish design, generous living spaces and exceptional lifestyle amenities in one of Nairobi’s most desirable neighbourhoods.",
+    "RENTAL RATES",
+    "* 1 Bedroom – KES 100,000/month",
+    "* 2 Bedroom – KES 150,000/month",
+    "RESALE OPPORTUNITIES",
+    "* 1 Bedroom – From KES 11M",
+    "* 2 Bedroom – From KES 17M",
+    "LIFESTYLE AMENITIES",
+    "* Heated swimming pool",
+    "* Fully equipped gym",
+    "* Sauna and steam room",
+    "* Landscaped gardens",
+    "* Children’s play area",
+    "* Residents’ lounge",
+    "* Rooftop recreational facilities",
+    "* Modern fitted kitchens",
+    "* Spacious living areas",
+    "* High-speed elevators",
+    "* Full backup generator",
+    "* Borehole water supply",
+    "* Ample parking",
+    "* 24/7 security, CCTV and controlled access",
+    "📍 Prime Westlands Location",
+    "Enjoy convenient access to leading shopping malls, fine dining restaurants, corporate offices, business hubs and entertainment destinations.",
+    "Whether you’re looking for a stylish residence or a promising property investment, this address offers an exceptional blend of comfort, convenience and modern living.",
+    "📞 0725880133"
+   ],
+   "address": "Westlands road",
+   "alt": {},
+   "area": "58",
+   "areaUnit": "m²",
+   "baths": "1",
+   "beds": "1",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "1",
+     "BR",
+     "bedroom"
+    ],
+    [
+     "1",
+     "",
+     "bathroom"
+    ],
+    [
+     "58",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Emerald springs",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "emerald-springs-2-977f1856-14fd-494f-a405-362562c01a2a-1-all",
+    "gallery": [
+     "emerald-springs-2-452052-g",
+     "emerald-springs-2-452055-g",
+     "emerald-springs-2-452058-g",
+     "emerald-springs-2-452061-g",
+     "emerald-springs-2-452064-g",
+     "emerald-springs-2-452065-g",
+     "emerald-springs-2-452066-g",
+     "emerald-springs-2-452067-g",
+     "emerald-springs-2-452068-g",
+     "emerald-springs-2-452069-g",
+     "emerald-springs-2-452070-g"
+    ]
+   },
+   "intro": "www.evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Emerald springs",
+   "nearby": [],
+   "price": {
+    "label": "KES 100K a month",
+    "note": "a month",
+    "num": "100",
+    "unit": "K"
+   },
+   "purpose": "rent",
+   "ref": "EP-50503",
+   "slug": "emerald-springs-2",
+   "status": "Ready to occupy",
+   "tenure": "Rental",
+   "term": "long",
+   "title": "1bedrooms to let in Westlands",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "1bedroom",
+     "price": "KES 100K a month",
+     "size": "58"
+    }
+   ]
   }
  ],
  "listings": {},
