@@ -32,6 +32,376 @@
    480
   ]
  },
+ "amani-westlands-452117": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452117-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452117-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452117-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452117-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452118": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452118-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452118-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452118-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452118-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452119": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452119-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452119-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452119-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452119-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452120": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452120-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452120-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452120-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452120-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452121": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452121-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452121-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452121-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452121-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452122": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452122-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452122-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452122-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452122-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452123": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452123-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452123-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452123-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452123-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452124": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452124-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452124-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452124-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452124-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452125": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452125-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452125-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452125-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452125-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "amani-westlands-452126": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452126-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452126-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452126-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452126-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
  "embassy-residences-parklands-1-2-bedroom-apartments-for-sale": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
