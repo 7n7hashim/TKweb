@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -343,6 +343,27 @@ ok('the misconfiguration message does not name env vars to the client',
     ok(`${f} sends the editor fields`, /\.\.\.editorFields\(/.test(src));
     ok(`${f} cleans an override edit`, /overrideFields\(/.test(src));
   }
+}
+
+/* ---------- the client's own headline (2026-12-22) ---------- */
+{
+  console.log('\nheadline');
+  const his = 'Syokimau studio, 1beds, 2beds, 3 beds and 4 beds for sale';
+  ok('his headline is kept exactly as typed', cleanTitle(his) === his);
+  ok('spaces tidied, full stop dropped', cleanTitle('  New  homes in\nSyokimau.  ') === 'New homes in Syokimau');
+  ok('blank or punctuation reads as no headline', cleanTitle('') === '' && cleanTitle(' — ') === '' && cleanTitle(undefined) === '');
+  await throws('an over-long headline is refused, not cut', () => cleanTitle('x'.repeat(111)), /under 110/);
+  ok('title is an editable field the cleaning owns', EDITABLE.includes('title') && OWNED_BY_APPLY.includes('title'));
+  const made = buildListing({ name: 'Syokimau homes', location: 'syokimau', priceNum: '4', priceUnit: 'M', title: his + '.' }, []);
+  ok('create stores the headline', made.title === his);
+  ok('create without one stores none (the generator writes it)', !('title' in buildListing({ name: 'X homes', priceNum: '4', priceUnit: 'M' }, [])));
+  ok('the old two-part section heading is untouched', Array.isArray(made.headline));
+  const edited = applyEdit({ ...made }, { title: '  Studio to 4 bedroom apartments in Syokimau ' });
+  ok('edit cleans it', edited.title === 'Studio to 4 bedroom apartments in Syokimau');
+  ok('clearing the box clears it', applyEdit({ ...made }, { title: '' }).title === '');
+  ok('an edit that leaves the box alone keeps it', applyEdit({ ...made }, { status: 'x' }).title === his);
+  ok('overrides layer cleans it too', overrideFields({ kind: 'development' }, { title: 'A b.' }).title === 'A b');
+  ok('the edit form is sent it', editorFields(made).title === his && editorFields({ kind: 'property' }).title === '');
 }
 
 

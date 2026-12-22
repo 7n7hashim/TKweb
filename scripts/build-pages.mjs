@@ -403,11 +403,20 @@ export function searchPhrase(l) {
 }
 // "Kileleshwa — 3 Bed + SQ, ready to occupy" is a description, not a name; "Gemini" is a name.
 const isNamed = (l) => !new RegExp(`^(${locLabel(l)}|new apartments)\\b`, 'i').test(l.name);
-// the H1 sets the place in the heavy weight, the house style for every heading on the site
+// the H1 sets the place in the heavy weight, the house style for every heading on the site.
+// A headline the client wrote may name the place anywhere ("Syokimau studio, 1 to 4 beds for
+// sale"), so where it does not end "in <place>", the place itself is set heavy wherever it is.
 const phraseHeading = (phrase, place) => {
   const tail = ` in ${place}`;
-  return phrase.endsWith(tail) ? `${esc(phrase.slice(0, -tail.length))} <strong>in ${esc(place)}</strong>` : esc(phrase);
+  if (phrase.endsWith(tail)) return `${esc(phrase.slice(0, -tail.length))} <strong>in ${esc(place)}</strong>`;
+  const at = phrase.toLowerCase().indexOf(place.toLowerCase());
+  return at < 0 ? esc(phrase)
+    : `${esc(phrase.slice(0, at))}<strong>${esc(phrase.slice(at, at + place.length))}</strong>${esc(phrase.slice(at + place.length))}`;
 };
+/* The listing page's headline: the client's own when he wrote one in the dashboard (`title`,
+   2026-12-22), otherwise the phrase built from the listing's own fields. */
+const ownTitle = (l) => String(l.title || '').trim();
+const headingOf = (l) => ownTitle(l) || searchPhrase(l);
 
 /* ---------- the photographs first ----------
    The client pointed at a Ravi Homes listing on 2026-12-20: "Images then property details
@@ -479,7 +488,8 @@ const listingTitle = (l) => {
   // "LuckInn Ivy — 3 Bed + DSQ, 170 m²" is a name plus a description: keep the name, add the price
   const [name, rest] = l.name.split(' — ');
   const tail = !isNamed(l) ? l.price.label : rest ? `${name}, ${l.price.label}` : name;
-  return `${titleCase(searchPhrase(l))} — ${tail} | ${BRAND.name}`;
+  // his own headline goes in as he wrote it; the generated phrase is title-cased
+  return `${ownTitle(l) || titleCase(searchPhrase(l))} — ${tail} | ${BRAND.name}`;
 };
 {
   const seen = new Map();
@@ -1402,7 +1412,7 @@ export function listingPage(l) {
     </div>
   </section>` : '';
   const others = LISTINGS.filter((x) => x.slug !== l.slug && (x.kind === l.kind || x.location === l.location)).slice(0, 3);
-  const phrase = searchPhrase(l);
+  const phrase = headingOf(l);
   const photos = mosaic(l);
   const related = searchesOf(l);
 

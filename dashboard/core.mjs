@@ -22,8 +22,8 @@ const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
 // `amenities` and `units` are owned by applyEdit (cleaned, and routed to the field the
 // generator reads), like `intro` and `price`; the servers copy only the rest straight across.
-export const EDITABLE = ['status', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units'];
-export const OWNED_BY_APPLY = ['intro', 'price', 'amenities', 'units'];
+export const EDITABLE = ['status', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units'];
+export const OWNED_BY_APPLY = ['title', 'intro', 'price', 'amenities', 'units'];
 
 // The note that rides along in content.json, so whoever opens the file knows what it is and
 // who writes it. It lives here because both runtimes have to write the same one: the Node
@@ -127,6 +127,21 @@ export function describe(text, fallback) {
   return { intro: clip(lines[0], 240), about: lines.slice(1) };
 }
 
+/* The page headline the client writes himself (2026-12-22: "Can we have a slot for a headline
+   when creating listings" — "Syokimau studio, 1beds, 2beds, 3 beds and 4 beds for sale"). It
+   becomes the listing page's H1 and leads its <title>; left blank, the generator writes one
+   from the bedrooms, type, purpose and area, as before. Not `headline`: that name is already
+   the two-part heading of the "welcome" section further down the page.
+   Kept as he typed it — one line, spaces tidied, no full stop at the end (it is a heading). A
+   Google result shows ~60 characters of a title, so past 110 it is refused, not cut. */
+export const TITLE_MAX = 110;
+export function cleanTitle(v) {
+  const t = String(v ?? '').replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
+  if (!/[\p{L}\p{N}]/u.test(t)) return '';
+  if (t.length > TITLE_MAX) throw new Error(`Keep the headline under ${TITLE_MAX} characters — it is ${t.length}.`);
+  return t;
+}
+
 /* Amenities arrive as one box, a line each, usually pasted from an advert — so leading bullets,
    ticks and dashes are stripped, blank and punctuation-only lines dropped, repeats removed.
    A development keeps them in `amenities` and a property in `features`: that is what the
@@ -177,6 +192,7 @@ export function cleanUnits(v, purpose) {
 /* What the edit form needs to show a listing's write-up, amenities and unit types. Both
    runtimes send exactly this, so the form is assembled from fields BOTH of them send. */
 export const editorFields = (l) => ({
+  title: l.title || '',
   about: Array.isArray(l.about) ? l.about : [],
   amenities: (l[amenityField(l)] || []),
   units: l.kind === 'development' ? null : (l.units || []),
@@ -186,6 +202,7 @@ export const editorFields = (l) => ({
    Mirrors applyEdit so a base listing and a created one take the same edit the same way. */
 export function overrideFields(listing, patch) {
   const out = {};
+  if (patch.title !== undefined) out.title = cleanTitle(patch.title);
   if (patch.intro !== undefined) {
     const { intro, about } = describe(patch.intro, listing.intro);
     out.intro = intro; out.about = about;
@@ -264,6 +281,7 @@ export function buildListing(form, existingSlugs) {
     ...(term ? { term } : {}),
     featured: !!form.featured,
     ref: String(form.ref || '').trim().toUpperCase() || `EP-${String(Date.now()).slice(-5)}`,
+    ...(cleanTitle(form.title) ? { title: cleanTitle(form.title) } : {}),
     intro,
     // the listing page sets the second part in heavy weight, so it needs two
     headline: [name.split(/[,—–-]/)[0].trim() || name, `in ${location.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}.`],

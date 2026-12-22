@@ -156,6 +156,12 @@
       </section>
 
       <section class="card">
+        <h3>Headline</h3>
+        <p class="hint">The big heading at the top of the property&rsquo;s page, and the first words of its Google result. Leave it blank and we write one from the bedrooms, type and area.</p>
+        <input data-f="title" value="${esc(l.title || '')}" maxlength="110" placeholder="Syokimau studio, 1, 2, 3 and 4 bedroom apartments for sale" />
+      </section>
+
+      <section class="card">
         <h3>Description</h3>
         <p class="hint">Paste the full write-up. The first line is the summary shown on the card and in Google; every line after it becomes a paragraph on the property's page.</p>
         <textarea data-f="intro" rows="12">${esc([l.intro, ...(l.about || [])].filter(Boolean).join('\n\n'))}</textarea>
@@ -403,7 +409,7 @@ ${l.units ? `
         <div class="grid two">
           <label class="field"><span>Name</span>
             <input data-n="name" placeholder="Ivy Myst Residence" required />
-            <small>As it should read on the card and the page heading.</small>
+            <small>As it should read on the card.</small>
           </label>
           <label class="field"><span>Where it is</span>
             <select data-n="location">${o.locations.map((k) => `<option value="${k}"${k === 'westlands' ? ' selected' : ''}>${esc(LOC_LABEL(k))}</option>`).join('')}</select>
@@ -424,6 +430,10 @@ ${l.units ? `
             <select data-n="kind"><option value="property">A single property</option><option value="development">A development</option></select>
           </label>
         </div>
+        <label class="field" style="margin-top:14px"><span>Headline <em class="opt">optional</em></span>
+          <input data-n="title" maxlength="110" placeholder="Syokimau studio, 1, 2, 3 and 4 bedroom apartments for sale" />
+          <small>The big heading on the property&rsquo;s page and the first words of its Google result. Leave it blank and we write one from the bedrooms, type and area.</small>
+        </label>
         <label class="field" style="margin-top:14px"><span>Street address</span>
           <input data-n="address" placeholder="Mandera Road, Kileleshwa, Nairobi" />
           <small>Leave it blank and we will just say the area.</small>

@@ -204,6 +204,19 @@ listing, so the site carries exactly that:
 - The spec strip sets a figure longer than six characters smaller (`.spec-cell--long`): his
   "1,335–1,940" pushed a 360px phone to 419px. The "At a glance" box drops empty rows.
 
+## A headline of his own (client's ask, 2026-12-22)
+- "Can we have a slot for a headline when creating listings", e.g. "Syokimau studio, 1beds,
+  2beds, 3 beds and 4 beds for sale". The create and edit forms now have a **Headline** box,
+  stored as **`title`** (not `headline` — that name is already the two-part heading of the
+  welcome section lower down). Optional: blank keeps the generated `searchPhrase()`.
+- When set it is the listing page's **H1**, leads the **`<title>`** (as typed, not title-cased)
+  and the meta description. `headingOf(l)` in build-pages.mjs picks it; `phraseHeading()` sets
+  the place heavy wherever the headline names it, not only at the end.
+- `cleanTitle()` in core.mjs: one line, spaces tidied, trailing full stop dropped, **kept in his
+  words** (no fixing "1beds"), refused past 110 characters rather than cut. In `EDITABLE` and
+  `OWNED_BY_APPLY`, so both runtimes clean it the same way; sent only once the box is touched.
+- With no `title` the generator output is byte-identical to before (checked).
+
 ## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
 - He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
   of 21 to choose from. **`LOCATIONS` now holds all 21** (Riverside, Kitisuru, Loresho, Gigiri,

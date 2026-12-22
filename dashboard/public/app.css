@@ -184,3 +184,4 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
 .back-btn:active { transform: translateY(1px); }
 .back-btn:focus-visible { outline: 2px solid var(--goldtext); outline-offset: 2px; }
 @media (min-width: 900px) { .back-btn { display: none; } }
+.field > span .opt { font-style: normal; font-weight: 500; letter-spacing: .04em; text-transform: none; margin-left: 6px; color: var(--sage); }
