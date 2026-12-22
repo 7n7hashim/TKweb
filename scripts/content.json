@@ -1414,6 +1414,130 @@
    "tenure": "Sale",
    "title": "4 bedrooms for sale in Kileleshwa",
    "type": "Apartment"
+  },
+  {
+   "about": [
+    "Premium 3 & 4 Bedroom Apartments with DSQ in Westlands, Starting from KES 19.5 Million",
+    "Discover exceptional family living and investment opportunities at Amani Residence, an exclusive residential development along Jalaram Road, Westlands, Nairobi.",
+    "Designed for homeowners who appreciate space, privacy, security and modern luxury, Amani Residence combines elegant architecture with world-class lifestyle amenities in one of Nairobi's most desirable residential neighbourhoods.",
+    "With only two apartments per floor, private lift access and a beautifully landscaped 1,200 sqm central garden, this development offers a rare level of exclusivity.",
+    "Available Apartments & Prices",
+    "- 3 Bedroom + DSQ: 152–156 sqm, from KES 19.5M",
+    "- 4 Bedroom + DSQ: 202–230 sqm, from KES 27.5M",
+    "Completion Sept 2028",
+    "Contact us for the latest availability and detailed price schedule.",
+    "Why Choose Amani Residence?",
+    "An Exceptional Westlands Address",
+    "- Located along Jalaram Road, Westlands.",
+    "- Approximately 2 minutes' walk to Jalaram Hospital and an international school.",
+    "- Convenient access to Sarit Centre, Westgate Mall and other major amenities.",
+    "Exclusive Residential Living",
+    "- Only two apartments per floor.",
+    "- Two elevators with direct access to individual homes.",
+    "- Spacious layouts designed for comfortable family living.",
+    "- Elevated location with reduced exposure to waterlogging.",
+    "World-Class Lifestyle Amenities",
+    "- Three swimming pools, including a dedicated children's pool.",
+    "- Fully equipped gyms, yoga studio and sauna.",
+    "- Cricket pitch and jogging track.",
+    "- Children's play area and landscaped gardens.",
+    "- Library, coffee shop and convenience store.",
+    "- BBQ area and recreational spaces.",
+    "- Five-level parking structure.",
+    "- Borehole water and backup generator.",
+    "- 24-hour CCTV surveillance and security.",
+    "A Home That Also Makes Investment Sense",
+    "Westlands remains an attractive residential location for professionals, expatriates, corporate tenants and diplomatic households.",
+    "Amani Residence offers features that can appeal to premium rental tenants, including spacious family apartments, privacy, convenient amenities and a prestigious address.",
+    "Whether you are purchasing your family home or seeking a premium residential investment, Amani Residence offers an opportunity worth exploring.",
+    "Book Your Private Viewing",
+    "Experience the space, architecture and lifestyle that make Amani Residence exceptional.",
+    "Call/WhatsApp: 0725 880133",
+    "Arrange a site visit, request the latest price list and secure your preferred apartment."
+   ],
+   "address": "Jalaram road",
+   "alt": {},
+   "area": "152",
+   "areaUnit": "m²",
+   "baths": "3",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "3",
+     "",
+     "bathrooms"
+    ],
+    [
+     "152",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Amani Residency",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "amani-residency-452163",
+    "gallery": [
+     "amani-residency-452164-g",
+     "amani-residency-452165-g",
+     "amani-residency-452166-g",
+     "amani-residency-452167-g",
+     "amani-residency-452168-g",
+     "amani-residency-452169-g",
+     "amani-residency-452170-g",
+     "amani-residency-452171-g",
+     "amani-residency-452172-g",
+     "amani-residency-452174-g",
+     "amani-residency-452175-g",
+     "amani-residency-452176-g",
+     "amani-residency-452177-g",
+     "amani-residency-452178-g",
+     "amani-residency-452179-g",
+     "amani-residency-452180-g",
+     "amani-residency-452184-g",
+     "amani-residency-452185-g",
+     "amani-residency-452186-g",
+     "amani-residency-452187-g",
+     "amani-residency-452188-g",
+     "amani-residency-452189-g"
+    ]
+   },
+   "intro": "Amani Residence – Luxury 3 & 4 Bedroom Apartments for Sale in Westlands, Nairobi",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Amani Residency",
+   "nearby": [],
+   "price": {
+    "label": "KES 19.5M",
+    "note": "asking price",
+    "num": "19.5",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-86187",
+   "slug": "amani-residency",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "3 and 4 beds for sale in Westlands",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "4 bedrooms plus dsq",
+     "price": "KES 27.5M",
+     "size": "230 sqm"
+    }
+   ]
   }
  ],
  "listings": {},
