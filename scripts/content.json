@@ -1018,9 +1018,9 @@
    "name": "Emerald Springs",
    "nearby": [],
    "price": {
-    "label": "KES 140K a month",
+    "label": "KES 150K a month",
     "note": "a month",
-    "num": "140",
+    "num": "150",
     "unit": "K"
    },
    "purpose": "rent",
@@ -1034,7 +1034,7 @@
    "units": [
     {
      "name": "2 bedrooms Master ensuite",
-     "price": "KES 140K a month",
+     "price": "KES 150K a month",
      "size": "94"
     },
     {
