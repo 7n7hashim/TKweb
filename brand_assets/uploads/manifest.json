@@ -3176,6 +3176,354 @@
    800
   ]
  },
+ "grosvenor-westlands-452201": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452201-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452201-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452201-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452201-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "grosvenor-westlands-452202": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452202-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452202-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452202-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452202-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "grosvenor-westlands-452203": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452203-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452203-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452203-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452203-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "grosvenor-westlands-452204": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 720,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452204-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452204-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452204-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452204-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
+  ]
+ },
+ "grosvenor-westlands-452205": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 720,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452205-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452205-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452205-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452205-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 600,
+  "w": 480,
+  "widths": [
+   480
+  ]
+ },
+ "grosvenor-westlands-452206": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452206-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452206-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452206-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452206-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "grosvenor-westlands-452207": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452207-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "grosvenor-westlands-452207-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452207-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452207-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "grosvenor-westlands-452208": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 720,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452208-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452208-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452208-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452208-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "grosvenor-westlands-452209": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 720,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452209-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452209-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452209-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452209-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "grosvenor-westlands-452210": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 720,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452210-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "grosvenor-westlands-452210-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "grosvenor-westlands-452210-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "grosvenor-westlands-452210-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
  "muthangari-residency-wp-listing-06459f3c420d82301f869ebbb072": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
