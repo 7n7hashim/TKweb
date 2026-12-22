@@ -402,6 +402,413 @@
    800
   ]
  },
+ "amani-westlands-452127": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "amani-westlands-452127-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "amani-westlands-452127-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "amani-westlands-452127-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "amani-westlands-452127-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452146": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452146-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452146-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452146-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452146-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452147": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452147-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452147-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452147-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452147-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452148": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452148-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452148-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452148-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452148-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452149": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452149-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452149-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452149-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452149-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452150": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452150-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452150-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452150-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452150-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452151": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452151-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452151-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452151-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452151-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452152": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452152-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452152-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452152-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452152-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452153": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452153-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452153-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452153-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452153-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452154": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452154-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452154-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452154-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452154-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "comphy-apartments-452155": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "comphy-apartments-452155-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "comphy-apartments-452155-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "comphy-apartments-452155-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "comphy-apartments-452155-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
  "embassy-residences-parklands-1-2-bedroom-apartments-for-sale": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
