@@ -1252,6 +1252,69 @@
      "size": "116"
     }
    ]
+  },
+  {
+   "about": [
+    "𝐄𝐗𝐂𝐋𝐔𝐒𝐈𝐕𝐄 𝟒𝐁𝐑 + 𝐃𝐒𝐐 | 𝐖𝐄𝐒𝐓𝐋𝐀𝐍𝐃𝐒",
+    "Experience elevated living in this development along Jalaram Road, featuring spacious residences, private lift access and exceptional skyline views.",
+    "Featured Residence;",
+    "▫️4BR + DSQ (202–230 sqm) – From KSh 26.3M",
+    "Enjoy heated infinity pools, rooftop wellness facilities, landscaped gardens, residents' lounge and premium lifestyle amenities.",
+    "📞 0725880133"
+   ],
+   "address": "Jalaram road",
+   "alt": {},
+   "area": "230",
+   "areaUnit": "m²",
+   "baths": "5",
+   "beds": "4",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "4",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "5",
+     "",
+     "bathrooms"
+    ],
+    [
+     "230",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Amani Westlands",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": null,
+    "gallery": []
+   },
+   "intro": "www.evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Amani Westlands",
+   "nearby": [],
+   "price": {
+    "label": "KES 26.3M",
+    "note": "asking price",
+    "num": "26.3",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-78855",
+   "slug": "amani-westlands",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "4bedrooms plus dsq for sale in Westlands",
+   "type": "Apartment"
   }
  ],
  "listings": {},
