@@ -1652,6 +1652,85 @@
      "size": "106"
     }
    ]
+  },
+  {
+   "about": [
+    "OAK & IVY APARTMENTS – LORESHO",
+    "Experience a new standard of luxury living in one of Nairobi's most prestigious neighborhoods. Nestled within beautifully landscaped grounds, Oak & Ivy's Expansive Apartments offer unparalleled space, privacy, and elegance, with only one apartment per floor for an exclusive residential experience.",
+    "Designed for Grand Living",
+    "✔ 4-bedroom all-ensuite residences with DSQ",
+    "✔ Sizes ranging from an impressive 4,655 – 9,333 sq.ft.",
+    "✔ Premium Italian kitchens",
+    "✔ Solid teak wood joinery throughout",
+    "✔ German designer sanitary ware & tapware",
+    "✔ Expansive open-plan living spaces with exceptional finishes",
+    "✔ Select blocks featuring mezzanine-level 3-bedroom apartments",
+    "✔ Surrounded by lush gardens and beautifully maintained communal lawns",
+    "🏊 World-Class Lifestyle Amenities",
+    "• Swimming Pool",
+    "• Steam & Sauna Rooms",
+    "• Sports Bar",
+    "• Landscaped Gardens & Lawns",
+    "• Ample Parking",
+    "Whether you're seeking a prestigious family home or a premium investment opportunity, Oak & Ivy offers the perfect blend of luxury, tranquility, and convenience in the heart of Loresho.",
+    "💰 Prices From KES 66M – 87.5M",
+    "📍 Loresho, Nairobi",
+    "📞 Contact us today to schedule a private viewing  0725880133",
+    "#OakAndIvyApartments #LoreshoLiving #LuxuryHomesKenya #NairobiRealEstate #LuxuryApartments #InvestInNairobi #DreamHome #PropertyInvestment #KenyaHomes #ExclusiveLiving #LuxuryLifestyle #NairobiProperty #HomesOfDistinction #RealEstateKenya #PremiumLiving"
+   ],
+   "address": "Loresho",
+   "alt": {},
+   "area": "470",
+   "areaUnit": "m²",
+   "baths": "5",
+   "beds": "4",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "4",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "5",
+     "",
+     "bathrooms"
+    ],
+    [
+     "470",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Ork and Ivy",
+    "in Loresho."
+   ],
+   "images": {
+    "cover": null,
+    "gallery": []
+   },
+   "intro": "www.evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "loresho",
+   "name": "Ork and Ivy",
+   "nearby": [],
+   "price": {
+    "label": "KES 66M",
+    "note": "asking price",
+    "num": "66",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-41023",
+   "slug": "ork-and-ivy",
+   "status": "Ready",
+   "tenure": "Sale",
+   "title": "4 bedrooms townhouses and villas for sale in Loresho",
+   "type": "Townhouse"
   }
  ],
  "listings": {},
