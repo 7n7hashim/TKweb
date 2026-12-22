@@ -176,15 +176,31 @@
   "w": 1200,
   "h": 630
  },
- "cove-aerial-hero": {
+ "cove-dusk": {
+  "widths": [
+   640,
+   1080,
+   1600
+  ],
+  "w": 1600,
+  "h": 1067,
+  "avif": false
+ },
+ "cove-dusk-og": {
+  "file": "cove-dusk-og.jpg",
+  "w": 1200,
+  "h": 630
+ },
+ "cove-dusk-hero": {
   "widths": [
    768,
    1152,
    1536,
-   1920
+   1920,
+   2560
   ],
-  "w": 1920,
-  "h": 866,
+  "w": 2560,
+  "h": 1440,
   "avif": true
  },
  "cove-villa-p": {

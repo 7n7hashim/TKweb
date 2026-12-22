@@ -340,12 +340,12 @@ export const LISTINGS = [
     paymentNote: 'Diaspora buyers can sign and pay remotely; viewings are available on video.',
     nearby: ['Vipingo Ridge golf course — 10 minutes', 'Mtwapa — 20 minutes', 'Kilifi town — 30 minutes', 'Mombasa — 50 minutes'],
     images: {
-      cover: 'cove-aerial', portrait: 'cove-villa-p', hero: 'cove-aerial-hero',
+      cover: 'cove-aerial', portrait: 'cove-villa-p', hero: 'cove-dusk-hero',
       gallery: ['cove-pool-g', 'cove-garden-g', 'cove-bedroom-g'],
     },
     alt: {
       'cove-aerial': 'Aerial view of villas in tropical gardens behind a white-sand beach and turquoise water',
-      'cove-aerial-hero': 'Aerial view of villas in tropical gardens behind a white-sand beach and turquoise water',
+      'cove-dusk-hero': 'White villa at dusk with its terrace and glass-walled living room lit up beside a long pool',
       'cove-villa-p': 'Villa with a thatched roof and a lit pool among palm trees at dusk',
       'cove-pool-g': 'Pool terrace with loungers and umbrellas among tropical planting',
       'cove-garden-g': 'Villa courtyard from above: a winding pool through lush tropical garden',
@@ -589,7 +589,7 @@ export const PROPERTIES = LISTINGS.filter((l) => l.kind === 'property');
 
 /* Page titles and descriptions for the hand-written pages (generated into their <head>). */
 export const PAGES = {
-  'index.html': { title: `${BRAND.name} — Properties for Sale, Rent & New Developments in Kenya`, description: `Houses, apartments, villas, land and offices for sale and to let in Nairobi and on the Kenyan coast, plus new off-plan developments with payment plans. Book a viewing with ${BRAND.name}.`, image: 'cove-aerial' },
+  'index.html': { title: `${BRAND.name} — Properties for Sale, Rent & New Developments in Kenya`, description: `Houses, apartments, villas, land and offices for sale and to let in Nairobi and on the Kenyan coast, plus new off-plan developments with payment plans. Book a viewing with ${BRAND.name}.`, image: 'cove-dusk' },
   'properties.html': { title: `Property for Sale and to Rent in Nairobi & the Coast | ${BRAND.name}`, description: `Search houses, apartments, villas, land and office space for sale and to let in Westlands, Kilimani, Lavington, Nyali, Diani and more. Prices, photos and viewings online.`, image: 'grand-tower' },
   'developments.html': { title: `New & Off-Plan Developments in Kenya | ${BRAND.name}`, description: `Off-plan apartments and villas in Nairobi and on the coast: live unit availability, floor plans, construction progress and staged payment plans.`, image: 'azure-pool' },
   'agents.html': { title: `Our Property Consultants | ${BRAND.name}`, description: `Meet the consultants at ${BRAND.name}: property sales, new developments, lettings, property management and commercial property in Nairobi and on the coast.`, image: 'atrium-meeting' },

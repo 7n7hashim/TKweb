@@ -7,7 +7,7 @@
 // and re-run:  node optimize-images.mjs && node scripts/build-pages.mjs
 //
 // Shapes:  cover 3:2 (cards, listing heroes; each also writes a 1200×630 -og.jpg share card) · gallery 1080:920 (galleries) · portrait 4:5 (tall
-// cards and editorial images) · hero 1920:866 (homepage). `fx`/`fy` place the crop (0–1 across the
+// cards and editorial images) · hero 16:9 (homepage). `fx`/`fy` place the crop (0–1 across the
 // source), `zoom` < 1 crops tighter. Every crop is checked on a contact sheet for signage or text.
 import sharp from 'sharp';
 import { mkdirSync, statSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
@@ -23,7 +23,7 @@ const SHAPES = {
   cover: { ratio: 3 / 2, widths: [640, 1080, 1600] },
   gallery: { ratio: 1080 / 920, widths: [640, 1080] },
   portrait: { ratio: 4 / 5, widths: [480, 800] },
-  hero: { ratio: 1920 / 866, widths: [768, 1152, 1536, 1920], avif: true },
+  hero: { ratio: 16 / 9, widths: [768, 1152, 1536, 1920, 2560], avif: true },
 };
 
 // [source, shape, { fx, fy, zoom }]  →  output slug: source (cover), source-g, source-p, source-hero
@@ -38,7 +38,7 @@ const JOBS = [
   // Parkside Residences — Kilimani
   C('parkside-block', { fx: 0.55 }), P('parkside-p', { fy: 0.7 }), G('parkside-living'), G('parkside-kitchen'), G('parkside-bedroom'),
   // The Cove — Vipingo
-  C('cove-aerial'), ['cove-aerial', 'hero', { fy: 0.55 }], P('cove-villa'), G('cove-pool'), G('cove-garden'), P('cove-garden', { fx: 0.45 }), G('cove-bedroom'),
+  C('cove-aerial'), C('cove-dusk'), ['cove-dusk', 'hero', { fy: 0.6 }], P('cove-villa'), G('cove-pool'), G('cove-garden'), P('cove-garden', { fx: 0.45 }), G('cove-bedroom'),
   // Ocean House — Diani
   C('ocean-villa'), P('ocean-villa', { fx: 0.4 }), G('ocean-pool'), G('ocean-living'), G('ocean-bath'), G('ocean-view', { fy: 0.42 }),
   // Palm Court — Lavington

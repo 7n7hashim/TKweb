@@ -132,7 +132,7 @@ function orgLd() {
   return {
     '@context': 'https://schema.org', '@type': 'RealEstateAgent', '@id': ORG_ID,
     name: BRAND.name, url: abs(), description: BRAND.summary,
-    logo: abs('brand_assets/favicon-512.png'), image: shareImg('cove-aerial'),
+    logo: abs('brand_assets/favicon-512.png'), image: shareImg('cove-dusk'),
     telephone: BRAND.phoneTel, email: BRAND.email,
     address: BRAND.office.map((o) => {
       const [locality, city] = o.split(',').map((x) => x.trim());
