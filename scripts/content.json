@@ -1538,6 +1538,120 @@
      "size": "230 sqm"
     }
    ]
+  },
+  {
+   "about": [
+    "🏙️ LIVE ABOVE THE ORDINARY! GROSVENOR RESIDENCES – WESTLANDS",
+    "Own a luxurious apartment in one of Westlands' most prestigious addresses, right next to GTC Towers along Westlands Road.",
+    "🏡 AVAILABLE APARTMENT OPTIONS & PRICES",
+    "1 BEDROOM – 56 SQM",
+    "💰 List price: KES 8.8M",
+    "💰 Full payment: From KES 7.15M",
+    "PLATINUM 1 BEDROOM – 69 SQM",
+    "💰 List price: KES 11.089M",
+    "💰 Full payment: From KES 9.4M",
+    "2 BEDROOM – 90 SQM",
+    "💰 List price: KES 14.15M",
+    "💰 Full payment: From KES 10.25M",
+    "PLATINUM 2 BEDROOM – 106 SQM",
+    "💰 List price: KES 17M",
+    "💰 Full payment: From KES 13.6M",
+    "✨ EXCLUSIVE LIFESTYLE AMENITIES",
+    "- Two heated swimming pools, including a rooftop infinity pool.",
+    "- Fully equipped gym and yoga facilities.",
+    "- Landscaped gardens and central courtyard.",
+    "- Residents' coffee house.",
+    "- Business and residents' lounges.",
+    "- Children's play area.",
+    "- Games room and ample secure parking.",
+    "- 24/7 security and backup power.",
+    "📍 PRIME LOCATION: WESTLANDS ROAD",
+    "Next to GTC Towers and close to JW Marriott, Kempinski, The Mall, Sarit Centre, Westgate and MP Shah Hospital.",
+    "🏢 30 Floors | 2 Exclusive Blocks",
+    "Whether you're buying a luxury home or seeking a prime Westlands investment, Grosvenor Residences offers an exceptional opportunity.",
+    "📞 Call/WhatsApp: 0725880133",
+    "Book your viewing today and request the latest availability and payment plans!"
+   ],
+   "address": "Westlands road",
+   "alt": {},
+   "area": "56",
+   "areaUnit": "m²",
+   "baths": "1",
+   "beds": "1",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "1",
+     "BR",
+     "bedroom"
+    ],
+    [
+     "1",
+     "",
+     "bathroom"
+    ],
+    [
+     "56",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Grosvenor westlands",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "grosvenor-westlands-452201",
+    "gallery": [
+     "grosvenor-westlands-452202-g",
+     "grosvenor-westlands-452203-g",
+     "grosvenor-westlands-452204-g",
+     "grosvenor-westlands-452205-g",
+     "grosvenor-westlands-452206-g",
+     "grosvenor-westlands-452207-g",
+     "grosvenor-westlands-452208-g",
+     "grosvenor-westlands-452209-g",
+     "grosvenor-westlands-452210-g"
+    ]
+   },
+   "intro": "www.evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Grosvenor westlands",
+   "nearby": [],
+   "price": {
+    "label": "KES 8.8M",
+    "note": "asking price",
+    "num": "8.8",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-45093",
+   "slug": "grosvenor-westlands",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "1 and 2 bedrooms for sale in Westlands",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "1 beds (platinum)",
+     "price": "KES 11.089M",
+     "size": "69"
+    },
+    {
+     "name": "2bedrooms",
+     "price": "KES 14.15M",
+     "size": "90"
+    },
+    {
+     "name": "2 bedroom (platinum)",
+     "price": "KES 17M",
+     "size": "106"
+    }
+   ]
   }
  ],
  "listings": {},
