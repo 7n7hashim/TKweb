@@ -1294,8 +1294,19 @@
     "in Westlands."
    ],
    "images": {
-    "cover": null,
-    "gallery": []
+    "cover": "amani-westlands-452117",
+    "gallery": [
+     "amani-westlands-452118-g",
+     "amani-westlands-452119-g",
+     "amani-westlands-452120-g",
+     "amani-westlands-452121-g",
+     "amani-westlands-452122-g",
+     "amani-westlands-452123-g",
+     "amani-westlands-452124-g",
+     "amani-westlands-452125-g",
+     "amani-westlands-452126-g",
+     "amani-westlands-452127-g"
+    ]
    },
    "intro": "www.evolvepearlestates.co.ke",
    "kind": "property",
@@ -1314,6 +1325,94 @@
    "status": "Offplan",
    "tenure": "Sale",
    "title": "4bedrooms plus dsq for sale in Westlands",
+   "type": "Apartment"
+  },
+  {
+   "about": [
+    "Magnificent 4 bedrooms all ensuite with a DSQ apartments for sale in Kileleshwa, along Githunguri road.",
+    "Unit price:",
+    "Rent: From Kshs 180K per month",
+    "Sale: From Kshs 28M",
+    "Features & Amenities:",
+    "Solar hot water system",
+    "Large water tank storage",
+    "Solar & induction corridor lighting",
+    "4 units per floor",
+    "2 high-speed elevators per block",
+    "Luxurious visitor reception lobby",
+    "Rooftop view club",
+    "Fully equipped gym",
+    "Swimming pool",
+    "Spacious children’s play area",
+    "Ample parking",
+    "Fire protection system",
+    "County water + Borehole",
+    "Standby generator (common areas)",
+    "Intercom with access control",
+    "24/7 CCTV surveillance",
+    "Internet & DSTV ready",
+    "📞 Contact us today to book a viewing 0725880133"
+   ],
+   "address": "Githunguri road",
+   "alt": {},
+   "area": "272",
+   "areaUnit": "m²",
+   "baths": "5",
+   "beds": "4",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "4",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "5",
+     "",
+     "bathrooms"
+    ],
+    [
+     "272",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Comphy Apartments",
+    "in Kileleshwa."
+   ],
+   "images": {
+    "cover": "comphy-apartments-452146",
+    "gallery": [
+     "comphy-apartments-452149-g",
+     "comphy-apartments-452150-g",
+     "comphy-apartments-452151-g",
+     "comphy-apartments-452152-g",
+     "comphy-apartments-452153-g",
+     "comphy-apartments-452154-g",
+     "comphy-apartments-452155-g"
+    ]
+   },
+   "intro": "www.evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "kileleshwa",
+   "name": "Comphy Apartments",
+   "nearby": [],
+   "price": {
+    "label": "KES 28M",
+    "note": "asking price",
+    "num": "28",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-42414",
+   "slug": "comphy-apartments",
+   "status": "Ready to occupy",
+   "tenure": "Sale",
+   "title": "4 bedrooms for sale in Kileleshwa",
    "type": "Apartment"
   }
  ],
