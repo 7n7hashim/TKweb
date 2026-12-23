@@ -223,6 +223,13 @@ listing, so the site carries exactly that:
   everything created there is newer than every hand-authored listing. The properties grid reads
   `LISTINGS` directly (it used to put every property before every development); the homepage
   featured row and every menu follow. The dashboard's own list uses `newestFirst()` in core.mjs.
+- **Position numbers (the user's call, same day).** Each listing's edit form has an optional
+  **Position** box (`position`, an integer 1–999). Numbered listings go first, lowest first;
+  everything else follows newest first, and a tie keeps newest-first order between the two.
+  `cleanPosition()` refuses anything but a whole number; blank clears it. The site sorts
+  `LISTINGS` **after** the overrides merge (a hand-authored listing gets its number there);
+  both dashboards wrap their list in `byPosition()` and show the number as a badge. The two
+  rankings are the same expression, held together by core.test.mjs. No numbers = no change.
 - **Found on the way:** the site had not built since his 02:36 Publish. `toB64()` in
   worker.mjs was `btoa(String.fromCharCode(...bytes))`, and V8 throws "Maximum call stack size
   exceeded" past ~125,000 arguments. The photo manifest was 123,597 bytes at 02:20; Calla

@@ -185,3 +185,7 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
 .back-btn:focus-visible { outline: 2px solid var(--goldtext); outline-offset: 2px; }
 @media (min-width: 900px) { .back-btn { display: none; } }
 .field > span .opt { font-style: normal; font-weight: 500; letter-spacing: .04em; text-transform: none; margin-left: 6px; color: var(--sage); }
+/* the position number beside a listing's name in the list */
+.side li strong .pos { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px;
+  margin-right: 8px; border-radius: 999px; background: var(--forest); color: var(--white);
+  font-size: 11px; font-weight: 700; vertical-align: 1px; }

@@ -22,8 +22,8 @@ const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
 // `amenities` and `units` are owned by applyEdit (cleaned, and routed to the field the
 // generator reads), like `intro` and `price`; the servers copy only the rest straight across.
-export const EDITABLE = ['status', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units'];
-export const OWNED_BY_APPLY = ['title', 'intro', 'price', 'amenities', 'units'];
+export const EDITABLE = ['status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units'];
+export const OWNED_BY_APPLY = ['position', 'title', 'intro', 'price', 'amenities', 'units'];
 
 // The note that rides along in content.json, so whoever opens the file knows what it is and
 // who writes it. It lives here because both runtimes have to write the same one: the Node
@@ -143,6 +143,22 @@ export function newestFirst(all, added) {
   return [...mine, ...all.filter((l) => !at.has(l.slug))];
 }
 
+/* POSITION (2026-12-23, the user's call: "keep numbers to show which listings go first").
+   Optional. A listing with a number shows ahead of every listing without one, lowest first;
+   the rest stay newest first. Two listings given the same number keep their newest-first order
+   between them, so a clash never breaks anything — it just ties. Blank clears it.
+   site-data.mjs ranks LISTINGS by the same rule; it cannot import this file (the deploy drops
+   dashboard/), so core.test.mjs holds the two to each other. */
+export function cleanPosition(v) {
+  const t = String(v ?? '').trim();
+  if (!t) return null;
+  if (!/^\d{1,3}$/.test(t) || Number(t) < 1) throw new Error('Give the position as a whole number — 1 shows first. Leave it blank to go by newest.');
+  return Number(t);
+}
+export const rankOf = (l) => (Number.isInteger(l.position) && l.position > 0 ? l.position : Infinity);
+// a stable sort, so equal ranks (and every unnumbered listing) keep the order they came in
+export const byPosition = (list) => [...list].sort((a, b) => (rankOf(a) === rankOf(b) ? 0 : rankOf(a) - rankOf(b)));
+
 export const TITLE_MAX = 110;
 export function cleanTitle(v) {
   const t = String(v ?? '').replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
@@ -201,6 +217,7 @@ export function cleanUnits(v, purpose) {
 /* What the edit form needs to show a listing's write-up, amenities and unit types. Both
    runtimes send exactly this, so the form is assembled from fields BOTH of them send. */
 export const editorFields = (l) => ({
+  position: Number.isInteger(l.position) ? l.position : null,
   title: l.title || '',
   about: Array.isArray(l.about) ? l.about : [],
   amenities: (l[amenityField(l)] || []),
@@ -212,6 +229,7 @@ export const editorFields = (l) => ({
 export function overrideFields(listing, patch) {
   const out = {};
   if (patch.title !== undefined) out.title = cleanTitle(patch.title);
+  if (patch.position !== undefined) out.position = cleanPosition(patch.position);
   if (patch.intro !== undefined) {
     const { intro, about } = describe(patch.intro, listing.intro);
     out.intro = intro; out.about = about;

@@ -78,7 +78,7 @@
     $('[data-list]').innerHTML = data.listings.map((l) => `
       <li><button type="button" data-open="${esc(l.slug)}" aria-current="${l.slug === current}">
         <em class="${l.draft ? 'draft-tag' : ''}">${l.draft ? 'Needs a photograph' : (l.kind === 'development' ? 'Development' : 'Property') + (l.edited ? ' · edited' : '')}</em>
-        <strong>${esc(l.name)}</strong>
+        <strong>${l.position ? `<b class="pos" aria-label="Position ${l.position}">${l.position}</b>` : ''}${esc(l.name)}</strong>
         <span>${esc(l.price && l.price.label || '')}</span>
       </button></li>`).join('') +
       data.removed.map((slug) => `
@@ -144,7 +144,11 @@
             </select>
           </label>
         </div>
-        <div class="grid two" style="margin-top:14px">
+        <div class="grid three" style="margin-top:14px">
+          <label class="field"><span>Position <em class="opt">optional</em></span>
+            <input data-f="position" value="${l.position || ''}" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Newest first" />
+            <small>1 shows first on the website, then 2, 3… Blank goes by newest.</small>
+          </label>
           <label class="field"><span>Status</span>
             <input data-f="status" value="${esc(l.status)}" placeholder="Ready to occupy" />
             <small>The badge on the photograph.</small>

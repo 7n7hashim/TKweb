@@ -831,6 +831,14 @@ export const LISTINGS = [...[...(EDITS.added || [])].reverse(), ...BASE_LISTINGS
   .map((l) => {
     const e = (EDITS.listings || {})[l.slug];
     return e ? { ...l, ...e, alt: { ...l.alt, ...(e.alt || {}) } } : l;
+  })
+  /* A POSITION number from the dashboard puts a listing first (1, then 2…); everything without
+     one follows, newest first. The sort is stable, so ties keep the newest-first order above.
+     Same rule as `rankOf`/`byPosition` in dashboard/core.mjs — after the merge, because a
+     hand-authored listing gets its number through the overrides. */
+  .sort((a, b) => {
+    const r = (l) => (Number.isInteger(l.position) && l.position > 0 ? l.position : Infinity);
+    return r(a) === r(b) ? 0 : r(a) - r(b);
   });
 
 /* ---------- helpers ---------- */

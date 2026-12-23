@@ -27,7 +27,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
-import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst } from './core.mjs';
+import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst, byPosition } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -207,7 +207,7 @@ createServer(async (req, res) => {
       const live = LISTINGS.map((l) => l.slug);
       const all = newestFirst([...LISTINGS, ...c.added.filter((l) => !live.includes(l.slug))], c.added);
       return json(res, 200, {
-        listings: all.map((l) => ({
+        listings: byPosition(all.map((l) => ({
           slug: l.slug, name: l.name, kind: l.kind, type: l.type, location: l.location,
           address: l.address, status: l.status, featured: !!l.featured, ref: l.ref,
           price: l.price, intro: l.intro, images: l.images, alt: l.alt || {},
@@ -215,7 +215,7 @@ createServer(async (req, res) => {
           edited: !!c.listings[l.slug],
           mine: c.added.some((a) => a.slug === l.slug),
           draft: !live.includes(l.slug),
-        })),
+        }))),
         removed: c.removed,
         options: { locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
         photos: Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({

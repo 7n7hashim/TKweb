@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -389,6 +389,27 @@ ok('the misconfiguration message does not name env vars to the client',
   const man = readFileSync(new URL('../brand_assets/uploads/manifest.json', import.meta.url), 'utf8');
   const big = man.repeat(4) + '📍 – é ² —';
   ok(`encodes ${Math.round(big.length / 1000)}KB exactly`, toB64(big) === Buffer.from(big).toString('base64'));
+}
+
+/* ---------- position numbers (2026-12-23) ---------- */
+{
+  console.log('\nposition');
+  ok('blank is no position', cleanPosition('') === null && cleanPosition(undefined) === null && cleanPosition(' ') === null);
+  ok('a whole number is kept', cleanPosition(' 3 ') === 3);
+  for (const bad of ['0', '-1', '1.5', 'first', '1000']) await throws(`"${bad}" is refused`, () => cleanPosition(bad), /whole number/);
+  const order = (xs) => xs.map((l) => l.slug).join(',');
+  const list = [{ slug: 'new' }, { slug: 'p2', position: 2 }, { slug: 'mid' }, { slug: 'p1', position: 1 }, { slug: 'old' }, { slug: 'p2b', position: 2 }];
+  ok('numbered first, lowest first; the rest keep newest-first', order(byPosition(list)) === 'p1,p2,p2b,new,mid,old');
+  ok('a cleared position (null) ranks with the unnumbered', rankOf({ position: null }) === Infinity);
+  ok('editing sets and clears it', applyEdit({ slug: 'x', kind: 'property' }, { position: '4' }).position === 4
+    && applyEdit({ slug: 'x', kind: 'property', position: 4 }, { position: '' }).position === null);
+  ok('an edit that leaves it alone keeps it', applyEdit({ slug: 'x', kind: 'property', position: 4 }, { status: 'y' }).position === 4);
+  ok('a hand-authored listing takes it through the overrides', overrideFields({ kind: 'development' }, { position: '1' }).position === 1);
+  ok('the edit form is sent it', editorFields({ kind: 'property', position: 2 }).position === 2 && editorFields({ kind: 'property' }).position === null);
+  ok('position is editable and cleaned', EDITABLE.includes('position') && OWNED_BY_APPLY.includes('position'));
+  const site = readFileSync(new URL('../scripts/site-data.mjs', import.meta.url), 'utf8');
+  ok('the site ranks by position after the overrides merge', /\.map\(\(l\) => \{[\s\S]*?\}\)\s*\/\*[\s\S]*?\*\/\s*\.sort\(/.test(site)
+    && /Number\.isInteger\(l\.position\) && l\.position > 0 \? l\.position : Infinity/.test(site));
 }
 
 

@@ -15,7 +15,7 @@
 import {
   SHAPES, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit,
   slugify, buildListing, signSession, verifySession, sameSecret,
-  PHOTO_PREFIX, photoRecords, stableJson, newestFirst } from './core.mjs';
+  PHOTO_PREFIX, photoRecords, stableJson, newestFirst, byPosition } from './core.mjs';
 
 const CONTENT_KEY = 'content.json';
 // The old single-record manifest. Nothing writes it any more — migrateManifest() reads it once
@@ -282,7 +282,7 @@ export default {
         const all = newestFirst([...baseListings, ...c.added].filter((l) => !c.removed.includes(l.slug)), c.added);
         const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
         return json({
-          listings: all.map((l) => {
+          listings: byPosition(all.map((l) => {
             const e = c.listings[l.slug];
             const m = e ? { ...l, ...e, alt: { ...l.alt, ...(e.alt || {}) } } : l;
             return {
@@ -292,7 +292,7 @@ export default {
               purpose: m.purpose, ...editorFields(m),
               edited: !!e, mine: c.added.some((a) => a.slug === m.slug), draft: !ready(m),
             };
-          }),
+          })),
           removed: c.removed,
           options: { locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
           photos: Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({ key: k, base: man[k].base, uploaded: true, w: man[k].w, h: man[k].h, widths: man[k].widths })),
