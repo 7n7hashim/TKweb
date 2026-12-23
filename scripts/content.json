@@ -1731,6 +1731,90 @@
    "tenure": "Sale",
    "title": "4 bedrooms townhouses and villas for sale in Loresho",
    "type": "Townhouse"
+  },
+  {
+   "about": [
+    "🏙️ 3-BEDROOM APARTMENT FOR SALE | GALAXY ONE, WESTLANDS",
+    "Experience modern luxury living along Rhapta Road in Westlands.",
+    "✨ Spacious 3-bedroom apartment",
+    "📐 142.43 SQM",
+    "💰 KES 19.018M",
+    "📅 Expected completion: June 2027",
+    "💳 Flexible payment plan with 20% deposit.",
+    "Lifestyle amenities include:",
+    "Infinity rooftop swimming pool, fully equipped gym, cinema, spa, sauna, indoor mini golf, children’s play area, coffee lounge, BBQ area, landscaped gardens and more.",
+    "📞 Call Hines Properties: 0725880133",
+    "#westlands #nairobirealestate #apartmentsforsale #luxuryliving #propertyinvestment"
+   ],
+   "address": "Rhapta road",
+   "alt": {},
+   "area": "142.43",
+   "areaUnit": "m²",
+   "baths": "3",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "3",
+     "",
+     "bathrooms"
+    ],
+    [
+     "142.43",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "GalaxyOne",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "galaxyone-452666-g",
+    "gallery": [
+     "galaxyone-452664-g",
+     "galaxyone-452665-g",
+     "galaxyone-452666-g",
+     "galaxyone-452667-g",
+     "galaxyone-452668-g",
+     "galaxyone-452669-g",
+     "galaxyone-452670-g",
+     "galaxyone-452671-g",
+     "galaxyone-452672-g",
+     "galaxyone-452673-g",
+     "galaxyone-452674-g",
+     "galaxyone-452675-g",
+     "galaxyone-452676-g",
+     "galaxyone-452677-g",
+     "galaxyone-452678-g"
+    ]
+   },
+   "intro": "www.evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "GalaxyOne",
+   "nearby": [],
+   "price": {
+    "label": "KES 19.018M",
+    "note": "asking price",
+    "num": "19.018",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-15428",
+   "slug": "galaxyone",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "3bedrooms for sale in Westlands",
+   "type": "Apartment"
   }
  ],
  "listings": {},
