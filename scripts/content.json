@@ -1865,7 +1865,21 @@
     ]
    ],
    "featured": true,
-   "features": [],
+   "features": [
+    "Rooftop Swimming Pool ✔ Elegant Luxury Lobby ✔ Fully Equipped Gym ✔ Landscaped…",
+    "Rooftop BBQ & Recreation Area",
+    "Luxury Garden",
+    "Backup Generator",
+    "Borehole & Water Storage Facilities",
+    "High-Speed Elevators",
+    "Ample Parking",
+    "CCTV Surveillance",
+    "Electric Fencing",
+    "Intercom System",
+    "24/7 Manned Security",
+    "Satellite TV & Fibre Optic Infrastructure",
+    "Boardroom"
+   ],
    "headline": [
     "Golden Apple",
     "in Lavington."
@@ -1903,7 +1917,346 @@
    "status": "Offplan",
    "tenure": "Sale",
    "title": "2 bedrooms for sale in lavington",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "1bedoom",
+     "price": "KES 7.5M",
+     "size": "63.6"
+    },
+    {
+     "name": "2 Bedroom (Master Ensuite)",
+     "price": "KES 12.5M",
+     "size": "107.5 sqm"
+    },
+    {
+     "name": "2 bedroom master ensuite plus dsq",
+     "price": "KES 13.5M",
+     "size": "116.69sqm"
+    },
+    {
+     "name": "2 Bedroom + DSQ (Master ensuitee)",
+     "price": "KES 14M",
+     "size": "121.75sqm"
+    }
+   ]
+  },
+  {
+   "about": [
+    "📍 OLD WAIYAKI WAY, WESTLANDS – NAIROBI",
+    "✨ INTRODUCING CALLA RESIDENCY – WHERE LUXURY MEETS SMART INVESTMENT!",
+    "Get ready to experience a new standard of modern living at Calla Residency, an upcoming high-end residential development in the prestigious Westlands neighbourhood.",
+    "Designed with contemporary tropical architecture, elegant interiors and thoughtfully planned spaces, Calla Residency offers the perfect blend of comfort, convenience and sophistication.",
+    "Whether you're looking for a beautiful home or a promising real estate investment, this development presents an opportunity worth exploring.",
+    "🏡 AVAILABLE APARTMENT TYPES & PRICES",
+    "🔸 1 Bedroom – 54.75 SQM | From KSh 6.5M",
+    "🔸 1 Bedroom + Study – 63.6 SQM | From KSh 7.5M",
+    "🔸 2 Bedroom (Master Ensuite) – 107.5 SQM | From KSh 12.5M",
+    "🔸 2 Bedroom + DSQ (Master Ensuite) – 116.65 SQM | From KSh 13.5M",
+    "🔸 2 Bedroom + DSQ (Master Ensuite) – 121.75 SQM | From KSh 14M",
+    "🌟 WORLD-CLASS AMENITIES",
+    "Enjoy an exceptional lifestyle with facilities designed for relaxation, convenience and recreation:",
+    "📍 PRIME LOCATION – WESTLANDS",
+    "Strategically located along Old Waiyaki Way, with convenient access to:",
+    "Nairobi Expressway",
+    "Shopping malls and supermarkets",
+    "Reputable schools",
+    "Restaurants and entertainment spots",
+    "Major business and commercial hubs",
+    "📅 PROJECT TIMELINE",
+    "Excavation: Commencing soon",
+    "Expected Completion: October 2028",
+    "🔥 OFF-PLAN PROMOTION NOW ONGOING!",
+    "Secure your preferred unit early and take advantage of the introductory off-plan opportunity.",
+    "💡 WHY CONSIDER CALLA RESIDENCY?",
+    "Prime Westlands location.",
+    "Contemporary luxury apartments.",
+    "Attractive rental investment potential.",
+    "Potential for long-term capital appreciation.",
+    "Multiple unit options to suit different budgets.",
+    "📲 INTERESTED IN CALLA RESIDENCY?",
+    "Don't just dream about owning property in Westlands. Take the first step towards making it a reality!",
+    "Contact Amali Properties Agency today for the latest availability, payment plans, prices and viewing arrangements.",
+    "📞 Call/WhatsApp: 0725880133",
+    "www.evolvepearlestates.co.ke",
+    "AMALI PROPERTIES AGENCY Your Home, Your Investment.",
+    "#CallaResidency #WestlandsApartments #WestlandsProperty #NairobiRealEstate #OffPlanApartments #KenyaRealEstate #PropertyInvestment"
+   ],
+   "address": "Old waiyaki way",
+   "alt": {},
+   "area": "54.75",
+   "areaUnit": "m²",
+   "baths": "1",
+   "beds": "1",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "1",
+     "BR",
+     "bedroom"
+    ],
+    [
+     "1",
+     "",
+     "bathroom"
+    ],
+    [
+     "54.75",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Calla Residency",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": null,
+    "gallery": []
+   },
+   "intro": "🚨 NEW PROJECT ALERT! LUXURY LIVING IS COMING TO WESTLANDS! 🚨",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Calla Residency",
+   "nearby": [],
+   "price": {
+    "label": "KES 6.5M",
+    "note": "asking price",
+    "num": "6.5",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-94358",
+   "slug": "calla-residency",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "1bedrooms for sale in Westlands",
    "type": "Apartment"
+  },
+  {
+   "about": [
+    "📍 OLD WAIYAKI WAY, WESTLANDS – NAIROBI",
+    "✨ INTRODUCING CALLA RESIDENCY – WHERE LUXURY MEETS SMART INVESTMENT!",
+    "Get ready to experience a new standard of modern living at Calla Residency, an upcoming high-end residential development in the prestigious Westlands neighbourhood.",
+    "Designed with contemporary tropical architecture, elegant interiors and thoughtfully planned spaces, Calla Residency offers the perfect blend of comfort, convenience and sophistication.",
+    "Whether you're looking for a beautiful home or a promising real estate investment, this development presents an opportunity worth exploring.",
+    "🏡 AVAILABLE APARTMENT TYPES & PRICES",
+    "🔸 1 Bedroom – 54.75 SQM | From KSh 6.5M",
+    "🔸 1 Bedroom + Study – 63.6 SQM | From KSh 7.5M",
+    "🔸 2 Bedroom (Master Ensuite) – 107.5 SQM | From KSh 12.5M",
+    "🔸 2 Bedroom + DSQ (Master Ensuite) – 116.65 SQM | From KSh 13.5M",
+    "🔸 2 Bedroom + DSQ (Master Ensuite) – 121.75 SQM | From KSh 14M",
+    "🌟 WORLD-CLASS AMENITIES",
+    "Enjoy an exceptional lifestyle with facilities designed for relaxation, convenience and recreation:",
+    "📍 PRIME LOCATION – WESTLANDS",
+    "Strategically located along Old Waiyaki Way, with convenient access to:",
+    "Nairobi Expressway",
+    "Shopping malls and supermarkets",
+    "Reputable schools",
+    "Restaurants and entertainment spots",
+    "Major business and commercial hubs",
+    "📅 PROJECT TIMELINE",
+    "Excavation: Commencing soon",
+    "Expected Completion: October 2028",
+    "🔥 OFF-PLAN PROMOTION NOW ONGOING!",
+    "Secure your preferred unit early and take advantage of the introductory off-plan opportunity.",
+    "💡 WHY CONSIDER CALLA RESIDENCY?",
+    "Prime Westlands location.",
+    "Contemporary luxury apartments.",
+    "Attractive rental investment potential.",
+    "Potential for long-term capital appreciation.",
+    "Multiple unit options to suit different budgets.",
+    "📲 INTERESTED IN CALLA RESIDENCY?",
+    "Don't just dream about owning property in Westlands. Take the first step towards making it a reality!",
+    "Contact Amali Properties Agency today for the latest availability, payment plans, prices and viewing arrangements.",
+    "📞 Call/WhatsApp: 0725880133",
+    "www.evolvepearlestates.co.ke",
+    "AMALI PROPERTIES AGENCY Your Home, Your Investment.",
+    "#CallaResidency #WestlandsApartments #WestlandsProperty #NairobiRealEstate #OffPlanApartments #KenyaRealEstate #PropertyInvestment"
+   ],
+   "address": "Old waiyaki way",
+   "alt": {},
+   "area": "54.75",
+   "areaUnit": "m²",
+   "baths": "1",
+   "beds": "1",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "1",
+     "BR",
+     "bedroom"
+    ],
+    [
+     "1",
+     "",
+     "bathroom"
+    ],
+    [
+     "54.75",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Calla Residency",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": null,
+    "gallery": []
+   },
+   "intro": "🚨 NEW PROJECT ALERT! LUXURY LIVING IS COMING TO WESTLANDS! 🚨",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Calla Residency",
+   "nearby": [],
+   "price": {
+    "label": "KES 6.5M",
+    "note": "asking price",
+    "num": "6.5",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-53763",
+   "slug": "calla-residency-2",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "1bedrooms for sale in Westlands",
+   "type": "Apartment"
+  },
+  {
+   "about": [
+    "📍 OLD WAIYAKI WAY, WESTLANDS – NAIROBI",
+    "✨ INTRODUCING CALLA RESIDENCY – WHERE LUXURY MEETS SMART INVESTMENT!",
+    "Get ready to experience a new standard of modern living at Calla Residency, an upcoming high-end residential development in the prestigious Westlands neighbourhood.",
+    "Designed with contemporary tropical architecture, elegant interiors and thoughtfully planned spaces, Calla Residency offers the perfect blend of comfort, convenience and sophistication.",
+    "Whether you're looking for a beautiful home or a promising real estate investment, this development presents an opportunity worth exploring.",
+    "🏡 AVAILABLE APARTMENT TYPES & PRICES",
+    "🔸 1 Bedroom – 54.75 SQM | From KSh 6.5M",
+    "🔸 1 Bedroom + Study – 63.6 SQM | From KSh 7.5M",
+    "🔸 2 Bedroom (Master Ensuite) – 107.5 SQM | From KSh 12.5M",
+    "🔸 2 Bedroom + DSQ (Master Ensuite) – 116.65 SQM | From KSh 13.5M",
+    "🔸 2 Bedroom + DSQ (Master Ensuite) – 121.75 SQM | From KSh 14M",
+    "🌟 WORLD-CLASS AMENITIES",
+    "Enjoy an exceptional lifestyle with facilities designed for relaxation, convenience and recreation:",
+    "📍 PRIME LOCATION – WESTLANDS",
+    "Strategically located along Old Waiyaki Way, with convenient access to:",
+    "Nairobi Expressway",
+    "Shopping malls and supermarkets",
+    "Reputable schools",
+    "Restaurants and entertainment spots",
+    "Major business and commercial hubs",
+    "📅 PROJECT TIMELINE",
+    "Excavation: Commencing soon",
+    "Expected Completion: October 2028",
+    "🔥 OFF-PLAN PROMOTION NOW ONGOING!",
+    "Secure your preferred unit early and take advantage of the introductory off-plan opportunity.",
+    "💡 WHY CONSIDER CALLA RESIDENCY?",
+    "Prime Westlands location.",
+    "Contemporary luxury apartments.",
+    "Attractive rental investment potential.",
+    "Potential for long-term capital appreciation.",
+    "Multiple unit options to suit different budgets.",
+    "📲 INTERESTED IN CALLA RESIDENCY?",
+    "Don't just dream about owning property in Westlands. Take the first step towards making it a reality!",
+    "Contact Amali Properties Agency today for the latest availability, payment plans, prices and viewing arrangements.",
+    "📞 Call/WhatsApp: 0725880133",
+    "www.evolvepearlestates.co.ke",
+    "AMALI PROPERTIES AGENCY Your Home, Your Investment.",
+    "#CallaResidency #WestlandsApartments #WestlandsProperty #NairobiRealEstate #OffPlanApartments #KenyaRealEstate #PropertyInvestment"
+   ],
+   "address": "Old waiyaki way",
+   "alt": {},
+   "area": "54.75",
+   "areaUnit": "m²",
+   "baths": "1",
+   "beds": "1",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "1",
+     "BR",
+     "bedroom"
+    ],
+    [
+     "1",
+     "",
+     "bathroom"
+    ],
+    [
+     "54.75",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [
+    "Rooftop Swimming Pool ✔ Elegant Luxury Lobby ✔ Fully Equipped Gym ✔ Landscaped…",
+    "Rooftop BBQ & Recreation Area",
+    "Luxury Garden",
+    "Backup Generator",
+    "Borehole & Water Storage Facilities",
+    "High-Speed Elevators",
+    "Ample Parking",
+    "CCTV Surveillance",
+    "Electric Fencing",
+    "Intercom System",
+    "24/7 Manned Security",
+    "Satellite TV & Fibre Optic Infrastructure",
+    "Boardroom"
+   ],
+   "headline": [
+    "Calla Residency",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "calla-residency-3-452705",
+    "gallery": [
+     "calla-residency-3-452706-g",
+     "calla-residency-3-452707-g",
+     "calla-residency-3-452708-g",
+     "calla-residency-3-452709-g",
+     "calla-residency-3-452710-g",
+     "calla-residency-3-452711-g",
+     "calla-residency-3-452712-g"
+    ]
+   },
+   "intro": "🚨 NEW PROJECT ALERT! LUXURY LIVING IS COMING TO WESTLANDS! 🚨",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Calla Residency",
+   "nearby": [],
+   "price": {
+    "label": "KES 6.5M",
+    "note": "asking price",
+    "num": "6.5",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-88096",
+   "slug": "calla-residency-3",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "1bedrooms for sale in Westlands",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "1bedoom",
+     "price": "KES 7.5M",
+     "size": "63.6"
+    },
+    {
+     "name": "2"
+    }
+   ]
   }
  ],
  "listings": {},
