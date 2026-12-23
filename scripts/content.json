@@ -1815,6 +1815,95 @@
    "tenure": "Sale",
    "title": "3bedrooms for sale in Westlands",
    "type": "Apartment"
+  },
+  {
+   "about": [
+    "🌆 2-BEDROOM APARTMENT WITH PANORAMIC VIEWS | LAVINGTON",
+    "Own a beautifully designed 110 sqm apartment along King’ara Road, Lavington, offering elegant interiors, modern finishes and breathtaking panoramic views.",
+    "PRICE: KSh 13.5 MILLION",
+    "FEATURES & AMENITIES",
+    "✨ All bedrooms ensuite",
+    "🏊 Heated swimming pool",
+    "🏋️ Fully equipped gym",
+    "🧘 Yoga and wellness studio",
+    "🌿 Landscaped gardens and rooftop sky garden",
+    "🧒 Children’s play area",
+    "🍽️ On-site restaurant",
+    "🛗 High-speed lifts",
+    "🚘 Smart vehicle access",
+    "🔐 24/7 CCTV security",
+    "🧺 Shared laundry facilities",
+    "🛍️ Convenience and retail spaces",
+    "Completion date: Not specified in the available details.",
+    "📍 Lavington, along King’ara Road.",
+    "📞 Call/WhatsApp 0725889133",
+    "#lavington #nairobirealestate #luxuryapartments #propertyforsale #apartmentforsale"
+   ],
+   "address": "Kingara road",
+   "alt": {},
+   "area": "110",
+   "areaUnit": "m²",
+   "baths": "2",
+   "beds": "2",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "2",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "2",
+     "",
+     "bathrooms"
+    ],
+    [
+     "110",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Golden Apple",
+    "in Lavington."
+   ],
+   "images": {
+    "cover": "golden-apple-452680",
+    "gallery": [
+     "golden-apple-452681-g",
+     "golden-apple-452683-g",
+     "golden-apple-452684-g",
+     "golden-apple-452685-g",
+     "golden-apple-452686-g",
+     "golden-apple-452687-g",
+     "golden-apple-452688-g",
+     "golden-apple-452689-g",
+     "golden-apple-452690-g",
+     "golden-apple-452691-g",
+     "golden-apple-452692-g"
+    ]
+   },
+   "intro": "www.evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "lavington",
+   "name": "Golden Apple",
+   "nearby": [],
+   "price": {
+    "label": "KES 13.5M",
+    "note": "asking price",
+    "num": "13.5",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-37988",
+   "slug": "golden-apple",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "2 bedrooms for sale in lavington",
+   "type": "Apartment"
   }
  ],
  "listings": {},
