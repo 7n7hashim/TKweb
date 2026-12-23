@@ -2453,6 +2453,101 @@
    "tenure": "Sale",
    "title": "5 bedrooms plus dsq for sale in thigiri",
    "type": "Mansion"
+  },
+  {
+   "about": [
+    "🏡 *Serene, Fully Furnished & Serviced 2-Bedroom Apartment for Rent – The Loftel, Ruaka*",
+    "💵 130,000/month – ALL INCLUSIVE*",
+    "Rent includes Wi-Fi, electricity and water, plus cleaning *3 times a week*. No extra bills!",
+    "📍 *Location:* The Loftel, Ruaka",
+    "https://maps.app.goo.gl/1XfPXBowrQs4X5Yn7?g_st=ipc",
+    "🚗 5 min to Two Rivers Mall",
+    "🚗 10 min to Village Market",
+    "🚗 Under 15 min to UN 🇺🇳",
+    "*The Apartment*",
+    "✅ 2 bedrooms with fitted wardrobes, 2 bathrooms",
+    "✅ Bright, spacious living room with dining area",
+    "✅ Beautiful balcony with lush plants overlooking a green oasis",
+    "✅ Modern open-plan kitchen: cooker, washing machine & large Samsung fridge",
+    "✅ Large Samsung TV",
+    "✅ Hot water in all showers",
+    "*Building Amenities*",
+    "✅ Swimming pool",
+    "✅ Fully equipped gym",
+    "✅ High-speed elevators",
+    "✅ Parking",
+    "✅ CCTV & access control",
+    "✅ Backup generator for common areas",
+    "🗓️ *Available immediately*",
+    "👥 Ideal for a long-term tenant or for sharing. Both bedrooms have their own bathroom",
+    "Contact.",
+    "0725880133"
+   ],
+   "address": "Ruaka",
+   "alt": {},
+   "area": "",
+   "areaUnit": "m²",
+   "baths": "2",
+   "beds": "2",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "2",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "2",
+     "",
+     "bathrooms"
+    ],
+    [
+     "—",
+     "",
+     "area on request"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Loftel Ruaka",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "loftel-ruaka-453869-g",
+    "gallery": [
+     "loftel-ruaka-453869-g",
+     "loftel-ruaka-453872-g",
+     "loftel-ruaka-453875-g",
+     "loftel-ruaka-453878-g",
+     "loftel-ruaka-453884-g",
+     "loftel-ruaka-453887-g",
+     "loftel-ruaka-453903-g",
+     "loftel-ruaka-453904-g",
+     "loftel-ruaka-453905-g",
+     "loftel-ruaka-453906-g"
+    ]
+   },
+   "intro": "https://evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Loftel Ruaka",
+   "nearby": [],
+   "price": {
+    "label": "KES 130K a month",
+    "note": "a month",
+    "num": "130",
+    "unit": "K"
+   },
+   "purpose": "rent",
+   "ref": "EP-73683",
+   "slug": "loftel-ruaka",
+   "status": "Ready to occupy",
+   "tenure": "Rental",
+   "term": "short",
+   "title": "2bedrooms apartment for rent in ruaka",
+   "type": "Apartment"
   }
  ],
  "listings": {},
