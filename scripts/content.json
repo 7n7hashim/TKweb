@@ -2358,6 +2358,101 @@
    "tenure": "Sale",
    "title": "6 bedrooms mansion for sale in Ruiru",
    "type": "Mansion"
+  },
+  {
+   "about": [
+    "📍Thigiri,Nairobi🇰🇪",
+    "Set within the distinguished and leafy residential enclave of Thigiri along Peponi Road, this exceptional 5-bedroom residence sits on 1 acre of landscaped gardens and mature greenery, complemented by a fully independent 2-bedroom guest house.",
+    "Key Highlights & Layout:",
+    "Asking Price: KES 265,000,000 (Sale Price)",
+    "Main Residence:",
+    "✅️ 5 generously proportioned bedrooms featuring high-quality wooden fittings and refined interior finishes.",
+    "Independent Guest House:",
+    "✅️Separate 2-bedroom all-ensuite guest wing with its own private entrance and exit—ideal for extended family, visiting diplomats, or private guests.",
+    "Versatile Basement:",
+    "✅️ Exceptionally spacious basement adaptable for recreation, entertainment, a home gym, or private storage.",
+    "Outdoor & Grounds:",
+    "✅️1-acre compound with a beautifully landscaped garden, BBQ area, scenic views, and proximity to golf facilities.",
+    "Utilities & Security Features:",
+    "✔️Full backup generator and reliable borehole water supply.",
+    "✔️Fibre internet ready.",
+    "✔️Comprehensive security featuring an alarm system, CCTV surveillance, electric perimeter fence, and dedicated staff quarters (DSQ).",
+    "Viewing strictly by appointment.",
+    "Price kshs 265M",
+    "Call/WhatsApp : +254 725880133"
+   ],
+   "address": "Thigiri",
+   "alt": {},
+   "area": "350",
+   "areaUnit": "m²",
+   "baths": "",
+   "beds": "5",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "5",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "—",
+     "",
+     "bathrooms on request"
+    ],
+    [
+     "350",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "5 bedrooms with dsq in Peponi road thigiri",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "5-bedrooms-with-dsq-in-peponi-road-thigiri-453734-g",
+    "gallery": [
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453683-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453686-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453689-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453692-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453695-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453699-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453701-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453704-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453707-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453710-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453713-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453716-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453719-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453722-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453725-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453729-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453731-g",
+     "5-bedrooms-with-dsq-in-peponi-road-thigiri-453734-g"
+    ]
+   },
+   "intro": "https://evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "5 bedrooms with dsq in Peponi road thigiri",
+   "nearby": [],
+   "price": {
+    "label": "KES 265M",
+    "note": "asking price",
+    "num": "265",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-04291",
+   "slug": "5-bedrooms-with-dsq-in-peponi-road-thigiri",
+   "status": "Ready",
+   "tenure": "Sale",
+   "title": "5 bedrooms plus dsq for sale in thigiri",
+   "type": "Mansion"
   }
  ],
  "listings": {},
