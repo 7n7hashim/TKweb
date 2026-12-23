@@ -339,6 +339,9 @@ createServer(async (req, res) => {
       return json(res, 200, { ok: true, files: n });
     }
 
+    /* --- visitor numbers are counted by the Cloudflare Worker only (stats.mjs) --- */
+    if (path === '/api/stats' && req.method === 'GET') return json(res, 200, { unavailable: true });
+
     /* --- publish --- */
     if (path === '/api/publish' && req.method === 'POST') {
       const r = await publish();

@@ -5,6 +5,28 @@
     window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver;
   if (reduceMotion) document.documentElement.classList.add('no-anim');
 
+  /* Visitor count (client's ask, 2026-12-24). One beacon per page load to the dashboard's
+     Worker, which keeps a daily count and nothing else — no cookie, nothing stored here, and
+     only the page's own address is sent. The live domain only: the .vercel.app build and a
+     laptop are not visitors. See dashboard/stats.mjs. */
+  if (/^(www\.)?evolvepearlestates\.co\.ke$/.test(location.hostname) && navigator.sendBeacon && !navigator.webdriver) {
+    try { navigator.sendBeacon('https://dashboard.evolvepearlestates.co.ke/hit', location.origin + location.pathname); } catch (e) {}
+  }
+
+  /* Keep the photographs and the write-ups from being lifted (client's ask, 2026-12-24): no
+     right-click or long-press menu, no copying, no dragging a picture out, no Ctrl/Cmd+S or
+     Ctrl/Cmd+U. Forms are the exception — a buyer must still be able to type, paste and
+     correct in them — and links, buttons and WhatsApp keep working because none of this
+     touches a click. It stops the casual copy, not a determined one: a screenshot still
+     works, and so does anyone who opens the developer tools. */
+  const editable = (t) => t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]');
+  document.addEventListener('contextmenu', (e) => { if (!editable(e.target)) e.preventDefault(); });
+  ['copy', 'cut'].forEach((ev) => document.addEventListener(ev, (e) => { if (!editable(e.target)) e.preventDefault(); }));
+  document.addEventListener('dragstart', (e) => { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[su]$/i.test(e.key)) e.preventDefault();
+  });
+
   /* Video autoplay: under reduced motion / screenshot tooling show the poster; otherwise
      kick muted inline playback explicitly — the autoplay attribute alone is unreliable
      across browsers, but a muted play() from script is permitted without a user gesture. */
@@ -799,7 +821,7 @@
       let shown = 0;
       cards.forEach((card) => {
         const d = card.dataset;
-        const match = (state.purpose === 'all' || d.purpose === state.purpose) &&
+        const match = (state.purpose === 'all' || (d.purpose || '').split(' ').includes(state.purpose)) &&
           (state.term === 'all' || d.term === state.term) &&
           (state.location === 'all' || d.location === state.location) &&
           (state.type === 'all' || d.type === state.type) &&

@@ -4,6 +4,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const gate = $('[data-gate]'), app = $('[data-app]');
   let data = { listings: [], removed: [], photos: [] };
+  const LOC_LABEL = (k) => k.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   let current = null;        // slug being edited
   let dirty = new Set();     // slugs changed since the last publish
 
@@ -156,6 +157,16 @@
           <div class="field"><span>On the homepage</span>
             <label class="check"><input type="checkbox" data-f="featured" ${l.featured ? 'checked' : ''} /> Show this among the featured properties</label>
           </div>
+        </div>
+        <div class="grid two" style="margin-top:14px">
+          <label class="field"><span>Where it is</span>
+            <select data-f="location">${((data.options || {}).locations || []).map((k) => `<option value="${k}"${k === l.location ? ' selected' : ''}>${esc(LOC_LABEL(k))}</option>`).join('')}</select>
+            <small>The area it is filed under on the website and in the search.</small>
+          </label>
+          ${l.inDevelopments === null ? '' : `<div class="field"><span>On the Developments page</span>
+            <label class="check"><input type="checkbox" data-f="inDevelopments" ${l.inDevelopments ? 'checked' : ''} /> Show this under Developments too</label>
+            <small>For a new building or project. It stays under Properties as well.</small>
+          </div>`}
         </div>
       </section>
 
@@ -393,7 +404,6 @@ ${l.units ? `
   }
 
   /* ---------- add a property ---------- */
-  const LOC_LABEL = (k) => k.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   function renderNew() {
     current = null;
@@ -547,6 +557,90 @@ ${l.units ? `
   }
 
   $('[data-new]').addEventListener('click', () => { renderNew(); revealPane(); });
+  $('[data-stats]').addEventListener('click', () => { renderStats(30); revealPane(); });
+
+  /* ---------- website visitors (stats.mjs on the Worker) ---------- */
+  const RANGE_LABEL = { 7: '7 days', 30: '30 days', 90: '90 days', 365: 'A year' };
+  const fmtDay = (d, opts) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...opts });
+  const pageName = (p) => {
+    if (p === '/') return 'Home page';
+    const m = /^\/listing-(.+)$/.exec(p);
+    const l = m && data.listings.find((x) => x.slug === m[1]);
+    if (l) return l.name;
+    const t = p.replace(/^\//, '').replace(/-/g, ' ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  /* A bar a day up to a month; past that the bars would be hairlines, so a week or a month each. */
+  function buckets(series, days) {
+    if (days <= 30) return series.map((d) => ({ label: fmtDay(d.day, { day: 'numeric', month: 'short' }), ...d }));
+    const key = days <= 90 ? (d, i) => Math.floor((series.length - 1 - i) / 7) : (d) => d.day.slice(0, 7);
+    const out = new Map();
+    series.forEach((d, i) => {
+      const k = key(d, i);
+      const b = out.get(k) || { label: '', visitors: 0, views: 0, first: d.day };
+      b.visitors += d.visitors; b.views += d.views; b.last = d.day;
+      out.set(k, b);
+    });
+    return [...out.values()].map((b) => ({ ...b, label: days <= 90
+      ? `Week of ${fmtDay(b.first, { day: 'numeric', month: 'short' })}`
+      : fmtDay(b.first, { month: 'short', year: 'numeric' }) }));
+  }
+
+  async function renderStats(days) {
+    current = null; renderList();
+    const pane = $('[data-pane]');
+    pane.innerHTML = `${BACK}<div class="head"><div><h2>Website visitors</h2><p>Loading…</p></div></div>`;
+    let s;
+    try { s = await api(`/stats?days=${days}`, undefined); }
+    catch (ex) { pane.querySelector('.head p').textContent = ex.message; return; }
+    if (s.unavailable) {
+      pane.querySelector('.head p').textContent = 'Visitor numbers are counted on the live dashboard only.';
+      return;
+    }
+    const today = s.series[s.series.length - 1] || { visitors: 0, views: 0 };
+    const bars = buckets(s.series, s.days);
+    const max = Math.max(1, ...bars.map((b) => b.visitors));
+    const word = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+    pane.innerHTML = `${BACK}
+      <div class="head">
+        <div>
+          <h2>Website visitors</h2>
+          <p>${s.since ? `Counting since ${fmtDay(s.since, { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Counting starts with the next visit.'} People only &mdash; search engines are left out.</p>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="stat-row">
+          <div class="stat"><span>Today</span><b>${today.visitors.toLocaleString('en-GB')}</b><small>${word(today.visitors, 'visitor', 'visitors')}, ${word(today.views, 'page viewed', 'pages viewed')}</small></div>
+          <div class="stat"><span>Last ${RANGE_LABEL[s.days].toLowerCase().replace('a year', 'year')}</span><b>${s.totals.visitors.toLocaleString('en-GB')}</b><small>${word(s.totals.views, 'page viewed', 'pages viewed')}</small></div>
+          <div class="stat"><span>A day, on average</span><b>${Math.round(s.totals.visitors / s.days).toLocaleString('en-GB')}</b><small>over the ${RANGE_LABEL[s.days].toLowerCase().replace('a year', 'year')}</small></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="range" role="group" aria-label="Period">
+          ${Object.entries(RANGE_LABEL).map(([d, t]) => `<button type="button" data-range="${d}" aria-pressed="${Number(d) === s.days}">${t}</button>`).join('')}
+        </div>
+        <div class="chart"${bars.length > 14 ? " data-dense" : ""} role="img" aria-label="Visitors ${s.days <= 30 ? 'a day' : s.days <= 90 ? 'a week' : 'a month'} over the last ${RANGE_LABEL[s.days].toLowerCase()}">
+          ${bars.map((b) => `<div class="chart-col" title="${esc(b.label)}: ${word(b.visitors, 'visitor', 'visitors')}, ${word(b.views, 'page viewed', 'pages viewed')}">
+            <span class="chart-n">${b.visitors || ''}</span>
+            <span class="chart-bar" style="height:${Math.round((b.visitors / max) * 100)}%"></span>
+          </div>`).join('')}
+        </div>
+        <div class="chart-axis"><span>${esc(bars[0] ? bars[0].label : '')}</span><span>${esc(bars.length ? bars[bars.length - 1].label : '')}</span></div>
+        <p class="hint" style="margin:14px 0 0">A visitor is one person on one day, so someone who comes back tomorrow counts again.</p>
+      </section>
+
+      <section class="card">
+        <h3>Most viewed pages</h3>
+        ${s.pages.length ? `<ol class="top-pages">${s.pages.map((p) => `<li><span>${esc(pageName(p.path))}</span><b>${word(p.views, 'view', 'views')}</b></li>`).join('')}</ol>`
+          : '<p class="hint">Nothing yet over this period.</p>'}
+      </section>`;
+  }
+  $('[data-pane]').addEventListener('click', (e) => {
+    const r = e.target.closest('[data-range]');
+    if (r) renderStats(Number(r.dataset.range));
+  });
   $('[data-pane]').addEventListener('click', (e) => {
     if (!e.target.closest('[data-back]')) return;
     const on = current && $(`[data-list] [data-open="${CSS.escape(current)}"]`);

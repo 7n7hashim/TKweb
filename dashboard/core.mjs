@@ -22,8 +22,8 @@ const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
 // `amenities` and `units` are owned by applyEdit (cleaned, and routed to the field the
 // generator reads), like `intro` and `price`; the servers copy only the rest straight across.
-export const EDITABLE = ['status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units'];
-export const OWNED_BY_APPLY = ['position', 'title', 'intro', 'price', 'amenities', 'units'];
+export const EDITABLE = ['status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments'];
+export const OWNED_BY_APPLY = ['position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments'];
 
 // The note that rides along in content.json, so whoever opens the file knows what it is and
 // who writes it. It lives here because both runtimes have to write the same one: the Node
@@ -63,9 +63,21 @@ export { slugify };
    filed in the wrong area. Parklands went onto the site on 2026-12-11 and was missed here. */
 // A-Z, because the menu is now 21 long (client's list, 2026-12-21) and a buyer's area is easier
 // to find in order than in the order they were added.
+// Ruaka and Thigiri added 2026-12-24 (client's ask): three listings had been filed under
+// Westlands because neither was on the menu.
 export const LOCATION_KEYS = ['gigiri', 'karen', 'kileleshwa', 'kilimani', 'kitisuru', 'lavington', 'loresho',
-  'mombasa-road', 'mtwapa', 'ngong', 'ngong-road', 'nyali', 'parklands', 'riverside', 'ruiru', 'runda',
-  'syokimau', 'upper-hill', 'valley-arcade', 'vipingo', 'westlands'];
+  'mombasa-road', 'mtwapa', 'ngong', 'ngong-road', 'nyali', 'parklands', 'riverside', 'ruaka', 'ruiru', 'runda',
+  'syokimau', 'thigiri', 'upper-hill', 'valley-arcade', 'vipingo', 'westlands'];
+
+/* The area, changed after creation. Refused unless it is on the menu: a key the site does not
+   know has no label, no blurb and no filter, and buildListing's fall-back to westlands is
+   exactly how three listings ended up there unannounced. */
+export function cleanLocation(v) {
+  const k = String(v ?? '').trim();
+  if (!LOCATION_KEYS.includes(k)) throw new Error('Choose the area from the list.');
+  return k;
+}
+const placeName = (k) => k.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 /* What a listing IS, in the words a Nairobi agent uses. Two separate jobs ride on this list,
    and they do not want the same granularity:
@@ -222,6 +234,8 @@ export const editorFields = (l) => ({
   about: Array.isArray(l.about) ? l.about : [],
   amenities: (l[amenityField(l)] || []),
   units: l.kind === 'development' ? null : (l.units || []),
+  // a development is always on the Developments page; a property is there only when ticked
+  inDevelopments: l.kind === 'development' ? null : !!l.inDevelopments,
 });
 
 /* The fields an edit writes, cleaned, for the overrides layer (a hand-authored listing).
@@ -236,6 +250,16 @@ export function overrideFields(listing, patch) {
   }
   if (patch.amenities !== undefined) out[amenityField(listing)] = cleanAmenities(patch.amenities);
   if (patch.units !== undefined && listing.kind !== 'development') out.units = cleanUnits(patch.units, listing.purpose);
+  if (patch.inDevelopments !== undefined && listing.kind !== 'development') out.inDevelopments = patch.inDevelopments === true;
+  if (patch.location !== undefined) {
+    out.location = cleanLocation(patch.location);
+    // the welcome heading buildListing wrote ("… in Westlands.") follows the area; one the
+    // agency or we wrote by hand is left alone
+    const h = listing.headline;
+    if (Array.isArray(h) && listing.location && h[1] === `in ${placeName(listing.location)}.`) {
+      out.headline = [h[0], `in ${placeName(out.location)}.`];
+    }
+  }
   return out;
 }
 

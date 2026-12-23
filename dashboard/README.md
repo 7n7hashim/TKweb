@@ -114,6 +114,7 @@ Declared in `dashboard/wrangler.toml`. Create them first, then put the KV id in 
 | `IMAGES` | Images | resizing; replaces `sharp` |
 | `MEDIA` | R2 bucket | every resized photo, plus `originals/`. **Needs public read** (or a custom domain) at `PUBLIC_MEDIA_BASE`, because the live pages link straight to it |
 | `STATE` | KV namespace | the edit layer and the uploads manifest between publishes |
+| `STATS` | D1 database `evolve-pearl-stats` | website visitor counts (`stats.mjs`; schema in `migrations/0001_stats.sql`) |
 
 ```
 npx wrangler r2 bucket create evolve-pearl-media

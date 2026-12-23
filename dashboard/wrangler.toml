@@ -91,3 +91,10 @@ GITHUB_BRANCH = "evolve-pearl-estates"
 #   DASH_PASSWORD   what the agency types to sign in
 #   SESSION_SECRET  a long random string; signs the session cookie
 #   GITHUB_TOKEN    a fine-grained token with Contents: read & write on GITHUB_REPO only
+
+# Visitor counts (2026-12-24): one row per day per page, and one per visitor per day under a
+# daily-salted hash. No cookies, no IP addresses stored. See stats.mjs.
+[[d1_databases]]
+binding = "STATS"
+database_name = "evolve-pearl-stats"
+database_id = "03444539-4832-44ae-96bd-43bd828c5eb9"

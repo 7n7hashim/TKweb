@@ -859,3 +859,10 @@ picture { display: contents; }
   font-size: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
 .searches-head .guide-title { font-size: 28px; }
 @media (min-width: 1024px) { .searches-head .guide-title { font-size: 32px; } }
+
+/* Copy protection (client's ask, 2026-12-24; behaviour in site.js). Text can't be selected and
+   a long press on a photograph opens no "Save image" menu, except inside a form, where a buyer
+   still has to be able to type, select and paste. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img { -webkit-user-drag: none; }

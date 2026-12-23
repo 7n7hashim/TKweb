@@ -12,6 +12,7 @@
 
    Bindings and secrets are listed in dashboard/README.md and wrangler.toml.
    ============================================================================================ */
+import { recordHit, readStats } from './stats.mjs';
 import {
   SHAPES, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit,
   slugify, buildListing, signSession, verifySession, sameSecret,
@@ -259,6 +260,13 @@ export default {
     const secret = env.SESSION_SECRET;
 
     try {
+      /* The website's visitor beacon (stats.mjs). Public, answers nothing, and a failure to
+         count must never show on the site, so it swallows its own errors. */
+      if (path === '/hit' && req.method === 'POST') {
+        try { await recordHit(req, env); } catch (e) { console.error('hit:', e.message); }
+        return new Response(null, { status: 204, headers: { 'access-control-allow-origin': 'https://evolvepearlestates.co.ke' } });
+      }
+
       if (!secret || !env.DASH_PASSWORD) return json({ error: 'The dashboard is not configured yet.' }, 503);
 
       if (path === '/api/login' && req.method === 'POST') {
@@ -397,6 +405,8 @@ export default {
       }
 
       if (path === '/api/publish' && req.method === 'POST') return json(await publish(env));
+
+      if (path === '/api/stats' && req.method === 'GET') return json(await readStats(env, Number(url.searchParams.get('days'))));
 
       // the interface itself, from the static assets binding
       if (req.method === 'GET' && env.ASSETS) return env.ASSETS.fetch(req);

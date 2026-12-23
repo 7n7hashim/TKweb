@@ -227,6 +227,9 @@ export const LOCATIONS = {
   'ngong-road': { label: 'Ngong Road', region: 'nairobi', city: 'Nairobi', blurb: 'The main road west from the city centre, past Adams Arcade and The Junction.' },
   'mombasa-road': { label: 'Mombasa Road', region: 'nairobi', city: 'Nairobi', blurb: 'The corridor south-east of the city centre, towards JKIA and Syokimau.' },
   ruiru: { label: 'Ruiru', region: 'nairobi', city: 'Kiambu', blurb: 'A growing town off the Thika Superhighway, north-east of Nairobi.' },
+  // Added 2026-12-24 (client's ask), with stock in both: Loftel Ruaka and a house on Peponi Road.
+  ruaka: { label: 'Ruaka', region: 'nairobi', city: 'Kiambu', blurb: 'A fast-growing town just north of the city, off Limuru Road beside Runda.' },
+  thigiri: { label: 'Thigiri', region: 'nairobi', city: 'Nairobi', blurb: 'Quiet, leafy residential roads off Peponi Road, between Spring Valley and Gigiri.' },
   ngong: { label: 'Ngong', region: 'nairobi', city: 'Kajiado', blurb: 'A town at the foot of the Ngong Hills, south-west of Nairobi.' },
   nyali: { label: 'Nyali', region: 'coast', city: 'Mombasa', blurb: 'Mombasa’s north-coast suburb across Nyali Bridge, close to the beach.' },
   mtwapa: { label: 'Mtwapa', region: 'coast', city: 'Kilifi', blurb: 'A coastal town on Mtwapa Creek, north of Mombasa.' },
@@ -844,6 +847,12 @@ export const LISTINGS = [...[...(EDITS.added || [])].reverse(), ...BASE_LISTINGS
 /* ---------- helpers ---------- */
 export const count = (loc) => LISTINGS.filter((l) => l.location === loc).length;
 export const DEVELOPMENTS = LISTINGS.filter((l) => l.kind === 'development');
+/* What the Developments page and menu show: every development, plus any property the agency
+   ticked "Show under Developments" in the dashboard (2026-12-24). Every listing he creates is a
+   property, because that is the form that takes a unit table, so without this nothing he adds
+   could ever appear there. DEVELOPMENTS stays the kind-only list: payment plans, completion
+   dates and floor-plan tables are read off it and a property has none of those. */
+export const SHOWCASE = LISTINGS.filter((l) => l.kind === 'development' || l.inDevelopments);
 export const PROPERTIES = LISTINGS.filter((l) => l.kind === 'property');
 
 /* Page titles and descriptions for the hand-written pages (generated into their <head>). */

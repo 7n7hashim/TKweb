@@ -12,12 +12,12 @@
  */
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import {
-  BRAND, AGENT, LOCATIONS, REGIONS, AREAS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES, BUDGETS, TESTIMONIALS,
+  BRAND, AGENT, LOCATIONS, REGIONS, AREAS, LISTINGS, DEVELOPMENTS, SHOWCASE, PROPERTIES, PAGES, BUDGETS, TESTIMONIALS,
   waLink, count,
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep14'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep15'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -78,6 +78,10 @@ const numWord = (n, zero = '') => (n === 0 ? zero : NUM[n] || String(n));
 
 const isDev = (l) => l.kind === 'development';
 const purposeKey = (l) => (isDev(l) ? 'development' : l.purpose);
+/* A property ticked "Show under Developments" answers to BOTH filters: it is still for sale (or
+   to let) and it is now also among the developments. A card carries every purpose it answers
+   to, space-separated, and site.js matches any one of them. */
+const purposesOf = (l) => (isDev(l) ? ['development'] : l.inDevelopments ? [l.purpose, 'development'] : [l.purpose]);
 const tone = (l) => (isDev(l) ? 'dev' : l.purpose === 'rent' ? 'rent' : 'sale');
 /* Folds a listing's printed type ("Maisonette", "Studio apartments") into one of the five
    filter buckets in TYPE_FILTERS. TYPES in dashboard/core.mjs is the longer list the client
@@ -274,7 +278,7 @@ const itemList = (items) => ({
 const PAGE_LD = {
   'index.html': () => [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND.name, url: abs(), publisher: { '@id': ORG_ID } }],
   'properties.html': () => [itemList([...PROPERTIES, ...DEVELOPMENTS]), crumbs([['Home', 'index.html'], ['Properties', 'properties.html']])],
-  'developments.html': () => [itemList(DEVELOPMENTS), crumbs([['Home', 'index.html'], ['Developments', 'developments.html']])],
+  'developments.html': () => [itemList(SHOWCASE), crumbs([['Home', 'index.html'], ['Developments', 'developments.html']])],
   'contact.html': () => [crumbs([['Home', 'index.html'], ['Contact', 'contact.html']])],
 };
 
@@ -309,7 +313,7 @@ export function spec(cells, { variant = 'dark', compact = false, lead = '' } = {
     `</div></div>`;
 }
 /* sum a unit field, but only when every unit states it — a development may not publish counts */
-const unitSum = (units, k) => units.every((u) => typeof u[k] === 'number') ? units.reduce((n, u) => n + u[k], 0) : null;
+const unitSum = (units, k) => units.length && units.every((u) => typeof u[k] === 'number') ? units.reduce((n, u) => n + u[k], 0) : null;
 const bandCells = (l) => [...(l.spec || [l.facts[0], l.facts[2]]).map(onRequest), priceCell(l)];
 
 /* ---------- header ---------- */
@@ -337,7 +341,7 @@ const TERM_SUB = [['short', 'To let \u2014 short term'], ['long', 'To let \u2014
    returns nothing: with no rentals there is no "To let" row at all, and the moment a let is
    added in the dashboard both menus grow one on the next build. */
 function propRows() {
-  const byPurpose = (k) => nCount((l) => purposeKey(l) === k);
+  const byPurpose = (k) => nCount((l) => purposesOf(l).includes(k));
   const types = TYPE_FILTERS.filter(([k]) => nCount((l) => typeKey(l) === k));
   const letN = (t) => nCount((l) => l.purpose === 'rent' && l.term === t);
   return [
@@ -845,12 +849,12 @@ ${others ? `
    everything there. */
 function devRows() {
   const byArea = Object.entries(LOCATIONS)
-    .map(([k, a]) => [k, a, DEVELOPMENTS.filter((l) => l.location === k).length])
+    .map(([k, a]) => [k, a, SHOWCASE.filter((l) => l.location === k).length])
     .filter(([, , n]) => n)
     .map(([k, a, n]) => [`properties.html?purpose=development&location=${k}`, a.label, n]);
   return [
-    ['By area', [['developments.html', 'All developments', DEVELOPMENTS.length], ...byArea]],
-    ['Each development', DEVELOPMENTS.map((l) => [`listing-${l.slug}.html`, l.name, null])],
+    ['By area', [['developments.html', 'All developments', SHOWCASE.length], ...byArea]],
+    ['Each development', SHOWCASE.map((l) => [`listing-${l.slug}.html`, l.name, null])],
   ].filter(([, rows]) => rows.length);
 }
 const DEV_ROWS = devRows();
@@ -1048,7 +1052,7 @@ export function projCard(l) {
 export function propCard(l, i = 0, { reveal = true } = {}) {
   const im = img(l, l.images.cover);
   const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
-  return `<article class="dev-card" data-dev-card data-purpose="${purposeKey(l)}"${l.purpose === 'rent' && l.term ? ` data-term="${l.term}"` : ''} data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
+  return `<article class="dev-card" data-dev-card data-purpose="${purposesOf(l).join(' ')}"${l.purpose === 'rent' && l.term ? ` data-term="${l.term}"` : ''} data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
           <div class="dev-media">
             <img class="dev-img" src="${src(im, 640)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
             <span class="card-badge" data-tone="${tone(l)}">${esc(l.status)}</span>
@@ -1074,8 +1078,12 @@ export function propCard(l, i = 0, { reveal = true } = {}) {
 /* Developments page: one wide showcase row per development, with its build progress. */
 export function devShowcase(l, i) {
   const im = img(l, l.images.cover);
-  const avail = unitSum(l.units, 'available');
-  const total = unitSum(l.units, 'total');
+  // a property shown here may have no unit table at all
+  const units = l.units || [];
+  const avail = unitSum(units, 'available');
+  const total = unitSum(units, 'total');
+  const homes = units.length ? plural(units.length, 'layout')
+    : given(l.beds) ? `${esc(l.beds)} bedroom${l.beds === '1' ? '' : 's'}` : esc(l.type);
   const c = l.construction;
   return `<article class="show-row${i % 2 ? ' is-flipped' : ''}" data-reveal>
           <a href="listing-${l.slug}.html" class="show-media" tabindex="-1" aria-hidden="true">
@@ -1093,8 +1101,9 @@ export function devShowcase(l, i) {
             </div>` : ''}
             <dl class="show-facts">
               <div><dt>Prices</dt><dd>${esc(l.price.label)}</dd></div>
-              <div><dt>Homes</dt><dd>${avail != null ? `${avail} of ${total} available` : plural(l.units.length, 'layout')}</dd></div>
-              <div><dt>Completion</dt><dd>${esc((c && c.completion) || l.completion || 'Ask us')}</dd></div>
+              <div><dt>Homes</dt><dd>${avail != null ? `${avail} of ${total} available` : homes}</dd></div>
+              ${isDev(l) || l.completion ? `<div><dt>Completion</dt><dd>${esc((c && c.completion) || l.completion || 'Ask us')}</dd></div>`
+                : `<div><dt>Status</dt><dd>${esc(l.status)}</dd></div>`}
             </dl>
             <div class="show-actions">
               <a href="listing-${l.slug}.html" class="btn-navy">View development ${ICON.arrow}</a>
@@ -1564,6 +1573,7 @@ function areas() {
 }
 
 function stats() {
+  const layoutsN = SHOWCASE.reduce((n, l) => n + (l.units || []).length, 0);
   const prices = LISTINGS.filter((l) => l.purpose === 'sale' && l.category === 'residential').map((l) => parseFloat(l.price.num));
   const cheapest = LISTINGS.find((l) => l.purpose === 'sale' && l.category === 'residential' && parseFloat(l.price.num) === Math.min(...prices));
   const card = (href, label, num, cap, icon, i, feature = false) => `<a href="${href}" class="stat-card${feature ? ' stat-card--feature' : ''}" data-reveal${i ? ` style="--reveal-delay:${i * 90}ms"` : ''}>
@@ -1579,7 +1589,7 @@ function stats() {
     // and that page's own "Showing all N listings" can never disagree — the client caught them
     // saying 6 and 10 on 2026-12-05.
     card('properties.html', 'Listings', LISTINGS.length, 'Homes, land and offices for sale and to let', ICON.home, 0),
-    card('developments.html', 'Developments', DEVELOPMENTS.length, `${DEVELOPMENTS.reduce((n, l) => n + l.units.length, 0)} home ${DEVELOPMENTS.reduce((n, l) => n + l.units.length, 0) === 1 ? 'type' : 'types'} to choose from`, ICON.crane, 1),
+    card('developments.html', 'Developments', SHOWCASE.length, `${layoutsN} home ${layoutsN === 1 ? 'type' : 'types'} to choose from`, ICON.crane, 1),
     card(`listing-${cheapest.slug}.html`, 'Homes from', `<small>${BRAND.currency}</small>${cheapest.price.num}${cheapest.price.unit}`, esc(`${cheapest.name}, ${locLabel(cheapest)}`), ICON.tag, 2),
     // Counts the "Where we work" band it links to (AREAS), so the figure and the list it opens can
     // never disagree. It used to count LOCATIONS and point at a contact.html#areas that does not exist.
@@ -1933,7 +1943,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   }) + '\n      ');
   inject('properties.html', 'guide', '\n      ' + marketGuide() + '\n      ');
   inject('properties.html', 'searches', '\n      ' + searchesBand() + '\n      ');
-  inject('developments.html', 'dev-showcase', '\n' + DEVELOPMENTS.map(devShowcase).join('\n\n        ') + '\n');
+  inject('developments.html', 'dev-showcase', '\n' + SHOWCASE.map(devShowcase).join('\n\n        ') + '\n');
   inject('contact.html', 'listing-options', '\n                  ' + LISTINGS.map((l) => `<option value="${l.slug}">${esc(l.name)} (${esc(locLabel(l))})</option>`).join('\n                  ') + '\n                  ');
   inject('contact.html', 'location-cards', '\n' + locationCards() + '\n');
   inject('contact.html', 'budget-options', '\n                  ' + budgetOptions('                  ') + '\n                  ');

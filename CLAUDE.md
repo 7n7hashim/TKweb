@@ -239,6 +239,32 @@ listing, so the site carries exactly that:
   kv bulk get` takes 100 keys a call) and committed; every other entry was byte-identical.
   **content.json is 70KB and grows with every listing — the same wall was coming for it.**
 
+## Developments, two more areas, visitor counts, copy protection (client's asks, 2026-12-24)
+- **"The listings I have added are not featuring under developments."** Every listing he creates
+  is a *property* (that form takes a unit table; a dashboard-made development cannot), so none
+  could reach developments.html. Each property's edit form now has **"Show this under
+  Developments too"** (`inDevelopments`). `SHOWCASE` in site-data.mjs = developments + ticked
+  properties, and drives developments.html, the Developments menus and the homepage count.
+  `DEVELOPMENTS` stays kind-only (payment plans, completion, floor plans are read off it). A
+  ticked card carries `data-purpose="sale development"`; site.js matches any one word, so it is
+  still under For sale / To let too. The showcase row shows bedrooms and status where a
+  property has no unit table or completion date.
+- **Ruaka and Thigiri** are in `LOCATIONS` and `LOCATION_KEYS`. The area is now **editable** in
+  the edit form (`location`, `cleanLocation()`), and the "in Westlands." heading buildListing
+  wrote follows it. The Ruiru mansion, the Thigiri house and Loftel Ruaka had been filed under
+  Westlands (no option existed, or the default was left); moved in both KV and the repo.
+- **Visitor counts** — `dashboard/stats.mjs`, a D1 database `evolve-pearl-stats` (binding
+  `STATS`, schema in `dashboard/migrations/`). site.js sends one `sendBeacon` per page load to
+  `https://dashboard.evolvepearlestates.co.ke/hit`, live domain only. A view is (Nairobi day,
+  path) + 1; a visitor is a row keyed by SHA-256(SESSION_SECRET | day | IP | UA) — **no cookie,
+  no IP stored**, bots skipped. The dashboard's **Website visitors** button shows today, 7/30/90/
+  365-day totals, a bar chart and the most viewed pages (`/api/stats`, signed-in only). The Node
+  server answers `unavailable`. Counting started 2026-12-24; nothing before that exists.
+- **Copy protection** (site.js + the end of components.css): no right-click/long-press menu, no
+  copy/cut, no image drag, no Ctrl/Cmd+S/U, `user-select: none` — **except inside form fields**.
+  It stops casual copying only; a screenshot or the developer tools still get anything. Do not
+  extend it to blocking clicks: links, WhatsApp and forms must keep working.
+
 ## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
 - He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
   of 21 to choose from. **`LOCATIONS` now holds all 21** (Riverside, Kitisuru, Loresho, Gigiri,
@@ -521,7 +547,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep14` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep15` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

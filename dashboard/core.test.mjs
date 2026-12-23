@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -412,6 +412,43 @@ ok('the misconfiguration message does not name env vars to the client',
     && /Number\.isInteger\(l\.position\) && l\.position > 0 \? l\.position : Infinity/.test(site));
 }
 
+/* ---------- area and the Developments page (2026-12-24) ---------- */
+{
+  console.log('\narea and developments');
+  ok('Ruaka and Thigiri are on the menu', LOCATION_KEYS.includes('ruaka') && LOCATION_KEYS.includes('thigiri'));
+  await throws('an area off the menu is refused', () => cleanLocation('mars'), /from the list/);
+  const made = buildListing({ name: 'Loftel', location: 'westlands', purpose: 'rent', priceNum: '60', priceUnit: 'K' }, []);
+  applyEdit(made, { location: 'ruaka' });
+  ok('changing the area moves it, and the heading it wrote follows', made.location === 'ruaka' && made.headline[1] === 'in Ruaka.');
+  const hand = { kind: 'property', location: 'westlands', headline: ['Ivy', 'on Mogotio Road.'] };
+  ok('a heading written by hand is left alone', !('headline' in overrideFields(hand, { location: 'kilimani' })));
+  ok('a property can be ticked onto Developments', applyEdit({ kind: 'property' }, { inDevelopments: true }).inDevelopments === true
+    && applyEdit({ kind: 'property', inDevelopments: true }, { inDevelopments: false }).inDevelopments === false);
+  ok('only a real true ticks it', applyEdit({ kind: 'property' }, { inDevelopments: 'yes' }).inDevelopments === false);
+  ok('a development has no box (it is always there)', editorFields({ kind: 'development' }).inDevelopments === null
+    && !('inDevelopments' in overrideFields({ kind: 'development' }, { inDevelopments: true })));
+  ok('both are editable and cleaned', ['location', 'inDevelopments'].every((f) => EDITABLE.includes(f) && OWNED_BY_APPLY.includes(f)));
+  const site = readFileSync(new URL('../scripts/site-data.mjs', import.meta.url), 'utf8');
+  ok('the site carries them', /ruaka: \{/.test(site) && /thigiri: \{/.test(site) && /SHOWCASE = LISTINGS\.filter\(\(l\) => l\.kind === 'development' \|\| l\.inDevelopments\)/.test(site));
+}
+
+/* ---------- visitor counts (2026-12-24) ---------- */
+{
+  console.log('\nvisitors');
+  const { pageOf, isBot, dayOf, series } = await import('./stats.mjs');
+  ok('a page is stored as its path, without .html or the query', pageOf('https://evolvepearlestates.co.ke/listing-loftel-ruaka.html?x=1') === '/listing-loftel-ruaka'
+    && pageOf('https://evolvepearlestates.co.ke/index.html') === '/');
+  ok('only the live domain counts', pageOf('https://evolve-pearl-estates-demo.vercel.app/') === null && pageOf('http://localhost:3002/') === null && pageOf('junk') === null);
+  ok('crawlers and link previews are not visitors', isBot('Googlebot/2.1') && isBot('WhatsApp/2.23') && isBot('') && !isBot('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1'));
+  ok('a day is a Nairobi day', dayOf(Date.parse('2026-12-24T21:30:00Z')) === '2026-12-25' && dayOf(Date.parse('2026-12-24T20:59:00Z')) === '2026-12-24');
+  const s3 = series([{ day: '2026-12-23', visitors: 4, views: 9 }], 3, '2026-12-24');
+  ok('quiet days show as nought, oldest first', s3.map((d) => d.visitors).join() === '0,4,0' && s3[2].day === '2026-12-24');
+  const w = readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8');
+  ok('the beacon is answered before the sign-in check', w.indexOf("path === '/hit'") > 0 && w.indexOf("path === '/hit'") < w.indexOf('verifySession(secret, cookieOf(req))'));
+  ok('the numbers themselves need a sign-in', w.indexOf("'/api/stats'") > w.indexOf('verifySession(secret, cookieOf(req))'));
+  const st = readFileSync(new URL('./stats.mjs', import.meta.url), 'utf8');
+  ok('no IP address is written', !/bind\([^)]*\bip\b/.test(st));
+}
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);
