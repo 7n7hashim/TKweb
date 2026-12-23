@@ -15,7 +15,7 @@
 import {
   SHAPES, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit,
   slugify, buildListing, signSession, verifySession, sameSecret,
-  PHOTO_PREFIX, photoRecords, stableJson } from './core.mjs';
+  PHOTO_PREFIX, photoRecords, stableJson, newestFirst } from './core.mjs';
 
 const CONTENT_KEY = 'content.json';
 // The old single-record manifest. Nothing writes it any more — migrateManifest() reads it once
@@ -160,7 +160,18 @@ async function gh(env, path, init = {}) {
   return text ? JSON.parse(text) : {};
 }
 
-const toB64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+/* IN CHUNKS. This was `btoa(String.fromCharCode(...bytes))`, which passes every byte as its
+   own argument — and past ~125,000 arguments V8 throws "Maximum call stack size exceeded".
+   The photo manifest crossed that line on 2026-12-23 (123,597 bytes at 02:20, over it with
+   Calla Residency's eight photographs at 02:36): content.json committed, the manifest commit
+   threw, and the site could not build a listing whose photographs it had never been told
+   about. Every Publish after that failed the same way. 32K per call is far under any limit. */
+const toB64 = (s) => {
+  const bytes = new TextEncoder().encode(s);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
 
 async function commitFile(env, repo, branch, path, text, message) {
   let sha;
@@ -268,7 +279,7 @@ export default {
         const c = await content(env);
         const man = await uploadsManifest(env);
         const baseListings = await baseListingsOf(env);
-        const all = [...baseListings, ...c.added].filter((l) => !c.removed.includes(l.slug));
+        const all = newestFirst([...baseListings, ...c.added].filter((l) => !c.removed.includes(l.slug)), c.added);
         const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
         return json({
           listings: all.map((l) => {

@@ -819,7 +819,13 @@ const EDITS = (() => {
    it joins the site the moment a cover photo is set. */
 const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
 
-export const LISTINGS = [...BASE_LISTINGS, ...(EDITS.added || [])]
+/* NEWEST FIRST (client's ask, 2026-12-23: "the latest listing appear 1st"). `added` is in the
+   order he created them — both dashboards append — and everything created there is newer than
+   every hand-authored listing, so newest-first is `added` reversed, then BASE_LISTINGS as they
+   are. Every list on the site reads LISTINGS, so the order holds on every page; a sort that
+   matters for its own reason (the price-ordered comparison tables) still sorts for itself.
+   Same rule as `newestFirst()` in dashboard/core.mjs, which orders the dashboard's own list. */
+export const LISTINGS = [...[...(EDITS.added || [])].reverse(), ...BASE_LISTINGS]
   .filter(ready)
   .filter((l) => !(EDITS.removed || []).includes(l.slug))
   .map((l) => {

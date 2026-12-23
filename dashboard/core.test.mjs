@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -364,6 +364,31 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('an edit that leaves the box alone keeps it', applyEdit({ ...made }, { status: 'x' }).title === his);
   ok('overrides layer cleans it too', overrideFields({ kind: 'development' }, { title: 'A b.' }).title === 'A b');
   ok('the edit form is sent it', editorFields(made).title === his && editorFields({ kind: 'property' }).title === '');
+}
+
+/* ---------- newest first (2026-12-23) ---------- */
+{
+  console.log('\nnewest first');
+  const base = [{ slug: 'b1' }, { slug: 'b2' }];
+  const added = [{ slug: 'a1' }, { slug: 'a2' }, { slug: 'a3' }];
+  const order = (xs) => xs.map((l) => l.slug).join(',');
+  ok('latest created first, then the hand-authored in their order', order(newestFirst([...base, ...added], added)) === 'a3,a2,a1,b1,b2');
+  ok('works whatever order it is handed', order(newestFirst([added[1], base[1], added[0], base[0], added[2]], added)) === 'a3,a2,a1,b2,b1');
+  ok('nothing created: unchanged', order(newestFirst(base, [])) === 'b1,b2');
+  const site = readFileSync(new URL('../scripts/site-data.mjs', import.meta.url), 'utf8');
+  ok('the site orders the same way', /LISTINGS = \[\.\.\.\[\.\.\.\(EDITS\.added \|\| \[\]\)\]\.reverse\(\), \.\.\.BASE_LISTINGS\]/.test(site));
+}
+
+/* ---------- the Worker can commit a big file (2026-12-23) ---------- */
+{
+  console.log('\nlarge commits');
+  const w = readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8');
+  const src = (w.match(/const toB64 = [\s\S]*?\n};/) || [''])[0];
+  ok('toB64 does not spread a whole file into one call', src && !/fromCharCode\(\.\.\.new TextEncoder/.test(src));
+  const toB64 = new Function(`${src.replace('const toB64 =', 'return')}`)();
+  const man = readFileSync(new URL('../brand_assets/uploads/manifest.json', import.meta.url), 'utf8');
+  const big = man.repeat(4) + '📍 – é ² —';
+  ok(`encodes ${Math.round(big.length / 1000)}KB exactly`, toB64(big) === Buffer.from(big).toString('base64'));
 }
 
 

@@ -27,7 +27,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
-import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret, stableJson } from './core.mjs';
+import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -205,7 +205,7 @@ createServer(async (req, res) => {
       // drafts are created-but-photoless, so site-data.mjs keeps them off the site — but the
       // dashboard must still show them, or they would be invisible and unfinishable
       const live = LISTINGS.map((l) => l.slug);
-      const all = [...LISTINGS, ...c.added.filter((l) => !live.includes(l.slug))];
+      const all = newestFirst([...LISTINGS, ...c.added.filter((l) => !live.includes(l.slug))], c.added);
       return json(res, 200, {
         listings: all.map((l) => ({
           slug: l.slug, name: l.name, kind: l.kind, type: l.type, location: l.location,

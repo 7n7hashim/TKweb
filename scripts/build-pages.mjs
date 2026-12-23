@@ -1924,7 +1924,8 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   inject('index.html', 'home-search-locations', '\n              ' + locationOptions().replace(/\n {18}/g, '\n              ') + '\n              ');
   inject('index.html', 'home-search-types', '\n              ' + typeOptions().replace(/\n {18}/g, '\n              ') + '\n              ');
   inject('index.html', 'home-search-budgets', '\n              ' + budgetOptions('              ') + '\n              ');
-  inject('properties.html', 'dev-cards', '\n' + [...PROPERTIES, ...DEVELOPMENTS].map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
+  // newest first, whatever its kind: a development created today no longer sorts behind every flat
+  inject('properties.html', 'dev-cards', '\n' + LISTINGS.map((l, k) => propCard(l, k)).join('\n\n        ') + '\n');
   injectInline('properties.html', 'listing-count', String(LISTINGS.length));
   inject('properties.html', 'lead-form', '\n      ' + leadForm({
     heading: 'Find your <strong>ideal home</strong>',

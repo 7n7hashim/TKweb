@@ -134,6 +134,15 @@ export function describe(text, fallback) {
    the two-part heading of the "welcome" section further down the page.
    Kept as he typed it — one line, spaces tidied, no full stop at the end (it is a heading). A
    Google result shows ~60 characters of a title, so past 110 it is refused, not cut. */
+/* The dashboard lists newest first, the way the site does (site-data.mjs, LISTINGS): what he
+   created, latest at the top, then the hand-authored listings in their own order. `added` is
+   in creation order in both runtimes, which is what makes its reverse "newest first". */
+export function newestFirst(all, added) {
+  const at = new Map((added || []).map((l, i) => [l.slug, i]));
+  const mine = all.filter((l) => at.has(l.slug)).sort((a, b) => at.get(b.slug) - at.get(a.slug));
+  return [...mine, ...all.filter((l) => !at.has(l.slug))];
+}
+
 export const TITLE_MAX = 110;
 export function cleanTitle(v) {
   const t = String(v ?? '').replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');

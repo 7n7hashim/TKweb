@@ -217,6 +217,21 @@ listing, so the site carries exactly that:
   `OWNED_BY_APPLY`, so both runtimes clean it the same way; sent only once the box is touched.
 - With no `title` the generator output is byte-identical to before (checked).
 
+## Newest first, and the Publish that broke at 125KB (2026-12-23)
+- "Is it possible to have the latest listing appear 1st". `LISTINGS` in site-data.mjs is now
+  `added` **reversed**, then `BASE_LISTINGS`: both dashboards append in creation order and
+  everything created there is newer than every hand-authored listing. The properties grid reads
+  `LISTINGS` directly (it used to put every property before every development); the homepage
+  featured row and every menu follow. The dashboard's own list uses `newestFirst()` in core.mjs.
+- **Found on the way:** the site had not built since his 02:36 Publish. `toB64()` in
+  worker.mjs was `btoa(String.fromCharCode(...bytes))`, and V8 throws "Maximum call stack size
+  exceeded" past ~125,000 arguments. The photo manifest was 123,597 bytes at 02:20; Calla
+  Residency's eight photographs took it over, so content.json committed, the manifest commit
+  threw, and the build failed on a cover no manifest named. It now encodes in 32K chunks
+  (tested on ~500KB). The missing 32 entries were rebuilt from KV (`photo:` records, `wrangler
+  kv bulk get` takes 100 keys a call) and committed; every other entry was byte-identical.
+  **content.json is 70KB and grows with every listing — the same wall was coming for it.**
+
 ## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
 - He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
   of 21 to choose from. **`LOCATIONS` now holds all 21** (Riverside, Kitisuru, Loresho, Gigiri,
