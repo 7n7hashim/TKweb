@@ -46,7 +46,7 @@ const JOBS = [
   // The Atrium — Upper Hill
   C('atrium-facade'), C('atrium-meeting'), P('atrium-tower-p', { fy: 0.6 }), G('atrium-hall'), G('atrium-floor'), G('atrium-meeting'),
   // Creekside land — Kilifi
-  C('land-palms'), P('land-palms', { fx: 0.3 }), G('land-aerial'), G('land-forest'), G('land-palms'),
+  C('land-palms'), P('land-palms', { fx: 0.3 }), G('land-aerial'), C('land-forest'), G('land-forest'), G('land-palms'),
   // Riverside Penthouse — Westlands
   C('riverside-tower', { fy: 0.35 }), G('riverside-lounge', { fy: 0.6 }), G('riverside-dining'), G('riverside-bedroom'),
   // The Linden — Kilimani (crop stops above the estate sign, bottom left)

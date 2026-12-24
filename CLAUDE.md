@@ -1,5 +1,19 @@
 # CLAUDE.md — Frontend Website Rules
 
+> **This branch (`kivwau-realtors`) is a PITCH for Kivwau Realtors** (Machakos Junction, Kyumvi),
+> built from `universal-demo` on 2026-12-24 shown at kivwau-realtors-demo.vercel.app (noindex) and localhost:3003. Where this block and
+> the text below disagree, this block wins.
+> - Real, from the firm: logo, tagline "With you all the way", canary yellow + navy, 0714 544 338
+>   (phone + WhatsApp), the office behind TotalEnergies. Services (sales, rentals, management) come
+>   from their realtorkenya.com directory entry.
+> - **Every listing, price and photograph is illustrative** and the footer says so. Replace all of
+>   `LISTINGS` before launch; keep `BRAND.noindex` true until then.
+> - No email, hours or exact Facebook/Instagram addresses were supplied: `email` is null and the
+>   social links open a search for the name. `AGENTS` holds desks, not people; never invent staff.
+> - The mark is traced from the logo they sent, without its Christmas hat: `mark-ink.svg` for the white
+>   brand plate, `mark.svg` (white road) for navy. `goldtext` is the logo's blue, because yellow
+>   cannot be read on light grounds; `gold` is canary yellow, dark grounds only.
+
 > This branch (`universal-demo`) is a **universal premium real-estate website demo**: a finished-
 > looking site for a fictional company, shown to developers, agencies, brokers and agents as
 > "this could be your website". It is set up for a client by editing one data file.

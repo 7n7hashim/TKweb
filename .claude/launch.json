@@ -5,8 +5,8 @@
       "name": "site",
       "runtimeExecutable": "node",
       "runtimeArgs": ["serve.mjs"],
-      "port": 3002,
-      "env": { "PORT": "3002" }
+      "port": 3003,
+      "env": { "PORT": "3003" }
     }
   ]
 }

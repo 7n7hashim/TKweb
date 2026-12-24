@@ -8,12 +8,12 @@
 import { readFileSync, globSync } from 'node:fs';
 
 const T = {
-  forest: '#002865', deep: '#001B45', darkest: '#00112B', ink: '#0B1A33',
-  sage: '#4F5B6E', paper: '#F9FBFD', limestone: '#EEF2F7', goldsoft: '#F7F0E1',
-  claysoft: '#E9EFF7', line: '#DCE3EC',
-  gold: '#C59332', goldtext: '#82601C', goldHover: '#D4A54A', lightGold: '#E2BE73',
-  clay: '#9DBBE0', claydeep: '#2C5791',
-  navLink: '#1A2E52', eyebrow: '#4B586C', goldDeepHover: '#664913',
+  forest: '#0B2265', deep: '#071746', darkest: '#040D2B', ink: '#0D1738',
+  sage: '#4D5777', paper: '#FAFBFF', limestone: '#EDF2FC', goldsoft: '#FFF9D1',
+  claysoft: '#E5F5FA', line: '#DAE2F3',
+  gold: '#FFDD00', goldtext: '#0A46B8', goldHover: '#FFE638', lightGold: '#FFE95C',
+  clay: '#6FD3EA', claydeep: '#08687F',
+  navLink: '#1B3070', eyebrow: '#4B586C', goldDeepHover: '#664913',
   buildCap: '#24395E', cardMeta: '#1C2B45', hint: '#5E6A7C', readonlyBg: '#EAF0F8',
   white: '#FFFFFF', greyDecorative: '#A3ABB8',
 };
@@ -62,7 +62,7 @@ const BANNED = [
       them and produces false failures, so the match requires no `-` before `color`.
    2. gold and clay ARE legal on a dark ground. The selectors below are the reviewed uses,
       each measured. Keying on selector rather than line number means they survive a rename. */
-const BANNED_AS_TEXT = { '#C59332': 'gold', '#E2BE73': 'lightGold', '#9DBBE0': 'clay', '#A3ABB8': 'greyDecorative' };
+const BANNED_AS_TEXT = { '#FFDD00': 'gold', '#FFE95C': 'lightGold', '#6FD3EA': 'clay', '#A3ABB8': 'greyDecorative' };
 
 const DARK_GROUND_OK = [
   ['.dev-hero-eyebrow',          'eyebrow over the dark image scrim on the listings hero (light gold on darkest)'],
@@ -81,6 +81,8 @@ const DARK_GROUND_OK = [
   ['.cons-step.is-now',          'current construction stage in the navy progress section (light gold on deep)'],
   ['.agent-mini-label',          'label on the navy consultant panel (light gold on forest, 7.9:1)'],
   ['.brand-desc',                'descriptor under the wordmark, on the navy brand plate / footer'],
+  ['.brand-lockup--footer', 'tagline in the navy footer (teal on deep)'],
+  ['.agent-mono svg',             'desk icon on the navy tile (yellow on forest)'],
   ['.agent-mono span::first-letter', 'monogram initial on the navy portrait tile (light gold on forest)'],
   ['.res-expand:hover',          'gallery expand hover (deep icon on gold)'],
 ];

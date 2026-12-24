@@ -13,11 +13,11 @@
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import {
   BRAND, LOCATIONS, REGIONS, AGENTS, LISTINGS, DEVELOPMENTS, PROPERTIES, PAGES,
-  waLink, emailDomain, agentOf, listingsOf, count,
+  waLink, agentOf, listingsOf, count,
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'demo1'; // cache-buster on every asset ref — bump when assets change
+const V = 'kvw1'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -31,8 +31,7 @@ const img = (l, name) => {
 const srcset = (im) => im.widths.map((w) => `${imgPath(im.slug, w)} ${w}w`).join(', ');
 const src = (im, prefer = 1080) => imgPath(im.slug, im.widths.find((w) => w >= prefer) || im.widths[im.widths.length - 1]);
 const locLabel = (l) => LOCATIONS[l.location].label;
-const first = (name) => name.split(' ')[0];
-const initials = (name) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('');
+const first = (name) => `the ${name.toLowerCase()}`; // desks, not people: "the homes desk"
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
@@ -85,7 +84,7 @@ export function lockup(where = 'header') {
     const [w, h] = BRAND.logoSize;
     return `<img src="${BRAND.logo}?v=${V}" width="${w}" height="${h}" alt="${esc(BRAND.name)}" class="brand-logo" />`;
   }
-  return `<img src="${BRAND.mark}?v=${V}" width="40" height="40" alt="" class="brand-mark" />` +
+  return `<img src="${where === 'footer' ? BRAND.mark : BRAND.markInk}?v=${V}" width="40" height="40" alt="" class="brand-mark" />` +
     `<span class="brand-words"><span class="brand-name">${esc(BRAND.name)}</span><span class="brand-desc">${esc(BRAND.descriptor)}</span></span>`;
 }
 
@@ -104,7 +103,7 @@ export function headMeta(title, description, { path = '', image = '', type = 'we
   return `<title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${abs(path)}" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="robots" content="${BRAND.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:url" content="${abs(path)}" />
   <meta property="og:title" content="${esc(title)}" />
@@ -122,7 +121,7 @@ export function headMeta(title, description, { path = '', image = '', type = 'we
   <link rel="icon" type="image/svg+xml" href="brand_assets/favicon.svg?v=${V}" />
   <link rel="icon" type="image/png" sizes="32x32" href="brand_assets/favicon-32.png?v=${V}" />
   <link rel="apple-touch-icon" href="brand_assets/favicon-180.png?v=${V}" />
-  <meta name="theme-color" content="#001B45" />
+  <meta name="theme-color" content="#071746" />
   ${[orgLd(), ...ld].map(ldScript).join('\n  ')}`;
 }
 
@@ -133,14 +132,9 @@ function orgLd() {
     '@context': 'https://schema.org', '@type': 'RealEstateAgent', '@id': ORG_ID,
     name: BRAND.name, url: abs(), description: BRAND.summary,
     logo: abs('brand_assets/favicon-512.png'), image: shareImg('cove-dusk'),
-    telephone: BRAND.phoneTel, email: BRAND.email,
-    address: BRAND.office.map((o) => {
-      const [locality, city] = o.split(',').map((x) => x.trim());
-      return { '@type': 'PostalAddress', addressLocality: locality, addressRegion: city, addressCountry: 'KE' };
-    }),
+    telephone: BRAND.phoneTel, slogan: BRAND.tagline, ...(BRAND.email ? { email: BRAND.email } : {}),
+    address: { '@type': 'PostalAddress', streetAddress: BRAND.office.join(', '), addressLocality: 'Kyumvi', addressRegion: 'Machakos', addressCountry: 'KE' },
     areaServed: Object.values(LOCATIONS).map((a) => ({ '@type': 'Place', name: `${a.label}, ${a.city}` })),
-    openingHours: ['Mo-Fr 08:30-17:30', 'Sa 09:00-13:00'],
-    sameAs: Object.values(BRAND.social).filter(Boolean),
   };
 }
 const crumbs = (items) => ({
@@ -170,8 +164,8 @@ function listingLd(l) {
   }
   const single = !isDev(l) && /^[\d,.]+$/.test(String(l.area || ''));
   const about = isDev(l)
-    ? { '@type': l.type === 'Villas' ? 'Residence' : 'ApartmentComplex', name: l.name, address,
-        ...(l.type !== 'Villas' ? { numberOfAccommodationUnits: l.units.reduce((n, u) => n + u.total, 0), numberOfAvailableAccommodationUnits: l.units.reduce((n, u) => n + u.available, 0) } : {}),
+    ? { '@type': /villa|house/i.test(l.type) ? 'Residence' : 'ApartmentComplex', name: l.name, address,
+        ...(!/villa|house/i.test(l.type) ? { numberOfAccommodationUnits: l.units.reduce((n, u) => n + u.total, 0), numberOfAvailableAccommodationUnits: l.units.reduce((n, u) => n + u.available, 0) } : {}),
         amenityFeature: (l.amenities || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) }
     : { '@type': RESIDENCE[typeKey(l)], name: l.name, address,
         ...(l.beds ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l), numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
@@ -184,10 +178,7 @@ function listingLd(l) {
   ];
 }
 const agentLd = (a) => [
-  { '@context': 'https://schema.org', '@type': 'Person', name: a.name, jobTitle: a.title, url: abs(`agent-${a.slug}.html`),
-    email: `${a.slug.split('-')[0]}@${emailDomain}`, telephone: BRAND.phoneTel, knowsLanguage: a.languages,
-    knowsAbout: a.focus, worksFor: { '@id': ORG_ID }, ...(a.photo ? { image: abs(a.photo) } : {}) },
-  crumbs([['Home', 'index.html'], ['Our team', 'agents.html'], [a.name, `agent-${a.slug}.html`]]),
+    crumbs([['Home', 'index.html'], ['Our team', 'agents.html'], [a.name, `agent-${a.slug}.html`]]),
 ];
 const itemList = (items) => ({
   '@context': 'https://schema.org', '@type': 'ItemList',
@@ -218,7 +209,7 @@ const NAV = [
   ['index.html', 'Home', 'home'],
   ['properties.html', 'Properties', 'properties'],
   ['developments.html', 'Developments', 'developments'],
-  ['agents.html', 'Agents', 'agents'],
+  ['agents.html', 'Our team', 'agents'],
   ['index.html#services', 'Services', 'services'],
   ['contact.html', 'Contact', 'contact'],
 ];
@@ -226,7 +217,7 @@ const VIEWING = 'contact.html?intent=viewing#enquire';
 
 export function header(current, variant = 'light') {
   const hero = variant === 'hero';
-  const link = hero ? 'text-white/80 hover:text-white' : 'text-[#1A2E52]';
+  const link = hero ? 'text-white/80 hover:text-white' : 'text-[#1B3070]';
   // the brand plate is the desktop link home; "Home" stays in the mobile panel and the footer
   const desk = NAV.filter(([, , key]) => key !== 'home').map(([href, label, key]) =>
     `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}</a>`).join('\n          ');
@@ -289,9 +280,8 @@ export function footer() {
           <p class="mt-6 text-sm leading-[1.8]">
             <a href="tel:${BRAND.phoneTel}" class="block text-[19px] font-medium tracking-[0.01em] text-white transition-colors duration-300 hover:text-gold">${BRAND.phone}</a>
             <a href="${WA_GENERAL}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-2 text-white/75 transition-colors duration-300 hover:text-white"><span class="h-4 w-4 text-gold">${ICON.chat}</span>Message on WhatsApp</a>
-            <a href="mailto:${BRAND.email}" class="mt-1 flex items-center gap-2 text-white/75 transition-colors duration-300 hover:text-white"><span class="h-4 w-4 text-gold">${ICON.mail}</span>${BRAND.email}</a>
           </p>
-          <p class="mt-5 text-[13px] leading-[1.7] text-white/60">${BRAND.office.map(esc).join('<br />')}</p>
+          <p class="mt-5 text-[13px] leading-[1.7] text-white/60">${BRAND.office.map(esc).join('<br />')}<br /><a href="${BRAND.mapUrl}" target="_blank" rel="noopener" class="mt-2 inline-block text-white/75 underline decoration-white/30 underline-offset-4 transition-colors duration-300 hover:text-white">Get directions</a></p>
           <div class="mt-7 flex flex-wrap gap-5" aria-label="Social media">
             ${socialLinks('text-white/60 transition-colors duration-300 hover:text-gold')}
           </div>
@@ -386,11 +376,11 @@ export function devShowcase(l, i) {
 /* Agent card (team grid, homepage). */
 const portrait = (a, cls = 'agent-mono') => a.photo
   ? `<img class="${cls} ${cls}--photo" src="${a.photo}" width="400" height="400" alt="${esc(a.name)}" loading="lazy" />`
-  : `<span class="${cls}" aria-hidden="true"><span>${esc(initials(a.name))}</span></span>`;
+  : `<span class="${cls}" aria-hidden="true">${ICON[a.icon]}</span>`;
 
 export function agentCard(a, i = 0) {
   const n = listingsOf(a).length;
-  return `<a href="agent-${a.slug}.html" class="agent-card" data-reveal style="--reveal-delay:${(i % 4) * 70}ms" aria-label="${esc(a.name)}, ${esc(a.title)} — view profile and listings">
+  return `<a href="agent-${a.slug}.html" class="agent-card" data-reveal style="--reveal-delay:${(i % 4) * 70}ms" aria-label="${esc(a.name)}, ${esc(a.title)} — view listings">
           ${portrait(a)}
           <div class="agent-body">
             <h3 class="agent-name">${esc(a.name)}</h3>
@@ -403,9 +393,9 @@ export function agentCard(a, i = 0) {
 
 /* The consultant block on a listing page. */
 function agentMini(a, l) {
-  const wa = waLink(`Hello ${first(a.name)}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
+  const wa = waLink(`Hello, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
   return `<div class="agent-mini">
-            <p class="agent-mini-label">Your consultant</p>
+            <p class="agent-mini-label">Who to talk to</p>
             <a href="agent-${a.slug}.html" class="agent-mini-who">
               ${portrait(a, 'agent-mono agent-mono--sm')}
               <span><span class="agent-mini-name">${esc(a.name)}</span><span class="agent-mini-title">${esc(a.title)}</span></span>
@@ -413,7 +403,6 @@ function agentMini(a, l) {
             <div class="agent-mini-actions">
               <a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(a.name)}">${ICON.chat}WhatsApp</a>
               <a href="tel:${BRAND.phoneTel}" aria-label="Call ${esc(a.name)}">${ICON.phone}Call</a>
-              <a href="mailto:${a.slug.split('-')[0]}@${emailDomain}" aria-label="Email ${esc(a.name)}">${ICON.mail}Email</a>
             </div>
           </div>`;
 }
@@ -532,7 +521,7 @@ function constructionSection(l) {
         <div data-reveal>
           <p class="text-xs font-semibold uppercase tracking-[0.28em] text-gold">Construction progress</p>
           <h2 class="mt-5 max-w-xl font-display text-[32px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[44px]"><strong class="text-gold">${c.percent}% complete,</strong> handover ${esc(c.completion)}.</h2>
-          <p class="mt-6 max-w-md text-[15px] leading-[1.75] text-white/70">Current stage: ${esc(c.stage)}. Buyers receive a construction update with photographs every month.</p>
+          <p class="mt-6 max-w-md text-[15px] leading-[1.75] text-white/70">Current stage: ${esc(c.stage)}.</p>
           <div class="cons-meter" role="img" aria-label="${c.percent}% complete">
             <div class="cons-bar cons-bar--dark"><span style="--p:${c.percent}%"></span></div>
             <div class="cons-scale" aria-hidden="true"><span>0</span><span>50</span><span>100%</span></div>
@@ -549,21 +538,21 @@ function constructionSection(l) {
 function faq(l) {
   const a = agentOf(l);
   const items = isDev(l) ? [
-    ['When will it be finished?', `${l.name} is ${l.construction.percent}% complete (${l.construction.stage.toLowerCase()}), with handover planned for ${l.construction.completion}. Buyers receive a progress report with photographs every month.`],
+    ['When will it be finished?', `${l.name} is ${l.construction.percent}% complete (${l.construction.stage.toLowerCase()}), with handover planned for ${l.construction.completion}.`],
     ['Can I pay in instalments?', `Yes. ${l.payment.map(([p, , w]) => `${p} ${w}`).join(', ')}.${l.paymentNote ? ` ${l.paymentNote}` : ''}`],
-    ['What does buying off-plan involve?', 'You reserve a specific unit, sign a sale agreement and pay in stages as the building rises. Your deposit is protected under the sale agreement, and the title is transferred at handover.'],
+    ['What does buying off-plan involve?', 'You reserve a specific unit, sign a sale agreement and pay in stages as the building rises. The title is transferred at handover.'],
     ['Can I visit the site?', `Yes. Book a site visit and ${first(a.name)} will walk you through the site${l.construction.percent >= 80 ? ', the show apartment' : ''} and the available units.`],
-    ['Can I buy from abroad?', 'Yes. Many buyers sign and pay remotely. We run video viewings and send documents for electronic signature.'],
+    ['Can I buy from abroad?', 'Yes. We can show you round on a video call and talk you through each step.'],
   ] : l.purpose === 'rent' ? [
     ['What do I pay before moving in?', l.category === 'commercial' ? 'Typically a deposit of three months’ rent, the first quarter’s rent and service charge in advance, and stamp duty on the lease.' : 'Typically a deposit of two months’ rent plus the first month’s rent, paid when the lease is signed.'],
     ['How long is the lease?', `${l.tenure || 'Twelve months'}. Longer leases can be agreed with the landlord.`],
     ['Can I view it?', `Yes. Book a viewing and ${first(a.name)} will confirm a time, usually within a day.`],
-    ['Who looks after repairs?', 'We manage the property for the landlord: report anything through your consultant and we arrange the repair.'],
+    ['Who looks after repairs?', 'We manage the property for the landlord: report anything to us and we arrange the repair.'],
   ] : [
     ['Is the price negotiable?', `Make an offer through ${first(a.name)}, who will put it to the owner in writing.`],
     ['What does buying involve?', 'An accepted offer, a sale agreement drawn up by the lawyers, a deposit (usually 10%), searches and consents, then the balance and the transfer of title.'],
-    ['Can I view it?', `Yes. Book a viewing and ${first(a.name)} will confirm a time, usually within a day. Video viewings are available for buyers abroad.`],
-    ['Can I get a mortgage on it?', l.category === 'land' ? 'Some banks lend against land with a clean freehold title; we can introduce you to lenders.' : 'Yes. We can introduce you to mortgage lenders and help you with what they need.'],
+    ['Can I view it?', `Yes. Book a viewing and ${first(a.name)} will confirm a time, usually within a day. If you are away, we can show you round on a video call.`],
+    ['Can I get a mortgage on it?', l.category === 'land' ? 'Some banks lend against land with a clean title. Ask yours early, and we will give them the documents they need.' : 'Banks lend on finished homes with a clean title. Ask yours early, and we will give them the documents they need.'],
   ];
   return items.map(([q, ans], i) => `<div class="faq-item${i === 0 ? ' is-open' : ''}" data-reveal style="--reveal-delay:${i * 45}ms">
             <button type="button" class="faq-q" data-faq-toggle aria-expanded="${i === 0}" aria-controls="faq-a-${i}" id="faq-q-${i}">
@@ -786,7 +775,7 @@ ${dev ? plansSection(l) + constructionSection(l) : ''}${amen}${pay}${near}
 /* ---------- an agent's page ---------- */
 export function agentPage(a) {
   const mine = listingsOf(a);
-  const wa = waLink(`Hello ${first(a.name)}, I found your profile on the ${BRAND.name} website. `);
+  const wa = waLink(`Hello, I have a question for ${first(a.name)}. `);
   const body = `
   <!-- ============ PROFILE ============ -->
   <section class="agent-hero">
@@ -801,13 +790,11 @@ export function agentPage(a) {
           ${a.bio.map((p) => `<p class="agent-hero-bio">${esc(p)}</p>`).join('\n          ')}
           <dl class="agent-facts">
             <div><dt>Areas</dt><dd>${a.areas.map((k) => LOCATIONS[k].label).join(', ')}</dd></div>
-            <div><dt>Languages</dt><dd>${a.languages.map(esc).join(', ')}</dd></div>
             <div><dt>Listings</dt><dd>${mine.length}</dd></div>
           </dl>
           <div class="agent-hero-actions">
             <a href="${wa}" target="_blank" rel="noopener" class="btn-navy">${ICON.chat}WhatsApp ${esc(first(a.name))}</a>
             <a href="tel:${BRAND.phoneTel}" class="agent-link">${ICON.phone}${BRAND.phone}</a>
-            <a href="mailto:${a.slug.split('-')[0]}@${emailDomain}" class="agent-link">${ICON.mail}${a.slug.split('-')[0]}@${emailDomain}</a>
           </div>
         </div>
       </div>
@@ -863,10 +850,10 @@ function stats() {
           <p class="stat-cap">${cap}</p>
         </a>`;
   return [
-    card('properties.html', 'Properties', PROPERTIES.length, 'Homes, land and offices for sale and to let', ICON.home, 0),
+    card('properties.html', 'Properties', PROPERTIES.length, 'Homes, land and business space for sale and to let', ICON.home, 0),
     card('developments.html', 'Developments', DEVELOPMENTS.length, `${DEVELOPMENTS.reduce((n, l) => n + l.units.reduce((m, u) => m + u.available, 0), 0)} new homes available`, ICON.crane, 1),
     card(`listing-${cheapest.slug}.html`, 'Homes from', `<small>${BRAND.currency}</small>${cheapest.price.num}${cheapest.price.unit}`, esc(`${cheapest.name}, ${locLabel(cheapest)}`), ICON.tag, 2),
-    card('agents.html', 'Locations', Object.keys(LOCATIONS).length, `${AGENTS.length} consultants across ${Object.values(REGIONS).join(' and ').replace('The ', 'the ')}`, ICON.pin, 3, true),
+    card('contact.html#areas', 'Areas', Object.keys(LOCATIONS).length, `From Syokimau to Malili, along Mombasa Road`, ICON.pin, 3, true),
   ].join('\n\n        ');
 }
 
@@ -901,7 +888,7 @@ const syncContacts = (file) => {
   const s = readFileSync(file, 'utf8')
     .replace(/https:\/\/wa\.me\/\d+/g, `https://wa.me/${BRAND.whatsapp}`)
     .replace(/tel:\+\d+/g, `tel:${BRAND.phoneTel}`)
-    .replace(/mailto:[^"?]+/g, `mailto:${BRAND.email}`);
+    ;
   writeFileSync(file, s);
 };
 
@@ -922,10 +909,10 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
     inject(file, 'footer', '\n' + footer() + '\n');
     injectInline(file, 'brand-name', esc(BRAND.name));
     injectInline(file, 'phone', BRAND.phone);
-    injectInline(file, 'email', BRAND.email);
+    
     syncContacts(file);
   }
-  inject('index.html', 'hero-caption', `\n          <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">In the picture</p>
+  inject('index.html', 'hero-caption', `\n          <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">Featured development</p>
           <p class="mt-2 font-display text-[19px] font-bold tracking-[-0.02em] text-white sm:text-[22px]">${esc(hero.name)} <span class="font-light text-white/70">&middot; ${esc(locLabel(hero))}</span></p>\n        `);
   inject('index.html', 'hero-spec', '\n' + spec(bandCells(hero), { variant: 'dark' }) + '\n');
   inject('index.html', 'hero-link', `\n        <a href="listing-${hero.slug}.html" class="rule-link inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-white">View the development <span class="arrow" aria-hidden="true">&#10230;</span></a>\n        `);
@@ -959,6 +946,6 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
 ${urls.map(([p, pr, cf]) => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n')}
 </urlset>
 `);
-  writeFileSync('robots.txt', `User-agent: *\nAllow: /\nDisallow: /scripts/\n\nSitemap: ${abs('sitemap.xml')}\n`);
+  writeFileSync('robots.txt', `User-agent: *\n${BRAND.noindex ? 'Disallow: /' : `Allow: /\nDisallow: /scripts/\n\nSitemap: ${abs('sitemap.xml')}`}\n`);
   console.log(`wrote sitemap.xml (${urls.length} URLs) and robots.txt`);
 }

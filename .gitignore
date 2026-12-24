@@ -12,3 +12,5 @@ temporary screenshots/
 # Logs
 *.log
 npm-debug.log*
+
+.vercel

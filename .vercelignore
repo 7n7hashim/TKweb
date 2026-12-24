@@ -1,0 +1,14 @@
+# The committed pages are the site; nothing is built on Vercel. Rebuild locally, then push.
+node_modules
+.claude
+.agents
+scripts
+brand_assets/stock-source
+*.mjs
+package.json
+package-lock.json
+skills-lock.json
+tailwind.config.js
+CLAUDE.md
+README.md
+.DS_Store
