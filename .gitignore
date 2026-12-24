@@ -14,3 +14,4 @@ temporary screenshots/
 npm-debug.log*
 
 .vercel
+.env*
