@@ -265,6 +265,24 @@ listing, so the site carries exactly that:
   It stops casual copying only; a screenshot or the developer tools still get anything. Do not
   extend it to blocking clicks: links, WhatsApp and forms must keep working.
 
+## The category bar (client's ask, 2026-12-24)
+- He sent another agency's bar (Home · Prime locations · Apartments for sale · Houses for sale ·
+  Apartment for rent · Office spaces). The user chose to **replace** ours, keeping Developments
+  and Contact. Desktop bar is now: **Prime locations ▾ · [CATEGORIES] · Developments ▾ · Contact**.
+- `CATEGORIES` in build-pages.mjs (from `CATEGORY_DEFS`): apartments/houses for sale, to let,
+  offices, land — each a properties.html filter, **written only while stock answers it**,
+  counted as the filter counts (`purposesOf` + `typeKey`). No offices today, so no "Office
+  spaces"; it appears by itself when one is listed. Prime locations (`AREA_ROWS`) = All
+  properties + every area with a listing, two columns past eight rows.
+- **It needs room**: the desktop bar shows from `xl` (1280) — below that the hamburger — at 12px
+  / 0.06em, `gap-6`, `whitespace-nowrap`. **"Book a viewing" is gone from the desktop bar**
+  (the header is capped at 1400px and six links fill it); it stays in the mobile panel and on
+  every listing. Developments' panel opens from its right edge (`.nav-pop--end`): centred, it
+  ran 44px off a 1280 screen. Re-measure if a category or a long area name is added.
+- The mobile Properties branch lists the same CATEGORIES (plus short lets and developments).
+  `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
+  footer only (NAV still drives both).
+
 ## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
 - He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
   of 21 to choose from. **`LOCATIONS` now holds all 21** (Riverside, Kitisuru, Loresho, Gigiri,
@@ -547,7 +565,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep15` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep16` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

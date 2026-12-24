@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep15'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep16'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -333,33 +333,6 @@ const VIEWING = 'contact.html?intent=viewing#enquire';
 const nCount = (fn) => LISTINGS.filter(fn).length;
 const mItem = (href, label, n) =>
   `<li><a href="${href}" class="mnav-item"><span>${esc(label)}</span>${n != null ? `<span class="mnav-n">${n}</span>` : ''}</a></li>`;
-const TERM_SUB = [['short', 'To let \u2014 short term'], ['long', 'To let \u2014 long term']];
-
-/* What sits under Properties, as DATA — [href, label, count]. The mobile branch and the
-   desktop dropdown both render this list, so the two menus cannot offer different things.
-   Every row is counted off LISTINGS, which is what stops either menu advertising a filter that
-   returns nothing: with no rentals there is no "To let" row at all, and the moment a let is
-   added in the dashboard both menus grow one on the next build. */
-function propRows() {
-  const byPurpose = (k) => nCount((l) => purposesOf(l).includes(k));
-  const types = TYPE_FILTERS.filter(([k]) => nCount((l) => typeKey(l) === k));
-  const letN = (t) => nCount((l) => l.purpose === 'rent' && l.term === t);
-  return [
-    ['properties.html', 'All listings', LISTINGS.length],
-    ...(byPurpose('sale') ? [['properties.html?purpose=sale', 'For sale', byPurpose('sale')]] : []),
-    /* Both terms in stock, so the menu is worth splitting; only one, and it says plainly
-       "To let" and links to every let. "To let — long term" when there are no short lets
-       advertises a choice the site cannot offer. */
-    ...(TERM_SUB.filter(([t]) => letN(t)).length > 1
-      ? TERM_SUB.filter(([t]) => letN(t)).map(([t, label]) => [`properties.html?purpose=rent&term=${t}`, label, letN(t)])
-      : byPurpose('rent') ? [['properties.html?purpose=rent', 'To let', byPurpose('rent')]] : []),
-    ...(byPurpose('development') ? [['properties.html?purpose=development', 'New developments', byPurpose('development')]] : []),
-    // Only worth a row when it narrows anything: every listing is an apartment today, so a
-    // row reading "Apartments 14" beside "All listings 14" would be a branch to nowhere.
-    ...(types.length > 1 ? types.map(([k, t]) => [`properties.html?type=${k}`, t, nCount((l) => typeKey(l) === k)]) : []),
-  ];
-}
-const PROP_ROWS = propRows();
 
 /* =====================================================================================
    WHAT A BUYER TYPES (2026-12-20)
@@ -860,8 +833,44 @@ function devRows() {
 const DEV_ROWS = devRows();
 const DEV_FLAT = DEV_ROWS.flatMap(([, rows]) => rows);
 
+/* ---------- the desktop bar names what is on sale (client's ask, 2026-12-24) ----------
+   He sent another agency's bar — Home · Prime locations · Apartments for sale · Houses for
+   sale · Apartment for rent · Office spaces — and the user chose to replace ours with it,
+   keeping Developments and Contact. Every category is a filter on properties.html and is
+   written ONLY while something answers it, counted the way that filter counts (purposesOf +
+   typeKey), so the bar can never open on an empty page: there are no offices today, so there
+   is no "Office spaces" until one is listed, and then it appears by itself. Services moved to
+   the mobile panel and the footer, which still carry NAV. */
+const CATEGORY_DEFS = [
+  ['sale', 'apartment', 'Apartments for sale'],
+  ['sale', 'house', 'Houses for sale'],
+  ['rent', 'apartment', 'Apartments to let'],
+  ['rent', 'house', 'Houses to let'],
+  [null, 'office', 'Office spaces'],
+  [null, 'land', 'Land'],
+];
+const CATEGORIES = CATEGORY_DEFS
+  .map(([purpose, type, label]) => [
+    `properties.html?${purpose ? `purpose=${purpose}&` : ''}type=${type}`, label,
+    nCount((l) => typeKey(l) === type && (!purpose || purposesOf(l).includes(purpose))),
+  ])
+  .filter(([, , n]) => n);
+/* "Prime locations" opens every area that has a listing, after the page that shows them all,
+   in two columns once the list is long enough to need them. */
+const AREA_ROWS = [['properties.html', 'All properties', LISTINGS.length],
+  ...Object.entries(LOCATIONS).filter(([k]) => count(k)).map(([k, a]) => [`properties.html?location=${k}`, a.label, count(k)])];
+
 function mobileGroups() {
-  const props = PROP_ROWS.map(([href, label, n]) => mItem(href, label, n));
+  /* The same categories as the desktop bar (2026-12-24), so the two menus name the stock the
+     same way; the page itself first, short lets and developments after, each only if stocked. */
+  const shortN = nCount((l) => l.purpose === 'rent' && l.term === 'short');
+  const devN = nCount((l) => purposesOf(l).includes('development'));
+  const props = [
+    ['properties.html', 'All listings', LISTINGS.length],
+    ...CATEGORIES,
+    ...(shortN ? [['properties.html?purpose=rent&term=short', 'Short-term lets', shortN]] : []),
+    ...(devN ? [['properties.html?purpose=development', 'New developments', devN]] : []),
+  ].map(([href, label, n]) => mItem(href, label, n));
   // the same rows the desktop panel groups into columns, flat for the accordion
   const devs = DEV_FLAT.map(([href, label, n]) => mItem(href, label, n == null ? undefined : n));
   const areas = Object.entries(LOCATIONS).filter(([k]) => count(k)).map(([k, a]) => mItem(`properties.html?location=${k}`, a.label, count(k)));
@@ -886,13 +895,13 @@ export function header(current, variant = 'light') {
   const link = hero ? 'text-white/80 hover:text-white' : 'text-[#2F5248]';
   // the brand plate is the desktop link home; "Home" stays in the mobile panel and the footer
   /* Properties carries a dropdown on the desktop bar — the client asked for one, pointing at
-     "For sale" and "To let". It is the same PROP_ROWS the mobile branch opens into, so the two
+     "For sale" and "To let". (Retired 2026-12-24 for the category bar — see CATEGORIES.) It was the same rows the mobile branch opened into, so the two
      cannot disagree, and the link itself still goes straight to properties.html for anyone who
      just wants the page. Pure CSS: it opens on hover and on :focus-within, so it works with no
      JavaScript; site.js only adds Escape to close it. The panel is a light one in both header
      variants, because a translucent panel over a photograph is where contrast goes wrong. */
   const deskLink = (href, label, key) =>
-    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link text-[13px] font-medium uppercase tracking-[0.08em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}${(key === 'properties' && PROP_ROWS.length > 1) || (key === 'developments' && DEV_ROWS.length > 1) ? `<span class="nav-caret" aria-hidden="true">${ICON.chev}</span>` : ''}</a>`;
+    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link whitespace-nowrap text-[12px] font-medium uppercase tracking-[0.06em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}${key === 'locations' || (key === 'developments' && DEV_ROWS.length > 1) ? `<span class="nav-caret" aria-hidden="true">${ICON.chev}</span>` : ''}</a>`;
   const popList = (rows) => `<ul>
                   ${rows.map(([h, l, n]) => `<li><a class="nav-pop-item" href="${h}"><span>${esc(l)}</span>${n == null ? '' : `<span class="nav-pop-n">${n}</span>`}</a></li>`).join('\n                  ')}
                 </ul>`;
@@ -900,13 +909,23 @@ export function header(current, variant = 'light') {
      two different questions (which area, or which building) and a single 10-row list makes you
      read all of it to find either. The headings are the only labels in the bar — they earn
      their place by naming what each column is for. */
-  const menus = { properties: [PROP_ROWS.length > 1 && [[null, PROP_ROWS]], false], developments: [DEV_ROWS.length > 1 && DEV_ROWS, true] };
-  const desk = NAV.filter(([, , key]) => key !== 'home').map(([href, label, key]) => {
+  const half = Math.ceil(AREA_ROWS.length / 2);
+  const menus = {
+    locations: [AREA_ROWS.length > 8 ? [[null, AREA_ROWS.slice(0, half)], [null, AREA_ROWS.slice(half)]] : [[null, AREA_ROWS]], AREA_ROWS.length > 8],
+    developments: [DEV_ROWS.length > 1 && DEV_ROWS, true],
+  };
+  const DESK = [
+    ['properties.html', 'Prime locations', 'locations'],
+    ...CATEGORIES.map(([href, label]) => [href, label, null]),
+    ['developments.html', 'Developments', 'developments'],
+    ['contact.html', 'Contact', 'contact'],
+  ];
+  const desk = DESK.map(([href, label, key]) => {
     const [groups, wide] = menus[key] || [];
     if (!groups) return deskLink(href, label, key);
     return `<div class="nav-menu">
             ${deskLink(href, label, key)}
-            <div class="nav-pop${wide ? ' nav-pop--wide' : ''}">
+            <div class="nav-pop${wide ? ' nav-pop--wide' : ''}${key === 'developments' ? ' nav-pop--end' : ''}">
               ${groups.map(([title, rows]) => `<div class="nav-pop-col">
                 ${title ? `<p class="nav-pop-head">${esc(title)}</p>` : ''}
                 ${popList(rows)}
@@ -935,15 +954,16 @@ export function header(current, variant = 'light') {
   return `<header class="${overlay ? `site-header--hero${hero ? ' site-header--dark' : ''} relative z-40` : 'relative z-40 border-b border-line bg-white'}">
       <div class="mx-auto flex h-24 max-w-[1400px] items-center justify-between px-6 lg:px-10">
         <a href="index.html" class="brand-plate" aria-label="${esc(BRAND.name)} — home">${lockup()}</a>
-        <nav class="hidden items-center gap-8 lg:flex xl:gap-10" aria-label="Primary">
+        <nav class="hidden items-center gap-6 xl:flex 2xl:gap-8" aria-label="Primary">
           ${desk}
         </nav>
-        <a href="${VIEWING}" class="${hero ? 'btn-gold' : 'btn-navy'} hidden xl:inline-flex">${ICON.calendar}Book a viewing</a>
-        <button id="nav-toggle" aria-expanded="false" aria-controls="nav-panel" class="inline-flex h-11 w-11 items-center justify-center ${hero ? 'text-white' : 'text-forest'} lg:hidden" aria-label="Open menu">
+        ${/* No "Book a viewing" button on the desktop bar since the category bar (2026-12-24): the
+             six links fill the 1400px header, and every listing and the mobile panel carry it. */''}
+        <button id="nav-toggle" aria-expanded="false" aria-controls="nav-panel" class="inline-flex h-11 w-11 items-center justify-center ${hero ? 'text-white' : 'text-forest'} xl:hidden" aria-label="Open menu">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
       </div>
-      <div id="nav-panel" class="hidden ${hero ? 'border-t border-white/10 bg-deep/95' : 'border-t border-line bg-white'} px-6 pb-8 pt-4 lg:hidden">
+      <div id="nav-panel" class="hidden ${hero ? 'border-t border-white/10 bg-deep/95' : 'border-t border-line bg-white'} px-6 pb-8 pt-4 xl:hidden">
         <nav class="mnav${hero ? ' mnav--dark' : ''}" aria-label="Mobile">
           ${mob}
           <a href="${VIEWING}" class="${hero ? 'btn-gold' : 'btn-navy'} mt-4 w-fit">${ICON.calendar}Book a viewing</a>

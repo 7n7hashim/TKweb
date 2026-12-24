@@ -866,3 +866,10 @@ picture { display: contents; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 img { -webkit-user-drag: none; }
+
+/* The last dropdown on the bar (Developments, since the category bar of 2026-12-24) sits close
+   to the right edge, so it opens from its link's right edge instead of centred under it — a
+   centred 468px panel ran 44px off a 1280px screen. */
+.nav-pop.nav-pop--end { left: auto; right: -12px; transform: translate(0, 6px); }
+.nav-menu:hover .nav-pop.nav-pop--end, .nav-menu:focus-within .nav-pop.nav-pop--end { transform: translate(0, 0); }
+@media (prefers-reduced-motion: reduce) { .nav-pop.nav-pop--end { transform: translate(0, 0); } }
