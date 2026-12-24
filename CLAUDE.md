@@ -265,6 +265,14 @@ listing, so the site carries exactly that:
   It stops casual copying only; a screenshot or the developer tools still get anything. Do not
   extend it to blocking clicks: links, WhatsApp and forms must keep working.
 
+## "Also available" on the card (client's ask, 2026-12-24)
+- Under a card's type · area line: **"Also available: 1, 2, 3 & 4 bedrooms"** (`.dev-also`,
+  `alsoLine()` in build-pages.mjs). The dashboard's **Also available** box (`alsoAvailable`,
+  `cleanAlso()`: one line, ≤60 chars, a pasted "Also available:" stripped) wins; blank, it is
+  written from the unit table's names (`bedSizesOf()`: "Studio", "1bedoom", "4beds plus dsq"…)
+  **only when two or more sizes are there**. A listing with neither shows no line — Mara Forest
+  Residences, the one he pointed at, has no unit table, so its line is his to type.
+
 ## The category bar (client's ask, 2026-12-24)
 - He sent another agency's bar (Home · Prime locations · Apartments for sale · Houses for sale ·
   Apartment for rent · Office spaces). The user chose to **replace** ours, keeping Developments
@@ -574,7 +582,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep17` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep18` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

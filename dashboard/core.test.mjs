@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { cleanAlso, cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -464,6 +464,24 @@ ok('the misconfiguration message does not name env vars to the client',
       && furnishOf({ purpose: 'rent', intro: 'furnished or unfurnished' }) === null && furnishOf({ purpose: 'rent', intro: 'semi-furnished' }) === null
       && furnishOf({ purpose: 'rent', intro: 'x', furnished: 'Unfurnished' }) === 'unfurnished');
   }
+}
+
+/* ---------- "Also available" on the card (2026-12-24) ---------- */
+{
+  console.log('\nalso available');
+  ok('kept in his words, label taken off', cleanAlso('Also available: 1, 2, 3 & 4 bedrooms.') === '1, 2, 3 & 4 bedrooms' && cleanAlso('  ') === '');
+  await throws('too long is refused, not cut', () => cleanAlso('x'.repeat(61)), /under 60/);
+  ok('editable, cleaned, sent to the form, taken on create', EDITABLE.includes('alsoAvailable') && OWNED_BY_APPLY.includes('alsoAvailable')
+    && applyEdit({ kind: 'property' }, { alsoAvailable: 'Studio & 1 bedroom' }).alsoAvailable === 'Studio & 1 bedroom'
+    && editorFields({ kind: 'property' }).alsoAvailable === ''
+    && buildListing({ ...base, alsoAvailable: '3 & 4 bedrooms' }, []).alsoAvailable === '3 & 4 bedrooms');
+  const gen = readFileSync(new URL('../scripts/build-pages.mjs', import.meta.url), 'utf8');
+  const fn = (h) => { const i = gen.indexOf(h); return gen.slice(i, gen.indexOf('\n}', i) + 2).replace(/^export /, ''); };
+  const { alsoLine } = new Function(`${fn('export function bedSizesOf(')}\n${fn('export function alsoLine(')}\nreturn { alsoLine };`)();
+  ok('his words win', alsoLine({ alsoAvailable: '1, 2, 3 & 4 bedrooms', units: [{ name: '1 bed' }, { name: '2 bed' }] }) === '1, 2, 3 & 4 bedrooms');
+  ok('otherwise from the unit table, in his spellings', alsoLine({ units: [{ name: '1bedoom' }, { name: '2 Bedroom (Master Ensuite)' }, { name: '2 bedroom + DSQ' }] }) === '1 & 2 bedrooms'
+    && alsoLine({ units: [{ name: 'Studio' }, { name: '1 bedroom' }, { name: '4beds plus dsq' }] }) === 'Studio, 1 & 4 bedrooms');
+  ok('one size, or none, writes nothing', alsoLine({ units: [{ name: '4 bedrooms villas' }] }) === '' && alsoLine({}) === '');
 }
 
 /* ---------- visitor counts (2026-12-24) ---------- */

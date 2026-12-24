@@ -186,6 +186,12 @@
       </section>
 
       <section class="card">
+        <h3>Also available</h3>
+        <p class="hint">A line on the property&rsquo;s card, under the type and area: &ldquo;Also available: &hellip;&rdquo;. Type only what comes after the colon. Leave it blank and we write it from the unit types, when there are two or more sizes.</p>
+        <input data-f="alsoAvailable" value="${esc(l.alsoAvailable || '')}" maxlength="60" placeholder="1, 2, 3 &amp; 4 bedrooms" />
+      </section>
+
+      <section class="card">
         <h3>Description</h3>
         <p class="hint">Paste the full write-up. The first line is the summary shown on the card and in Google; every line after it becomes a paragraph on the property's page.</p>
         <textarea data-f="intro" rows="12">${esc([l.intro, ...(l.about || [])].filter(Boolean).join('\n\n'))}</textarea>
@@ -464,6 +470,10 @@ ${l.units ? `
         <label class="field" style="margin-top:14px"><span>Headline <em class="opt">optional</em></span>
           <input data-n="title" maxlength="110" placeholder="Syokimau studio, 1, 2, 3 and 4 bedroom apartments for sale" />
           <small>The big heading on the property&rsquo;s page and the first words of its Google result. Leave it blank and we write one from the bedrooms, type and area.</small>
+        </label>
+        <label class="field" style="margin-top:14px"><span>Also available <em class="opt">optional</em></span>
+          <input data-n="alsoAvailable" maxlength="60" placeholder="1, 2, 3 &amp; 4 bedrooms" />
+          <small>Shows on the card as &ldquo;Also available: &hellip;&rdquo;. Type only what comes after the colon.</small>
         </label>
         <label class="field" style="margin-top:14px"><span>Street address</span>
           <input data-n="address" placeholder="Mandera Road, Kileleshwa, Nairobi" />

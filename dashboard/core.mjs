@@ -22,8 +22,20 @@ const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
 // `amenities` and `units` are owned by applyEdit (cleaned, and routed to the field the
 // generator reads), like `intro` and `price`; the servers copy only the rest straight across.
-export const EDITABLE = ['status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished'];
-export const OWNED_BY_APPLY = ['position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished'];
+export const EDITABLE = ['status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable'];
+export const OWNED_BY_APPLY = ['position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable'];
+
+/* "Also available: 1, 2, 3 & 4 bedrooms" on the card (client's ask, 2026-12-24). He types the
+   part after the colon, in his words; one line, and the label is ours, so a pasted
+   "Also available:" is taken off rather than printed twice. Refused past 60 characters: the
+   card is narrow, and a sentence there would push the name down. */
+export const ALSO_MAX = 60;
+export function cleanAlso(v) {
+  const t = String(v ?? '').replace(/\s+/g, ' ').trim().replace(/^also\s+available\s*[:\-–—]?\s*/i, '').replace(/\.$/, '').trim();
+  if (!/[a-z0-9]/i.test(t)) return '';
+  if (t.length > ALSO_MAX) throw new Error(`Keep "Also available" under ${ALSO_MAX} characters — it is ${t.length}.`);
+  return t;
+}
 
 /* Ready or off plan (a sale), furnished or not (a let) — client's ask, 2026-12-24, for the menu
    bar's dropdowns. Blank means "not said": the website then reads his status line or write-up
@@ -253,6 +265,7 @@ export const editorFields = (l) => ({
   // a development is always on the Developments page; a property is there only when ticked
   inDevelopments: l.kind === 'development' ? null : !!l.inDevelopments,
   stage: l.stage || null,
+  alsoAvailable: l.alsoAvailable || '',
   furnished: /^(un)?furnished$/i.test(String(l.furnished || '')) ? (l.furnished.toLowerCase() === 'furnished' ? 'Furnished' : 'Unfurnished') : '',
 });
 
@@ -270,6 +283,7 @@ export function overrideFields(listing, patch) {
   if (patch.units !== undefined && listing.kind !== 'development') out.units = cleanUnits(patch.units, listing.purpose);
   if (patch.inDevelopments !== undefined && listing.kind !== 'development') out.inDevelopments = patch.inDevelopments === true;
   if (patch.stage !== undefined) out.stage = cleanStage(patch.stage);
+  if (patch.alsoAvailable !== undefined) out.alsoAvailable = cleanAlso(patch.alsoAvailable);
   if (patch.furnished !== undefined) out.furnished = cleanFurnished(patch.furnished);
   if (patch.location !== undefined) {
     out.location = cleanLocation(patch.location);
@@ -354,6 +368,7 @@ export function buildListing(form, existingSlugs) {
     ref: String(form.ref || '').trim().toUpperCase() || `EP-${String(Date.now()).slice(-5)}`,
     ...(cleanTitle(form.title) ? { title: cleanTitle(form.title) } : {}),
     ...(purpose === 'sale' && cleanStage(form.stage) ? { stage: cleanStage(form.stage) } : {}),
+    ...(cleanAlso(form.alsoAvailable) ? { alsoAvailable: cleanAlso(form.alsoAvailable) } : {}),
     ...(purpose === 'rent' && cleanFurnished(form.furnished) ? { furnished: cleanFurnished(form.furnished) } : {}),
     intro,
     // the listing page sets the second part in heavy weight, so it needs two

@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep17'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep18'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1108,7 +1108,31 @@ export function projCard(l) {
    and its own WhatsApp button (the client asked for one on every property, 2026-12-05).
    The card is an <article>, not one big <a>: a link cannot be nested inside a link, so the
    title carries a stretched link that covers the card and the WhatsApp button sits above it. */
+/* The "Also available" line on a card (client's ask, 2026-12-24: "Also available: 1, 2, 3 & 4
+   bedrooms … depending on the development"). His own words from the dashboard box win. Left
+   blank, it is written from the listing's unit table, but only when that table holds two or
+   more bedroom sizes — one size is already the card's own bedroom figure. Nothing is written
+   for a listing with neither: a line that guessed would be a claim about stock. */
+export function bedSizesOf(l) {
+  const set = new Set();
+  for (const u of l.units || []) {
+    const n = String(u.name || '');
+    if (/studio/i.test(n)) set.add(0);
+    const m = n.match(/(\d+)\s*-?\s*(?:b(?:e?d|r)\b|bed|bedr)/i) || n.match(/^\s*(\d+)\s*$/);
+    if (m) set.add(Number(m[1]));
+  }
+  return [...set].sort((a, b) => a - b);
+}
+export function alsoLine(l) {
+  if (l.alsoAvailable) return l.alsoAvailable;
+  const sizes = bedSizesOf(l);
+  if (sizes.length < 2) return '';
+  const words = sizes.map((n) => (n === 0 ? 'Studio' : String(n)));
+  return `${words.slice(0, -1).join(', ')} & ${words.at(-1)} bedrooms`;
+}
+
 export function propCard(l, i = 0, { reveal = true } = {}) {
+  const also = alsoLine(l);
   const im = img(l, l.images.cover);
   const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
   return `<article class="dev-card" data-dev-card data-purpose="${purposesOf(l).join(' ')}"${l.purpose === 'rent' && l.term ? ` data-term="${l.term}"` : ''}${stageOf(l) ? ` data-stage="${stageOf(l)}"` : ''}${furnishOf(l) ? ` data-furnish="${furnishOf(l)}"` : ''} data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
@@ -1121,6 +1145,7 @@ export function propCard(l, i = 0, { reveal = true } = {}) {
               <span class="dev-status"><i aria-hidden="true"></i>${esc(l.type)} &middot; ${esc(locLabel(l))}</span>
               <span class="dev-open" aria-hidden="true">${ICON.arrowUp}</span>
             </div>
+            ${also ? `<p class="dev-also">Also available: <b>${esc(also)}</b></p>` : ''}
             <h3 class="dev-name"><a class="dev-link" href="listing-${l.slug}.html" aria-label="${esc(l.name)}, ${esc(l.type)} in ${esc(locLabel(l))} — ${esc(l.price.label)}. View the ${ctaWord(l)}.">${esc(l.name)}</a></h3>
             <p class="dev-loc">${ICON.pin}${esc(l.address)}</p>
             <div class="dev-divider" aria-hidden="true"></div>
