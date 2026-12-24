@@ -158,7 +158,7 @@
             <label class="check"><input type="checkbox" data-f="featured" ${l.featured ? 'checked' : ''} /> Show this among the featured properties</label>
           </div>
         </div>
-        <div class="grid two" style="margin-top:14px">
+        <div class="grid three" style="margin-top:14px">
           <label class="field"><span>Where it is</span>
             <select data-f="location">${((data.options || {}).locations || []).map((k) => `<option value="${k}"${k === l.location ? ' selected' : ''}>${esc(LOC_LABEL(k))}</option>`).join('')}</select>
             <small>The area it is filed under on the website and in the search.</small>
@@ -167,6 +167,15 @@
             <label class="check"><input type="checkbox" data-f="inDevelopments" ${l.inDevelopments ? 'checked' : ''} /> Show this under Developments too</label>
             <small>For a new building or project. It stays under Properties as well.</small>
           </div>`}
+          ${l.purpose === 'rent'
+            ? `<label class="field"><span>Furnishing</span>
+            <select data-f="furnished">${[['', 'Not set'], ['furnished', 'Furnished'], ['unfurnished', 'Unfurnished']].map(([v, t]) => `<option value="${v}"${(l.furnished || '').toLowerCase() === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+            <small>The website menu&rsquo;s Furnished or Unfurnished. Not set: we go by the write-up.</small>
+          </label>`
+            : `<label class="field"><span>Ready or off plan</span>
+            <select data-f="stage">${[['', 'Not set'], ['ready', 'Ready'], ['offplan', 'Off plan']].map(([v, t]) => `<option value="${v}"${(l.stage || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+            <small>The website menu&rsquo;s Ready or Off plan. Not set: we go by the status.</small>
+          </label>`}
         </div>
       </section>
 
@@ -440,6 +449,14 @@ ${l.units ? `
             <select data-n="term"><option value="long">Long term</option><option value="short">Short term (BnB)</option></select>
             <small>Short-term lets filter separately on the website.</small>
           </label>
+          <label class="field" data-stage-field><span>Ready or off plan</span>
+            <select data-n="stage"><option value="">Not set</option><option value="ready">Ready</option><option value="offplan">Off plan</option></select>
+            <small>Sorts it under the website menu&rsquo;s Ready or Off plan.</small>
+          </label>
+          <label class="field" data-furnish-field hidden><span>Furnishing</span>
+            <select data-n="furnished"><option value="">Not set</option><option value="furnished">Furnished</option><option value="unfurnished">Unfurnished</option></select>
+            <small>Sorts it under the website menu&rsquo;s Furnished or Unfurnished.</small>
+          </label>
           <label class="field"><span>One home, or a whole development</span>
             <select data-n="kind"><option value="property">A single property</option><option value="development">A development</option></select>
           </label>
@@ -512,7 +529,12 @@ ${l.units ? `
     const purposeSel = pane.querySelector('[data-purpose-select]');
     const termField = pane.querySelector('[data-term-field]');
     if (purposeSel && termField) {
-      const sync = () => { termField.hidden = purposeSel.value !== 'rent'; };
+      const stageField = pane.querySelector('[data-stage-field]');
+      const furnishField = pane.querySelector('[data-furnish-field]');
+      const sync = () => {
+        const rent = purposeSel.value === 'rent';
+        termField.hidden = !rent; furnishField.hidden = !rent; stageField.hidden = rent;
+      };
       purposeSel.addEventListener('change', sync);
       sync();
     }

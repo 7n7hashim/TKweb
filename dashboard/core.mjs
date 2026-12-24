@@ -22,8 +22,24 @@ const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
 // `amenities` and `units` are owned by applyEdit (cleaned, and routed to the field the
 // generator reads), like `intro` and `price`; the servers copy only the rest straight across.
-export const EDITABLE = ['status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments'];
-export const OWNED_BY_APPLY = ['position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments'];
+export const EDITABLE = ['status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished'];
+export const OWNED_BY_APPLY = ['position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished'];
+
+/* Ready or off plan (a sale), furnished or not (a let) — client's ask, 2026-12-24, for the menu
+   bar's dropdowns. Blank means "not said": the website then reads his status line or write-up
+   (stageOf / furnishOf in build-pages.mjs). Anything else typed is refused, not guessed at. */
+export function cleanStage(v) {
+  const t = String(v ?? '').trim().toLowerCase().replace(/[\s-]/g, '');
+  if (!t) return null;
+  if (t === 'ready' || t === 'offplan') return t;
+  throw new Error('Choose Ready or Off plan.');
+}
+export function cleanFurnished(v) {
+  const t = String(v ?? '').trim().toLowerCase();
+  if (!t) return '';
+  if (t === 'furnished' || t === 'unfurnished') return t === 'furnished' ? 'Furnished' : 'Unfurnished';
+  throw new Error('Choose Furnished or Unfurnished.');
+}
 
 // The note that rides along in content.json, so whoever opens the file knows what it is and
 // who writes it. It lives here because both runtimes have to write the same one: the Node
@@ -236,6 +252,8 @@ export const editorFields = (l) => ({
   units: l.kind === 'development' ? null : (l.units || []),
   // a development is always on the Developments page; a property is there only when ticked
   inDevelopments: l.kind === 'development' ? null : !!l.inDevelopments,
+  stage: l.stage || null,
+  furnished: /^(un)?furnished$/i.test(String(l.furnished || '')) ? (l.furnished.toLowerCase() === 'furnished' ? 'Furnished' : 'Unfurnished') : '',
 });
 
 /* The fields an edit writes, cleaned, for the overrides layer (a hand-authored listing).
@@ -251,6 +269,8 @@ export function overrideFields(listing, patch) {
   if (patch.amenities !== undefined) out[amenityField(listing)] = cleanAmenities(patch.amenities);
   if (patch.units !== undefined && listing.kind !== 'development') out.units = cleanUnits(patch.units, listing.purpose);
   if (patch.inDevelopments !== undefined && listing.kind !== 'development') out.inDevelopments = patch.inDevelopments === true;
+  if (patch.stage !== undefined) out.stage = cleanStage(patch.stage);
+  if (patch.furnished !== undefined) out.furnished = cleanFurnished(patch.furnished);
   if (patch.location !== undefined) {
     out.location = cleanLocation(patch.location);
     // the welcome heading buildListing wrote ("… in Westlands.") follows the area; one the
@@ -333,6 +353,8 @@ export function buildListing(form, existingSlugs) {
     featured: !!form.featured,
     ref: String(form.ref || '').trim().toUpperCase() || `EP-${String(Date.now()).slice(-5)}`,
     ...(cleanTitle(form.title) ? { title: cleanTitle(form.title) } : {}),
+    ...(purpose === 'sale' && cleanStage(form.stage) ? { stage: cleanStage(form.stage) } : {}),
+    ...(purpose === 'rent' && cleanFurnished(form.furnished) ? { furnished: cleanFurnished(form.furnished) } : {}),
     intro,
     // the listing page sets the second part in heavy weight, so it needs two
     headline: [name.split(/[,—–-]/)[0].trim() || name, `in ${location.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}.`],

@@ -279,6 +279,15 @@ listing, so the site carries exactly that:
   (the header is capped at 1400px and six links fill it); it stays in the mobile panel and on
   every listing. Developments' panel opens from its right edge (`.nav-pop--end`): centred, it
   ran 44px off a 1280 screen. Re-measure if a category or a long area name is added.
+- **Sub-dropdowns (client's ask, same day):** a sale category opens **Ready / Off plan**, a let
+  **Furnished / Unfurnished** (`SPLITS`), headed by "All …", each row only while stocked. They
+  link with `&stage=ready|offplan` / `&furnish=furnished|unfurnished`; site.js filters on
+  `data-stage` / `data-furnish` (no on-page control — shown in the count line, cleared by
+  "Clear filters" and by choosing another purpose). `stageOf()` / `furnishOf()` decide: the
+  dashboard's **"Ready or off plan"** (`stage`) and **"Furnishing"** (`furnished`) boxes win;
+  otherwise his status line / completion date (off plan tested first), or his write-up when it
+  names exactly one of furnished/unfurnished. A listing saying neither ("For sale") is in no
+  sub-row but still under the parent. 1280px clearance is down to **36px** with the carets.
 - The mobile Properties branch lists the same CATEGORIES (plus short lets and developments).
   `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
   footer only (NAV still drives both).
@@ -565,7 +574,7 @@ listing, so the site carries exactly that:
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep16` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep17` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -430,6 +430,40 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('both are editable and cleaned', ['location', 'inDevelopments'].every((f) => EDITABLE.includes(f) && OWNED_BY_APPLY.includes(f)));
   const site = readFileSync(new URL('../scripts/site-data.mjs', import.meta.url), 'utf8');
   ok('the site carries them', /ruaka: \{/.test(site) && /thigiri: \{/.test(site) && /SHOWCASE = LISTINGS\.filter\(\(l\) => l\.kind === 'development' \|\| l\.inDevelopments\)/.test(site));
+}
+
+/* ---------- ready / off plan, furnished / unfurnished (2026-12-24) ---------- */
+{
+  console.log('\nstage and furnishing');
+  ok('stage: blank is not set; the two choices are kept', cleanStage('') === null && cleanStage('Off-plan') === 'offplan' && cleanStage('ready') === 'ready');
+  await throws('stage: anything else is refused', () => cleanStage('soon'), /Ready or Off plan/);
+  ok('furnishing: blank, or one of the two', cleanFurnished('') === '' && cleanFurnished('furnished') === 'Furnished' && cleanFurnished('Unfurnished') === 'Unfurnished');
+  await throws('furnishing: anything else is refused', () => cleanFurnished('semi'), /Furnished or Unfurnished/);
+  ok('an edit sets and clears them', applyEdit({ kind: 'property' }, { stage: 'offplan' }).stage === 'offplan'
+    && applyEdit({ kind: 'property', stage: 'ready' }, { stage: '' }).stage === null
+    && applyEdit({ kind: 'property' }, { furnished: 'furnished' }).furnished === 'Furnished');
+  ok('both are editable and cleaned', ['stage', 'furnished'].every((f) => EDITABLE.includes(f) && OWNED_BY_APPLY.includes(f)));
+  ok('the form is sent them', editorFields({ kind: 'property', stage: 'ready', furnished: 'Unfurnished' }).stage === 'ready'
+    && editorFields({ kind: 'property', furnished: 'Unfurnished' }).furnished === 'Unfurnished' && editorFields({ kind: 'property' }).furnished === '');
+  const sale = buildListing({ ...base, stage: 'offplan', furnished: 'furnished' }, []);
+  const let_ = buildListing({ ...base, purpose: 'rent', priceNum: '90', priceUnit: 'K', stage: 'ready', furnished: 'furnished' }, []);
+  ok('a new sale takes a stage and no furnishing; a new let the reverse', sale.stage === 'offplan' && !sale.furnished && let_.furnished === 'Furnished' && !let_.stage);
+  // read out of build-pages.mjs as text: importing it would run the whole build
+  const gen = readFileSync(new URL('../scripts/build-pages.mjs', import.meta.url), 'utf8');
+  const src = ['const STAGE_RE = ', 'export function stageOf(', 'export function furnishOf(']
+    .map((head) => { const i = gen.indexOf(head); return i < 0 ? '' : gen.slice(i, gen.indexOf('\n}', i) + 2 || undefined).replace(/^export /, ''); });
+  const STAGE_LINE = gen.slice(gen.indexOf('const STAGE_RE = '), gen.indexOf('\n', gen.indexOf('const STAGE_RE = ')));
+  const { stageOf, furnishOf } = new Function(`${STAGE_LINE}\n${src[1]}\n${src[2]}\nreturn { stageOf, furnishOf };`)();
+  ok('the generator still has both', !!src[1] && !!src[2]);
+  {
+    ok('the site reads his status when the box is not set', stageOf({ purpose: 'sale', status: '0ff-plan' }) === 'offplan'
+      && stageOf({ purpose: 'sale', status: 'New & ready' }) === 'ready' && stageOf({ purpose: 'sale', status: 'For sale' }) === null
+      && stageOf({ purpose: 'sale', status: 'For sale', year: 'Completing December 2026' }) === 'offplan');
+    ok('the box wins over the status', stageOf({ purpose: 'sale', status: 'Ready', stage: 'offplan' }) === 'offplan');
+    ok('furnishing from the write-up only when it names one', furnishOf({ purpose: 'rent', intro: 'Fully Furnished 2 beds' }) === 'furnished'
+      && furnishOf({ purpose: 'rent', intro: 'furnished or unfurnished' }) === null && furnishOf({ purpose: 'rent', intro: 'semi-furnished' }) === null
+      && furnishOf({ purpose: 'rent', intro: 'x', furnished: 'Unfurnished' }) === 'unfurnished');
+  }
 }
 
 /* ---------- visitor counts (2026-12-24) ---------- */

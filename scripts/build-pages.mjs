@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep16'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep17'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -368,6 +368,34 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const SMALL_WORDS = new Set(['for', 'in', 'and', 'to', 'a', 'an', 'of', 'the']);
 const titleCase = (s) => s.split(' ').map((w, i) => (i && SMALL_WORDS.has(w) ? w : cap(w))).join(' ');
 const isFurnished = (l) => /^(fully\s+)?furnished/i.test(String(l.furnished || ''));
+
+/* Ready to move into, or off plan (client's ask, 2026-12-24: a dropdown under "Apartments for
+   sale" and "Houses for sale"). The dashboard's "Ready or off plan" box sets `stage`; until he
+   sets it, his own status line says it ("Offplan", "0ff-plan", "Ready to occupy", "New &
+   ready"), and a hand-authored listing's completion date does ("Completing December 2026").
+   Off plan is tested first: "ready by 2027" is a building that is not ready. A listing whose
+   words say neither ("For sale") is in NEITHER row — it still shows under the parent link. */
+const STAGE_RE = { offplan: /\b[o0]ff[\s-]?plan\b|\bcompleting\b|under construction|ready by\b/i, ready: /\bready\b|\boccupy\b|\bcompleted\b|move[\s-]?in/i };
+export function stageOf(l) {
+  if (l.stage === 'ready' || l.stage === 'offplan') return l.stage;
+  if (l.purpose !== 'sale') return null;
+  const t = [l.status, l.year, l.completion].filter(Boolean).join(' ');
+  return STAGE_RE.offplan.test(t) ? 'offplan' : STAGE_RE.ready.test(t) ? 'ready' : null;
+}
+/* Furnished or not, for a let (client's ask, same day). The dashboard's "Furnishing" box writes
+   `furnished` ("Furnished" / "Unfurnished", the field the hand-authored listings already
+   carry); until then his own write-up says it, but only when it names ONE of the two —
+   "furnished or unfurnished options" and "semi-furnished" decide nothing. */
+export function furnishOf(l) {
+  const f = String(l.furnished || '');
+  if (/\bunfurnished\b/i.test(f)) return 'unfurnished';
+  if (/\bfurnished\b/i.test(f)) return 'furnished';
+  if (l.purpose !== 'rent') return null;
+  const t = [l.title, l.intro, ...(l.about || [])].filter(Boolean).join(' ');
+  if (/semi[\s-]?furnished/i.test(t)) return null;
+  const un = /\bunfurnished\b/i.test(t), yes = /\bfurnished\b/i.test(t);
+  return un && !yes ? 'unfurnished' : yes && !un ? 'furnished' : null;
+}
 export function searchPhrase(l) {
   const beds = bedPhrase(bedsOf(l));
   // "2 and 3 bedroom apartment" is one flat with two bedroom counts; more than one count means
@@ -849,11 +877,21 @@ const CATEGORY_DEFS = [
   [null, 'office', 'Office spaces'],
   [null, 'land', 'Land'],
 ];
+/* Each category may open a short dropdown (client's ask, same day): a sale splits into ready /
+   off plan, a let into furnished / unfurnished. A row is written only while stock answers it,
+   and the category's own page heads the list, so a listing that says neither is never lost. */
+const SPLITS = {
+  sale: ['stage', stageOf, [['ready', 'Ready'], ['offplan', 'Off plan']]],
+  rent: ['furnish', furnishOf, [['furnished', 'Furnished'], ['unfurnished', 'Unfurnished']]],
+};
 const CATEGORIES = CATEGORY_DEFS
-  .map(([purpose, type, label]) => [
-    `properties.html?${purpose ? `purpose=${purpose}&` : ''}type=${type}`, label,
-    nCount((l) => typeKey(l) === type && (!purpose || purposesOf(l).includes(purpose))),
-  ])
+  .map(([purpose, type, label]) => {
+    const href = `properties.html?${purpose ? `purpose=${purpose}&` : ''}type=${type}`;
+    const inCat = (l) => typeKey(l) === type && (!purpose || purposesOf(l).includes(purpose));
+    const split = SPLITS[purpose];
+    const subs = split ? split[2].map(([v, t]) => [`${href}&${split[0]}=${v}`, t, nCount((l) => inCat(l) && split[1](l) === v)]).filter(([, , n]) => n) : [];
+    return [href, label, nCount(inCat), subs.length ? [[href, `All ${label.toLowerCase()}`, nCount(inCat)], ...subs] : []];
+  })
   .filter(([, , n]) => n);
 /* "Prime locations" opens every area that has a listing, after the page that shows them all,
    in two columns once the list is long enough to need them. */
@@ -867,7 +905,7 @@ function mobileGroups() {
   const devN = nCount((l) => purposesOf(l).includes('development'));
   const props = [
     ['properties.html', 'All listings', LISTINGS.length],
-    ...CATEGORIES,
+    ...CATEGORIES.flatMap(([href, label, n, subs]) => [[href, label, n], ...subs.slice(1).map(([h, t, m]) => [h, `${label} \u2014 ${t.toLowerCase()}`, m])]),
     ...(shortN ? [['properties.html?purpose=rent&term=short', 'Short-term lets', shortN]] : []),
     ...(devN ? [['properties.html?purpose=development', 'New developments', devN]] : []),
   ].map(([href, label, n]) => mItem(href, label, n));
@@ -901,7 +939,7 @@ export function header(current, variant = 'light') {
      JavaScript; site.js only adds Escape to close it. The panel is a light one in both header
      variants, because a translucent panel over a photograph is where contrast goes wrong. */
   const deskLink = (href, label, key) =>
-    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link whitespace-nowrap text-[12px] font-medium uppercase tracking-[0.06em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}${key === 'locations' || (key === 'developments' && DEV_ROWS.length > 1) ? `<span class="nav-caret" aria-hidden="true">${ICON.chev}</span>` : ''}</a>`;
+    `<a href="${href}"${key === current ? ' aria-current="page"' : ''} class="nav-link whitespace-nowrap text-[12px] font-medium uppercase tracking-[0.06em] ${key === current ? (hero ? 'text-white' : 'text-forest') : link}">${label}${key === 'locations' || (key === 'developments' && DEV_ROWS.length > 1) || (/^cat/.test(key || '') && CATEGORIES[key.slice(3)][3].length) ? `<span class="nav-caret" aria-hidden="true">${ICON.chev}</span>` : ''}</a>`;
   const popList = (rows) => `<ul>
                   ${rows.map(([h, l, n]) => `<li><a class="nav-pop-item" href="${h}"><span>${esc(l)}</span>${n == null ? '' : `<span class="nav-pop-n">${n}</span>`}</a></li>`).join('\n                  ')}
                 </ul>`;
@@ -916,10 +954,11 @@ export function header(current, variant = 'light') {
   };
   const DESK = [
     ['properties.html', 'Prime locations', 'locations'],
-    ...CATEGORIES.map(([href, label]) => [href, label, null]),
+    ...CATEGORIES.map(([href, label, , subs], i) => [href, label, `cat${i}`, subs]),
     ['developments.html', 'Developments', 'developments'],
     ['contact.html', 'Contact', 'contact'],
   ];
+  DESK.forEach(([, , key, subs]) => { if (subs && subs.length) menus[key] = [[[null, subs]], false]; });
   const desk = DESK.map(([href, label, key]) => {
     const [groups, wide] = menus[key] || [];
     if (!groups) return deskLink(href, label, key);
@@ -1072,7 +1111,7 @@ export function projCard(l) {
 export function propCard(l, i = 0, { reveal = true } = {}) {
   const im = img(l, l.images.cover);
   const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
-  return `<article class="dev-card" data-dev-card data-purpose="${purposesOf(l).join(' ')}"${l.purpose === 'rent' && l.term ? ` data-term="${l.term}"` : ''} data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
+  return `<article class="dev-card" data-dev-card data-purpose="${purposesOf(l).join(' ')}"${l.purpose === 'rent' && l.term ? ` data-term="${l.term}"` : ''}${stageOf(l) ? ` data-stage="${stageOf(l)}"` : ''}${furnishOf(l) ? ` data-furnish="${furnishOf(l)}"` : ''} data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
           <div class="dev-media">
             <img class="dev-img" src="${src(im, 640)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
             <span class="card-badge" data-tone="${tone(l)}">${esc(l.status)}</span>

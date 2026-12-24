@@ -783,7 +783,12 @@
     const countEl = document.querySelector('[data-results-count]');
     const emptyEl = document.querySelector('[data-results-empty]');
     const clearBtns = document.querySelectorAll('[data-results-clear]');
-    const state = { purpose: 'all', term: 'all', location: 'all', type: 'all', beds: '0', budget: 'all' };
+    const state = { purpose: 'all', term: 'all', stage: 'all', furnish: 'all', location: 'all', type: 'all', beds: '0', budget: 'all' };
+    /* Ready / off plan (a sale) and furnished / unfurnished (a let) come from the menu bar's
+       dropdowns (2026-12-24) and have no control on the page: they arrive in the URL, show in
+       the count line, and go with "Clear filters". Each belongs to one purpose, and choosing
+       another purpose drops it — like the term row, a filter nobody can see must not linger. */
+    const EXTRA = { stage: { ready: 'ready to move into', offplan: 'off-plan' }, furnish: { furnished: 'furnished', unfurnished: 'unfurnished' } };
     const LABEL = { sale: 'for sale', rent: 'to let', development: 'new developments' };
     /* A let is either a short stay or a home, and someone after one is not after the other, so
        the term row sits under the purpose pills and only while "To let" is chosen. Picking any
@@ -811,6 +816,8 @@
         b.setAttribute('aria-pressed', String(on));
       });
       if (state.purpose !== 'rent' && state.term !== 'all') state.term = 'all';
+      if (state.purpose !== 'sale') state.stage = 'all';
+      if (state.purpose !== 'rent') state.furnish = 'all';
       if (termRow) termRow.hidden = state.purpose !== 'rent';
       termBtns.forEach((b) => {
         const on = b.dataset.term === state.term;
@@ -823,6 +830,8 @@
         const d = card.dataset;
         const match = (state.purpose === 'all' || (d.purpose || '').split(' ').includes(state.purpose)) &&
           (state.term === 'all' || d.term === state.term) &&
+          (state.stage === 'all' || d.stage === state.stage) &&
+          (state.furnish === 'all' || d.furnish === state.furnish) &&
           (state.location === 'all' || d.location === state.location) &&
           (state.type === 'all' || d.type === state.type) &&
           (Number(d.beds || 0) >= Number(state.beds)) &&
@@ -835,12 +844,13 @@
           if (animate && !reduceMotion) { void card.offsetWidth; card.classList.add('just-in'); }
         }
       });
-      const filtered = state.purpose !== 'all' || state.term !== 'all' || state.location !== 'all' || state.type !== 'all' || state.beds !== '0' || state.budget !== 'all';
+      const filtered = state.purpose !== 'all' || state.term !== 'all' || state.stage !== 'all' || state.furnish !== 'all' || state.location !== 'all' || state.type !== 'all' || state.beds !== '0' || state.budget !== 'all';
       if (countEl) {
         const what = state.term !== 'all' ? TERM_LABEL[state.term]
           : state.purpose === 'all' ? 'listings' : LABEL[state.purpose];
         const loc = state.location !== 'all' ? selects.find((x) => x.dataset.filter === 'location') : null;
-        const where = loc ? ` in ${loc.options[loc.selectedIndex].text}` : '';
+        const where = (loc ? ` in ${loc.options[loc.selectedIndex].text}` : '') +
+          ['stage', 'furnish'].filter((k) => state[k] !== 'all').map((k) => `, ${EXTRA[k][state[k]]}`).join('');
         countEl.innerHTML = filtered
           ? `Showing <b>${shown}</b> of ${cards.length} ${what === 'listings' ? 'listings' : `— ${what}`}${where}`
           : `Showing all <b>${cards.length}</b> listings`;
@@ -859,6 +869,7 @@
       if (!v) return;
       if (k === 'purpose' && !purposeBtns.some((b) => b.dataset.purpose === v)) return;
       if (k === 'term' && !termBtns.some((b) => b.dataset.term === v)) return;
+      if (EXTRA[k] && !EXTRA[k][v]) return;
       const sel = selects.find((x) => x.dataset.filter === k);
       if (sel && !Array.from(sel.options).some((o) => o.value === v)) return;
       state[k] = v;
@@ -867,7 +878,7 @@
     termBtns.forEach((b) => b.addEventListener('click', () => { state.term = b.dataset.term; apply(true); }));
     selects.forEach((sel) => sel.addEventListener('change', () => { state[sel.dataset.filter] = sel.value; apply(true); }));
     clearBtns.forEach((b) => b.addEventListener('click', () => {
-      Object.assign(state, { purpose: 'all', term: 'all', location: 'all', type: 'all', beds: '0', budget: 'all' }); apply(true);
+      Object.assign(state, { purpose: 'all', term: 'all', stage: 'all', furnish: 'all', location: 'all', type: 'all', beds: '0', budget: 'all' }); apply(true);
     }));
     search.addEventListener('submit', (e) => e.preventDefault());
     apply(false);
