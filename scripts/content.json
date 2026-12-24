@@ -2797,7 +2797,7 @@
     "in Westlands."
    ],
    "images": {
-    "cover": "mara-forest-residency-454571",
+    "cover": "mara-forest-residency-2-454577-g",
     "gallery": [
      "mara-forest-residency-454572-g",
      "mara-forest-residency-454573-g",
@@ -2848,44 +2848,162 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "Studio",
-     "price": "KES 5.3M",
-     "size": "37sqm"
+     "name": "3 beds plus sq",
+     "price": "KES 26M",
+     "size": "203"
     },
     {
-     "name": "Studio",
-     "price": "KES 6.5M",
-     "size": "45sqm"
+     "name": "4 bedrooms",
+     "price": "KES 33M",
+     "size": "247"
+    }
+   ]
+  },
+  {
+   "about": [
+    "Mara Forest Residencies – Studio, 1, 2, 3 & 4 Bedroom Apartments for Sale in Westlands, Nairobi",
+    "Location: East Church Road, Westlands, Nairobi",
+    "Discover contemporary urban living at Mara Forest Residencies, an exclusive residential development along East Church Road in Westlands, Nairobi. Offering studio, 1, 2, 3 and 4-bedroom apartments, this development combines modern architecture, spacious layouts and exceptional lifestyle amenities in one of Nairobi's sought-after residential neighbourhoods.",
+    "With apartment sizes ranging from 37 sqm to 247 sqm, Mara Forest Residencies offers options for first-time homeowners, young professionals, families and property investors.",
+    "Available Apartments and Prices",
+    "Starting Price",
+    "Studio 37 sq Ksh 5.3M",
+    "Studio 45 sqm KSh 6.5M",
+    "Studio 46 sqm KSh 6.5M",
+    "1 Bedroom 54 sqm Ksh 7.7M",
+    "1 Bedroom 65 sqm Ksh8.9M",
+    "1 Bedroom 68 sqm KSh 9.5M",
+    "1 Bedroom 75 sqm Ksh 9.9M",
+    "1 Bedroom 80 sqm Ksh 10M",
+    "2 Bedroom 97 sqm KSh 13.5M",
+    "2 Bedroom 102 sqm KSh 14M",
+    "3 Bedroom 155 sqm KSh 23.5M",
+    "3 Bedroom + DSQ 203 sqm KSh 26M",
+    "4 Bedroom 247 sqm KSh 33M",
+    "Exceptional Lifestyle Amenities",
+    "Residents will enjoy an extensive range of lifestyle, wellness and recreational facilities, including:",
+    "Heated swimming pool",
+    "Fully equipped gym",
+    "Steam room and sauna",
+    "Yoga room",
+    "Landscaped gardens and rooftop sky garden",
+    "Co-working spaces and meeting rooms",
+    "Indoor games room and mini-golf",
+    "Mini theatre",
+    "Indoor and outdoor children's play areas",
+    "Restaurant and convenience shop",
+    "Reception lobby",
+    "High-speed elevators",
+    "Purified drinking water",
+    "Full backup generator, including apartment power support",
+    "CCTV surveillance and security systems",
+    "Modern Apartment Features",
+    "Contemporary fitted kitchens",
+    "Spacious living and dining areas",
+    "Floor-to-ceiling windows",
+    "Private balconies",
+    "Modern bathroom fittings",
+    "Smart-home and security features",
+    "Intercom system",
+    "Air-conditioning provision in selected layouts",
+    "Functional layouts with excellent natural lighting",
+    "Prime Location – East Church Road, Westlands",
+    "Call us 0725880133"
+   ],
+   "address": "East Church Road",
+   "alt": {},
+   "area": "155",
+   "areaUnit": "m²",
+   "baths": "3",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "3",
+     "",
+     "bathrooms"
+    ],
+    [
+     "155",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Mara Forest Residency",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "mara-forest-residency-2-454571",
+    "gallery": [
+     "mara-forest-residency-2-454572-g",
+     "mara-forest-residency-2-454574-g",
+     "mara-forest-residency-2-454575-g",
+     "mara-forest-residency-2-454576-g",
+     "mara-forest-residency-2-454577-g",
+     "mara-forest-residency-2-454578-g",
+     "mara-forest-residency-2-454579-g",
+     "mara-forest-residency-2-454580-g",
+     "mara-forest-residency-2-454581-g",
+     "mara-forest-residency-2-454582-g",
+     "mara-forest-residency-2-454583-g",
+     "mara-forest-residency-2-454584-g",
+     "mara-forest-residency-2-454585-g",
+     "mara-forest-residency-2-454586-g",
+     "mara-forest-residency-2-454587-g",
+     "mara-forest-residency-2-454588-g",
+     "mara-forest-residency-2-454589-g",
+     "mara-forest-residency-2-454590-g",
+     "mara-forest-residency-2-454591-g",
+     "mara-forest-residency-2-454592-g",
+     "mara-forest-residency-2-454593-g",
+     "mara-forest-residency-2-454594-g",
+     "mara-forest-residency-2-454595-g",
+     "mara-forest-residency-2-454596-g",
+     "mara-forest-residency-2-454597-g",
+     "mara-forest-residency-2-454598-g",
+     "mara-forest-residency-2-454599-g"
+    ]
+   },
+   "inDevelopments": true,
+   "intro": "https://evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Mara Forest Residency",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "KES 23.5M",
+    "note": "asking price",
+    "num": "23.5",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-53175",
+   "slug": "mara-forest-residency-2",
+   "stage": "offplan",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "Westlands 3, 3+ sq and 4 beds for sale",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "3 beds plus sq",
+     "price": "KES 26M",
+     "size": "203"
     },
     {
-     "name": "1bed",
-     "price": "KES 8.9M",
-     "size": "65sqm"
-    },
-    {
-     "name": "1bed",
-     "price": "KES 9.5M",
-     "size": "68sqm"
-    },
-    {
-     "name": "1bed",
-     "price": "KES 9.9M",
-     "size": "75"
-    },
-    {
-     "name": "1bed",
-     "price": "KES 10M",
-     "size": "80"
-    },
-    {
-     "name": "2beds",
-     "price": "KES 13.5M",
-     "size": "97"
-    },
-    {
-     "name": "2 beds",
-     "price": "KES 14M",
-     "size": "102sqm"
+     "name": "4 bedrooms",
+     "price": "KES 33M",
+     "size": "247"
     }
    ]
   }
