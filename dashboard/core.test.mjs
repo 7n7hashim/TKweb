@@ -496,6 +496,8 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('his words win', alsoLine({ alsoAvailable: '1, 2, 3 & 4 bedrooms', units: [{ name: '1 bed' }, { name: '2 bed' }] }) === '1, 2, 3 & 4 bedrooms');
   ok('otherwise from the unit table, in his spellings', alsoLine({ units: [{ name: '1bedoom' }, { name: '2 Bedroom (Master Ensuite)' }, { name: '2 bedroom + DSQ' }] }) === '1 & 2 bedrooms'
     && alsoLine({ units: [{ name: 'Studio' }, { name: '1 bedroom' }, { name: '4beds plus dsq' }] }) === 'Studio, 1 & 4 bedrooms');
+  ok('position can be set when the listing is created', buildListing({ ...base, position: '2' }, []).position === 2 && buildListing({ ...base, position: '' }, []).position === undefined);
+  await throws('a position that is not a whole number is refused on create too', () => buildListing({ ...base, position: 'first' }, []), /whole number/);
   ok('one size, or none, writes nothing', alsoLine({ units: [{ name: '4 bedrooms villas' }] }) === '' && alsoLine({}) === '');
 }
 

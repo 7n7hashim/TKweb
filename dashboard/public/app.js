@@ -529,7 +529,11 @@ ${l.units ? `
           <label class="field"><span>Area in m²</span><input data-n="area" placeholder="120" inputmode="decimal" />
             <small>The page says "on request" for anything left blank.</small></label>
         </div>
-        <div class="grid two" style="margin-top:14px">
+        <div class="grid three" style="margin-top:14px">
+          <label class="field"><span>Position <em class="opt">optional</em></span>
+            <input data-n="position" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Newest first" />
+            <small>1 shows first on the website, then 2, 3&hellip; Blank goes by newest.</small>
+          </label>
           <label class="field"><span>Status</span>
             <input data-n="status" placeholder="Off-plan" />
             <small>The badge on the photograph. Blank uses "For sale" or "To let".</small>

@@ -223,6 +223,9 @@ listing, so the site carries exactly that:
   everything created there is newer than every hand-authored listing. The properties grid reads
   `LISTINGS` directly (it used to put every property before every development); the homepage
   featured row and every menu follow. The dashboard's own list uses `newestFirst()` in core.mjs.
+- **Position is on the create form too** (2026-12-25, "he says no position tab": it was only
+  on the edit form, which he never reaches while adding a listing). `buildListing()` runs it
+  through the same `cleanPosition()`.
 - **Position numbers (the user's call, same day).** Each listing's edit form has an optional
   **Position** box (`position`, an integer 1–999). Numbered listings go first, lowest first;
   everything else follows newest first, and a tie keeps newest-first order between the two.

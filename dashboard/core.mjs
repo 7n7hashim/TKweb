@@ -391,6 +391,9 @@ export function buildListing(form, existingSlugs) {
     ...(cleanTitle(form.title) ? { title: cleanTitle(form.title) } : {}),
     ...(purpose === 'sale' && cleanStage(form.stage) ? { stage: cleanStage(form.stage) } : {}),
     ...(cleanAlso(form.alsoAvailable) ? { alsoAvailable: cleanAlso(form.alsoAvailable) } : {}),
+    // Position on the create form too (2026-12-25: "he says no position tab" — it was only on
+    // the edit form, which he never reaches while adding a listing)
+    ...(cleanPosition(form.position) ? { position: cleanPosition(form.position) } : {}),
     ...(purpose === 'rent' && cleanFurnished(form.furnished) ? { furnished: cleanFurnished(form.furnished) } : {}),
     intro,
     // the listing page sets the second part in heavy weight, so it needs two
