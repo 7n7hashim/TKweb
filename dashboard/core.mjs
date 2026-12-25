@@ -81,6 +81,28 @@ export const CONTENT_NOTE =
 
 export { slugify };
 
+/* A photograph's key (2026-12-25). The dashboard sends "<listing slug>-<file name>", and the old
+   rule cut that at 60 characters. A laptop names its files "WhatsApp Image 2026-12-24 at
+   12.20.15", so on a listing with a long slug the cut fell BEFORE the part that differs — every
+   file in the batch got the same key, and all but the first were refused as "already a photo
+   called…". The client hit it: one photograph per batch from the laptop. Now the head and the
+   TAIL are kept (the tail is where file names differ), and `freeKey()` adds -2, -3… when a key
+   is taken anyway (the same file name uploaded twice, an iPhone's "image.jpg"), so an upload is
+   never refused for its name. Overwriting is still only on an explicit `overwrite=yes`. */
+export function photoKey(raw) {
+  const s = String(raw ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (s.length <= 60) return s;
+  return `${s.slice(0, 34).replace(/-$/, '')}-${s.slice(-25).replace(/^-/, '')}`;
+}
+export async function freeKey(key, taken) {
+  if (!(await taken(key))) return key;
+  for (let n = 2; n < 1000; n++) {
+    const k = `${key.slice(0, 56).replace(/-$/, '')}-${n}`;
+    if (!(await taken(k))) return k;
+  }
+  return `${key.slice(0, 48)}-${Date.now().toString(36)}`;
+}
+
 /* ---------- building a brand-new listing ----------
    The generator dereferences a lot of a listing without guarding, so a half-filled one breaks
    the build rather than rendering oddly. This fills EVERY field it reads, from the handful the

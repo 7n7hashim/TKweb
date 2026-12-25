@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { cleanAlso, cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { photoKey, freeKey, cleanAlso, cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -464,6 +464,21 @@ ok('the misconfiguration message does not name env vars to the client',
       && furnishOf({ purpose: 'rent', intro: 'furnished or unfurnished' }) === null && furnishOf({ purpose: 'rent', intro: 'semi-furnished' }) === null
       && furnishOf({ purpose: 'rent', intro: 'x', furnished: 'Unfurnished' }) === 'unfurnished');
   }
+}
+
+/* ---------- photo keys: a laptop batch must not collapse to one name (2026-12-25) ---------- */
+{
+  console.log('\nphoto keys');
+  const slug = '5-bedrooms-with-dsq-in-peponi-road-thigiri';
+  const names = ['WhatsApp Image 2026-12-24 at 12.20.15', 'WhatsApp Image 2026-12-24 at 12.20.16', 'WhatsApp Image 2026-12-24 at 12.20.15 (1)'];
+  const keys = names.map((n) => photoKey(`${slug}-${n}`));
+  ok('a long slug and WhatsApp file names give three different keys', new Set(keys).size === 3 && keys.every((k) => k.length <= 60 && k.startsWith('5-bedrooms-with-dsq')));
+  ok('a short key is unchanged', photoKey('golden-apple-IMG_2034') === 'golden-apple-img-2034');
+  const taken = new Set(['golden-apple-image', 'golden-apple-image-2']);
+  ok('a taken key gets the next number, never a refusal', (await freeKey('golden-apple-image', (k) => taken.has(k))) === 'golden-apple-image-3'
+    && (await freeKey('golden-apple-new', (k) => taken.has(k))) === 'golden-apple-new');
+  const both = [readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8'), readFileSync(new URL('./server.mjs', import.meta.url), 'utf8')];
+  ok('neither runtime refuses an upload for its name any more', both.every((t) => !/already a photo called/.test(t) && /freeKey\(/.test(t)));
 }
 
 /* ---------- "Also available" on the card (2026-12-24) ---------- */

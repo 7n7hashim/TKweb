@@ -355,10 +355,31 @@ ${l.units ? `
     const progress = $('[data-progress]', pane);
     let busy = false;
 
+    /* Shrink before sending (2026-12-25: "using the phone makes the whole process very slow").
+       A phone photograph is 4000px and 3–6MB, sent whole over mobile data, while the largest
+       size the site ever makes is 1600px wide. 2400px on the long edge keeps every crop sharp
+       with room to spare and is a fraction of the bytes. Anything the browser cannot decode
+       here (HEIC on some browsers), or a file already small, goes up untouched. */
+    const MAX_EDGE = 2400;
+    const shrink = async (file) => {
+      try {
+        if (file.size < 900 * 1024 || !window.createImageBitmap) return file;
+        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        const scale = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
+        if (scale === 1 && file.size < 2.5 * 1024 * 1024) { bmp.close(); return file; }
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        bmp.close();
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+        return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+      } catch { return file; }
+    };
+
     const uploadOne = async (file) => {
       const fd = new FormData();
       fd.append('key', (l.slug + '-' + file.name.replace(/\.[^.]+$/, '')).toLowerCase());
-      fd.append('file', file);
+      fd.append('file', await shrink(file));
       const res = await fetch('/api/photo', { method: 'POST', body: fd });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out.error || 'that upload did not work');

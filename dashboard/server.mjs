@@ -27,7 +27,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
-import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst, byPosition } from './core.mjs';
+import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst, byPosition } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -312,11 +312,9 @@ createServer(async (req, res) => {
       const f = files[0];
       if (!/^image\//.test(f.type || '')) return json(res, 400, { error: 'That is not an image file.' });
 
-      const key = slugify(fields.key || f.filename.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;
+      const asked = photoKey(fields.key || f.filename.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;
       const man = upManifest();
-      if (man[key] && fields.overwrite !== 'yes') {
-        return json(res, 409, { error: `There is already a photo called "${key}". Rename it, or replace it.` });
-      }
+      const key = fields.overwrite === 'yes' ? asked : await freeKey(asked, (k) => Boolean(man[k]));
       writeFileSync(join(ORIGINALS, key + (extname(f.filename) || '.jpg')), f.data);
       const out = await ingest(key, f.data);
       return json(res, 200, { ok: true, ...out });

@@ -15,7 +15,7 @@
 import { recordHit, readStats } from './stats.mjs';
 import {
   SHAPES, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit,
-  slugify, buildListing, signSession, verifySession, sameSecret,
+  slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret,
   PHOTO_PREFIX, photoRecords, stableJson, newestFirst, byPosition } from './core.mjs';
 
 const CONTENT_KEY = 'content.json';
@@ -379,11 +379,9 @@ export default {
         if (!/^image\//.test(file.type || '')) return json({ error: 'That is not an image file.' }, 400);
         if (file.size > MAX_UPLOAD) return json({ error: 'That photograph is over 25MB.' }, 413);
 
-        const key = slugify(form.get('key') || file.name.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;
+        const asked = photoKey(form.get('key') || file.name.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;
         await migrateManifest(env);
-        if ((await photoRecord(env, key)) && form.get('overwrite') !== 'yes') {
-          return json({ error: `There is already a photo called "${key}". Rename it, or replace it.` }, 409);
-        }
+        const key = form.get('overwrite') === 'yes' ? asked : await freeKey(asked, (k) => photoRecord(env, k));
         const bytes = await file.arrayBuffer();
         return json({ ok: true, ...(await ingest(env, key, bytes, file.type)) });
       }

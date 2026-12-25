@@ -265,6 +265,18 @@ listing, so the site carries exactly that:
   It stops casual copying only; a screenshot or the developer tools still get anything. Do not
   extend it to blocking clicks: links, WhatsApp and forms must keep working.
 
+## Laptop uploads took one photo per batch; phone uploads were slow (2026-12-25)
+- The upload key is `<slug>-<file name>`, and `slugify()` cut it at 60 characters. Laptop files
+  are "WhatsApp Image 2026-12-24 at 12.20.15", so on a long slug every file in a batch got the
+  same key and all but the first were refused ("already a photo called…"). Phone files
+  ("IMG_2034") are short, which is why the phone worked. **`photoKey()`** in core.mjs keeps the
+  head and the tail (where names differ); **`freeKey()`** adds -2, -3… instead of refusing.
+  Both runtimes; overwrite still needs `overwrite=yes`. Tested on the Node dashboard with three
+  4000×3000 "WhatsApp Image…" files on the Peponi Road listing: all three in, then reverted.
+- **app.js shrinks a photo before sending it** (`shrink()`): over 900KB → at most 2400px on the
+  long edge, JPEG 0.9 (the biggest crop the site makes is 1600). Anything the browser cannot
+  decode, or that would not get smaller, goes up untouched. The kept original is that 2400px file.
+
 ## "Also available" on the card (client's ask, 2026-12-24)
 - Under a card's type · area line: **"Also available: 1, 2, 3 & 4 bedrooms"** (`.dev-also`,
   `alsoLine()` in build-pages.mjs). The dashboard's **Also available** box (`alsoAvailable`,
