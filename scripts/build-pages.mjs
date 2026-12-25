@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep18'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep19'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -309,7 +309,7 @@ export function spec(cells, { variant = 'dark', compact = false, lead = '' } = {
     (lead ? `<p class="spec-lead">${esc(lead)}</p>` : '') +
     `<div class="spec-cells">` +
     cells.map(([num, unit, note, pre]) =>
-      `<div class="spec-cell${String(num).length > 6 ? ' spec-cell--long' : ''}"><span class="spec-num">${pre ? `<span class="pre">${esc(pre)}</span>` : ''}${esc(num)}${unit ? `<small>${esc(unit)}</small>` : ''}</span><span class="spec-note">${esc(note)}</span></div>`).join('') +
+      `<div class="spec-cell${String(num).length > 5 ? ' spec-cell--long' : ''}"><span class="spec-num">${pre ? `<span class="pre">${esc(pre)}</span>` : ''}${esc(num)}${unit ? `<small>${esc(unit)}</small>` : ''}</span><span class="spec-note">${esc(note)}</span></div>`).join('') +
     `</div></div>`;
 }
 /* sum a unit field, but only when every unit states it — a development may not publish counts */
