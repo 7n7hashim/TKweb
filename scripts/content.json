@@ -3312,6 +3312,145 @@
      "size": "168.34 sqm"
     }
    ]
+  },
+  {
+   "about": [
+    "Looking for an affordable studio apartment for sale in Westlands, Nairobi? Discover these modern off-plan studio apartments along General Mathenge Road, near Ring Road Parklands, with prices starting from just KSh 2.83 million.",
+    "Choose from three thoughtfully sized studio layouts ranging from 23.88 sqm to 51.15 sqm. Whether you are a first-time homebuyer, young professional or property investor looking for a rental investment in Westlands, these apartments offer an opportunity to own property in one of Nairobi's established residential and commercial neighbourhoods.",
+    "Expected Completion: 30th June 2029.",
+    "Available Studio Apartments and Prices",
+    "Studio Type",
+    "Size",
+    "Starting Price",
+    "Compact Studio",
+    "23.88 sqm",
+    "KSh 2,830,000",
+    "Standard Studio",
+    "33.16 sqm",
+    "KSh 3,990,000",
+    "Large Studio",
+    "51.15 sqm",
+    "KSh 5,590,000",
+    "Prices vary depending on floor level, unit layout and availability.",
+    "1. Compact Studio – 23.88 sqm | KSh 2.83 Million",
+    "An affordable entry point into Westlands property ownership. This compact studio is ideal for buyers seeking a convenient urban home or a property to explore for rental investment.",
+    "2. Standard Studio – 33.16 sqm | KSh 3.99 Million",
+    "Offering additional living space, this studio provides greater flexibility for furnishing, storage and everyday comfort. It is suitable for homeowners and investors seeking a practical studio apartment in Westlands.",
+    "3. Large Studio – 51.15 sqm | KSh 5.59 Million",
+    "For buyers who prefer more space, this generously sized studio offers greater flexibility in arranging sleeping, living and working areas. It is also worth considering for furnished rental accommodation.",
+    "Premium Residential Amenities",
+    "Residents will enjoy access to a range of lifestyle and convenience facilities, including:",
+    "Heated rooftop infinity swimming pool",
+    "Fully equipped gym",
+    "Dedicated yoga room",
+    "Sauna",
+    "Rooftop recreational spaces",
+    "Four high-speed elevators",
+    "Convenience supermarket",
+    "Parking facilities",
+    "Prime Location – General Mathenge Road, Westlands",
+    "Located near the junction of General Mathenge Road and Ring Road Parklands, the development enjoys convenient access to key destinations in Nairobi.",
+    "Nearby amenities include:",
+    "Westgate Shopping Mall",
+    "Sarit Centre",
+    "M.P. Shah Hospital",
+    "Karura Forest",
+    "Westlands commercial district",
+    "Parklands shopping and business facilities",
+    "The location offers convenient connections to major roads, business centres, shopping destinations and essential services.",
+    "Why Consider Buying a Studio Apartment in Westlands?",
+    "Westlands remains an established residential and commercial destination, attracting professionals, business travellers and residents seeking convenient access to Nairobi's business districts.",
+    "These studio apartments offer buyers:",
+    "An entry-level property investment from KSh 2.83 million.",
+    "Three different layouts to suit varying budgets.",
+    "A choice of compact and more spacious studio options.",
+    "Access to lifestyle amenities.",
+    "A location close to major shopping and business destinations.",
+    "For investors, actual rental returns will depend on purchase price, furnishing costs, service charges, occupancy and prevailing rental demand.",
+    "Secure Your Studio Apartment Today",
+    "Take the opportunity to own a studio apartment along General Mathenge Road, Westlands, with prices starting from KSh 2,830,000.",
+    "Contact CPK Real Estate for:",
+    "Updated unit availability and prices.",
+    "Detailed studio floor plans.",
+    "Developer payment plans and reservation terms.",
+    "Available floors and unit orientations.",
+    "Project presentations and site visits.",
+    "Starting from KSh 2.83 Million | Expected Completion: June 2029",
+    "0725880133"
+   ],
+   "address": "Gener mathenge",
+   "alt": {},
+   "area": "23.88",
+   "areaUnit": "m²",
+   "baths": "",
+   "beds": "",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "—",
+     "",
+     "bedrooms on request"
+    ],
+    [
+     "—",
+     "",
+     "bathrooms on request"
+    ],
+    [
+     "23.88",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Ubora living",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "ubora-living-455232",
+    "gallery": [
+     "ubora-living-455233-g",
+     "ubora-living-455923-g",
+     "ubora-living-455924-g",
+     "ubora-living-455925-g",
+     "ubora-living-455926-g",
+     "ubora-living-455927-g"
+    ]
+   },
+   "intro": "Studio Apartments for Sale on General Mathenge Road, Westlands – From KSh 2.83 Million",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Ubora living",
+   "nearby": [],
+   "price": {
+    "label": "KES 2.83M",
+    "note": "asking price",
+    "num": "2.83",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-80010",
+   "slug": "ubora-living",
+   "stage": "offplan",
+   "status": "Offplan",
+   "tenure": "Sale",
+   "title": "Studio apartments for sale in Westlands | From ksh 2.83",
+   "type": "Studio apartment",
+   "units": [
+    {
+     "name": "Standard studio",
+     "price": "KES 3.99M",
+     "size": "33.16 sqm"
+    },
+    {
+     "name": "Large studio",
+     "price": "KES 5.59M",
+     "size": "51.15sqm"
+    }
+   ]
   }
  ],
  "listings": {},
