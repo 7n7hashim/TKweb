@@ -3886,49 +3886,24 @@
    ],
    "featured": true,
    "features": [
-    "Duplex Features",
-    "Two-level duplex layout",
-    "1, 2 and 3 bedroom options",
-    "Study room in the 3-bedroom layout",
-    "Spacious living areas",
-    "Dining area",
-    "Modern kitchens",
-    "Contemporary bathrooms",
-    "Large windows",
-    "Good natural lighting",
-    "Smart lock systems",
-    "Elevated Westlands views from selected apartments",
-    "Functional layouts for homeowners and investors",
-    "The double-level design provides more separation between private and social…",
-    "Amenities",
-    "🏊 Infinity swimming pool",
-    "🏋️ Fully equipped gym",
-    "🌿 Rooftop green garden",
-    "🎬 Cinema",
-    "💻 Co-working space",
-    "🏢 Conference room",
-    "🛋️ Club lounge",
-    "☕ Café and restaurant",
-    "🛝 Children’s play area",
-    "🛒 Mini mart",
-    "🧺 Laundry facilities",
-    "🛎️ Reception lobby",
-    "🛗 High-speed lifts",
-    "🚗 Three-level parking",
-    "🔐 Smart locks",
-    "🚪 Access control",
-    "📹 CCTV surveillance",
-    "🛡️ 24-hour security",
-    "⚡ Backup generator",
-    "💧 Borehole water",
-    "🌆 Scenic city views"
+    "Enjoy exceptional lifestyle facilities including:",
+    "Swimming pool and fully equipped gym",
+    "Rooftop padel court and sky golf",
+    "Rooftop BBQ and outdoor cinema",
+    "Indoor mini-cinema",
+    "Landscaped gardens",
+    "Children's playroom and pet-friendly spaces",
+    "Restaurant and coffee lounge",
+    "Co-working spaces",
+    "Backup generator and borehole",
+    "High-speed lifts and 24-hour security"
    ],
    "headline": [
     "Longines bay",
     "in Kilimani."
    ],
    "images": {
-    "cover": "vesper-loft-versper-loft-3-1024x576",
+    "cover": "longines-bay-2-longines-bay-1-1024x576",
     "gallery": [
      "longines-bay-2-longines-bay-2-1024x928-g",
      "longines-bay-2-longines-bay-3-819x1024-g",
@@ -3967,19 +3942,39 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "1 bederoom duplex apartment",
-     "price": "KES 12.19M",
-     "size": "76sqm"
+     "name": "Studio Apartment",
+     "price": "KES 3.74M",
+     "size": "39sqm"
     },
     {
-     "name": "1 bedroom duplex",
-     "price": "KES 12.99M",
-     "size": "81 sqm"
+     "name": "Studio Apartment",
+     "price": "KES 4.54M",
+     "size": "40sqm"
     },
     {
-     "name": "2 bedrooms duplex",
-     "price": "KES 20.5M",
-     "size": "128 sqm"
+     "name": "Studio Apartment",
+     "price": "KES 5.35M",
+     "size": "48sqm"
+    },
+    {
+     "name": "1 bedroom apartment",
+     "price": "KES 6.77M",
+     "size": "72sqm"
+    },
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 8.79M",
+     "size": "87sqm"
+    },
+    {
+     "name": "2 bedrooms apartment",
+     "price": "KES 8.91M",
+     "size": "88sqm"
+    },
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 8.911M",
+     "size": "94 sqm"
     }
    ]
   },
@@ -4105,7 +4100,7 @@
     "in Westlands."
    ],
    "images": {
-    "cover": "vesper-loft-versper-loft-3-1024x576",
+    "cover": "longines-bay-2-longines-bay-2-1024x928-g",
     "gallery": [
      "vesper-loft-versper-loft-4-1024x576-g",
      "vesper-loft-versper-loft-1024x576-1-g",
