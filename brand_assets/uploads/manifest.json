@@ -13457,6 +13457,138 @@
    800
   ]
  },
+ "vesper-loft-versper-loft-1024x576": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-1": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-1-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-1-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-1024x576-1-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-1024x576-1-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-1024x576-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-1024x576-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
+  ]
+ },
+ "vesper-loft-versper-loft-3-1024x576": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-3-1024x576-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-3-1024x576-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-3-1024x576-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-3-1024x576-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-4-1024x576-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-4-1024x576-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
+  ]
+ },
  "zen-gardens-riverside-450616": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
