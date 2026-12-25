@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /scripts/
 
-Sitemap: https://www.yourcompany.co.ke/sitemap.xml
+Sitemap: https://realestate-web-five.vercel.app/sitemap.xml

@@ -32,7 +32,10 @@ export const BRAND = {
   email: 'hello@yourcompany.co.ke',
   // The live domain, no trailing slash. Canonical URLs, social-share images, structured data and
   // sitemap.xml are all built from it, so set it to the client's real domain before launch.
-  siteUrl: 'https://www.yourcompany.co.ke',
+  // It must be an address that really serves this build: WhatsApp fetches the preview picture from it.
+  siteUrl: 'https://realestate-web-five.vercel.app',
+  // Keeps this fictional company out of Google. Set to false when it becomes a client's own site.
+  noindex: true,
   office: ['Westlands, Nairobi', 'Nyali, Mombasa'],
   hours: ['Monday to Friday, 8:30 to 17:30', 'Saturday, 9:00 to 13:00'],
   social: {

@@ -104,7 +104,7 @@ export function headMeta(title, description, { path = '', image = '', type = 'we
   return `<title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${abs(path)}" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="robots" content="${BRAND.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:url" content="${abs(path)}" />
   <meta property="og:title" content="${esc(title)}" />
