@@ -13475,6 +13475,39 @@
    640
   ]
  },
+ "vesper-loft-versper-loft-1024x576-1-2": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-1-2-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-1-2-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-1024x576-1-2-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-1024x576-1-2-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
+  ]
+ },
  "vesper-loft-versper-loft-1024x576-1-g": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
@@ -13491,6 +13524,39 @@
   "w": 1200
  },
  "vesper-loft-versper-loft-1024x576-1-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-2": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-2-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-1024x576-2-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-1024x576-2-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-1024x576-2-p": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
   "h": 576,
@@ -13532,6 +13598,39 @@
    640
   ]
  },
+ "vesper-loft-versper-loft-3-1024x576-2": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-3-1024x576-2-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-3-1024x576-2-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-3-1024x576-2-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-3-1024x576-2-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
+  ]
+ },
  "vesper-loft-versper-loft-3-1024x576-g": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
@@ -13563,6 +13662,72 @@
   "w": 640,
   "widths": [
    640
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576-2": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576-2-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576-2-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-4-1024x576-2-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-4-1024x576-2-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576-3": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 427,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576-3-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 545,
+  "w": 640,
+  "widths": [
+   640
+  ]
+ },
+ "vesper-loft-versper-loft-4-1024x576-3-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "vesper-loft-versper-loft-4-1024x576-3-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "vesper-loft-versper-loft-4-1024x576-3-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 576,
+  "w": 461,
+  "widths": [
+   461
   ]
  },
  "vesper-loft-versper-loft-4-1024x576-g": {
