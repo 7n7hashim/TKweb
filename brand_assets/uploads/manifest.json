@@ -2934,6 +2934,43 @@
    458
   ]
  },
+ "avana-oasis-apartments-for-sale-on-riara-road-nairobi-from-k": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1067,
+  "w": 1600,
+  "widths": [
+   640,
+   1080,
+   1600
+  ]
+ },
+ "avana-oasis-apartments-for-sale-on-riara-road-nairobi-from-k-g": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 920,
+  "w": 1080,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ "avana-oasis-apartments-for-sale-on-riara-road-nairobi-from-k-og": {
+  "base": "https://media.evolvepearlestates.co.ke",
+  "file": "avana-oasis-apartments-for-sale-on-riara-road-nairobi-from-k-og.jpg",
+  "h": 630,
+  "w": 1200
+ },
+ "avana-oasis-apartments-for-sale-on-riara-road-nairobi-from-k-p": {
+  "avif": true,
+  "base": "https://media.evolvepearlestates.co.ke",
+  "h": 1000,
+  "w": 800,
+  "widths": [
+   480,
+   800
+  ]
+ },
  "calla-residency-3-452705": {
   "avif": true,
   "base": "https://media.evolvepearlestates.co.ke",
