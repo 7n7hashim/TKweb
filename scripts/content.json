@@ -3722,18 +3722,17 @@
    ],
    "featured": true,
    "features": [
+    "Enjoy exceptional lifestyle facilities including:",
     "Swimming pool and fully equipped gym",
     "Rooftop padel court and sky golf",
-    "Rooftop BBQ and outdoor sky cinema",
+    "Rooftop BBQ and outdoor cinema",
     "Indoor mini-cinema",
-    "Landscaped gardens (approximately 0.9 acres)",
-    "Co-working space",
-    "Restaurant and coffee lounge",
+    "Landscaped gardens",
     "Children's playroom and pet-friendly spaces",
-    "Pool room and 24-hour laundry",
-    "High-speed lifts",
+    "Restaurant and coffee lounge",
+    "Co-working spaces",
     "Backup generator and borehole",
-    "CCTV and fingerprint access"
+    "High-speed lifts and 24-hour security"
    ],
    "headline": [
     "Longines Bay",
@@ -3776,7 +3775,208 @@
    "status": "offplan",
    "tenure": "Sale",
    "title": "5 Bedroom Duplex for Sale on Kabarnet Road, Kilimani – From KSh 20.8M",
-   "type": "Apartment"
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "Studio Apartment",
+     "price": "KES 3.74M",
+     "size": "39sqm"
+    },
+    {
+     "name": "Studio Apartment",
+     "price": "KES 4.54M",
+     "size": "40sqm"
+    },
+    {
+     "name": "Studio Apartment",
+     "price": "KES 5.35M",
+     "size": "48sqm"
+    },
+    {
+     "name": "1 bedroom apartment",
+     "price": "KES 6.77M",
+     "size": "72sqm"
+    },
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 8.79M",
+     "size": "87sqm"
+    },
+    {
+     "name": "2 bedrooms apartment",
+     "price": "KES 8.91M",
+     "size": "88sqm"
+    },
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 8.911M",
+     "size": "94 sqm"
+    }
+   ]
+  },
+  {
+   "about": [
+    "Discover spacious duplex living along **Kabarnet Road, off Ngong Road, next to the Sudan Embassy**. This modern 3-bedroom duplex offers 134 sqm of thoughtfully designed living space in a premium mixed-use development.",
+    "**Price: KSh 15,982,080 (50% payment option)**",
+    "Property Details",
+    "- 3 Bedrooms",
+    "- Size: 134 sqm",
+    "- Two-level duplex design",
+    "- Spacious living and dining areas",
+    "- Modern fitted kitchen",
+    "- Private balcony",
+    "- Contemporary bathrooms",
+    "- Price: KSh 15,982,080",
+    "- Deposit (50%): KSh 7,991,040",
+    "- Balance payable during construction",
+    "- Status: Off-plan",
+    "Lifestyle Amenities",
+    "Enjoy exceptional lifestyle facilities including:",
+    "- Swimming pool and fully equipped gym",
+    "- Rooftop padel court and sky golf",
+    "- Rooftop BBQ and outdoor cinema",
+    "- Indoor mini-cinema",
+    "- Landscaped gardens",
+    "- Children's playroom and pet-friendly spaces",
+    "- Restaurant and coffee lounge",
+    "- Co-working spaces",
+    "- Backup generator and borehole",
+    "- High-speed lifts and 24-hour security",
+    "Prime Kabarnet Road Location",
+    "Conveniently located near:",
+    "- Ngong Road",
+    "- The Junction Mall",
+    "- Adams Arcade",
+    "- Yaya Centre",
+    "- Prestige Plaza",
+    "- Kilimani, Hurlingham and Lavington",
+    "### Flexible Payment Option",
+    "Secure this duplex with a **50% deposit of KSh 7,991,040**, with the remaining balance payable under the developer's construction payment schedule.",
+    "**Book a Viewing Today!**",
+    "Own a spacious 3-bedroom duplex in one of Nairobi's convenient residential locations.",
+    "🌐 https://evolvepearlestates.co.ke",
+    "📞 Call/WhatsApp: 0725 880133",
+    "*Evolve Pearl Estates – Find Your Place. Build Your Future.*"
+   ],
+   "address": "Kabarnet road",
+   "alsoAvailable": "studio, 1 and 2 bedrooms",
+   "alt": {},
+   "area": "134",
+   "areaUnit": "m²",
+   "baths": "3",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "3",
+     "",
+     "bathrooms"
+    ],
+    [
+     "134",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [
+    "Enjoy exceptional lifestyle facilities including:",
+    "Swimming pool and fully equipped gym",
+    "Rooftop padel court and sky golf",
+    "Rooftop BBQ and outdoor cinema",
+    "Indoor mini-cinema",
+    "Landscaped gardens",
+    "Children's playroom and pet-friendly spaces",
+    "Restaurant and coffee lounge",
+    "Co-working spaces",
+    "Backup generator and borehole",
+    "High-speed lifts and 24-hour security"
+   ],
+   "headline": [
+    "Longines bay",
+    "in Kilimani."
+   ],
+   "images": {
+    "cover": "longines-bay-2-longines-bay-1-1024x576",
+    "gallery": [
+     "longines-bay-2-longines-bay-2-1024x928-g",
+     "longines-bay-2-longines-bay-3-819x1024-g",
+     "longines-bay-2-longines-bay-4-1024x783-g",
+     "longines-bay-2-longines-bay-5-1024x831-g",
+     "longines-bay-2-longines-bay-6-1024x1024-g",
+     "longines-bay-2-longines-bay-7-1024x768-g",
+     "longines-bay-2-longines-bay-8-1024x1024-g",
+     "longines-bay-2-longines-bay-9-819x1024-g",
+     "longines-bay-2-longines-bay-10-1024x576-g",
+     "longines-bay-2-longines-bay-11-1024x575-g",
+     "longines-bay-2-longines-bay-12-1024x768-g",
+     "longines-bay-2-longines-bay-13-1024x576-g"
+    ]
+   },
+   "inDevelopments": true,
+   "intro": "3 Bedroom Duplex for Sale on Kabarnet Road, Nairobi – KSh 15.98 Million",
+   "kind": "property",
+   "location": "kilimani",
+   "name": "Longines bay",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "KES 15.98M",
+    "note": "asking price",
+    "num": "15.98",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-74973",
+   "slug": "longines-bay-2",
+   "stage": "offplan",
+   "status": "offplan",
+   "tenure": "Sale",
+   "title": "3 Bedroom Duplex for Sale on Kabarnet Road, Nairobi – KSh 15.98 Million",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "Studio Apartment",
+     "price": "KES 3.74M",
+     "size": "39sqm"
+    },
+    {
+     "name": "Studio Apartment",
+     "price": "KES 4.54M",
+     "size": "40sqm"
+    },
+    {
+     "name": "Studio Apartment",
+     "price": "KES 5.35M",
+     "size": "48sqm"
+    },
+    {
+     "name": "1 bedroom apartment",
+     "price": "KES 6.77M",
+     "size": "72sqm"
+    },
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 8.79M",
+     "size": "87sqm"
+    },
+    {
+     "name": "2 bedrooms apartment",
+     "price": "KES 8.91M",
+     "size": "88sqm"
+    },
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 8.911M",
+     "size": "94 sqm"
+    }
+   ]
   }
  ],
  "listings": {},
