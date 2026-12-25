@@ -3672,6 +3672,136 @@
      "size": "70 sqm"
     }
    ]
+  },
+  {
+   "about": [
+    "Discover spacious 5-bedroom duplex apartments on Kabarnet Road, off Ngong Road, next to the Sudan Embassy, offering generous two-level living spaces, premium finishes and exceptional lifestyle amenities.",
+    "Available in 176 sqm and 179 sqm layouts, with prices from KSh 20,805,103 under the 50% payment option.",
+    "Available Units & Prices",
+    "- 5 Bedroom Duplex – 176 sqm: KSh 20,805,103",
+    "- 50% deposit: KSh 10,402,552",
+    "- 5 Bedroom Duplex – 179 sqm: KSh 21,044,736",
+    "- 50% deposit: KSh 10,522,368",
+    "Balance payable under the developer's construction payment schedule.",
+    "Key Features",
+    "- Spacious two-level duplex layouts",
+    "- Five bedrooms",
+    "- Modern kitchen and bathrooms",
+    "- Generous living and dining areas",
+    "- Private balconies",
+    "- Large windows and natural lighting",
+    "- Built-in storage",
+    "Lifestyle Amenities",
+    "- Swimming pool and fully equipped gym",
+    "- Rooftop padel court and sky golf",
+    "- Rooftop BBQ and outdoor sky cinema",
+    "- Indoor mini-cinema",
+    "- Landscaped gardens (approximately 0.9 acres)",
+    "- Co-working space",
+    "- Restaurant and coffee lounge",
+    "- Children's playroom and pet-friendly spaces",
+    "- Pool room and 24-hour laundry",
+    "- High-speed lifts",
+    "- Backup generator and borehole",
+    "- CCTV and fingerprint access",
+    "Prime Kabarnet Road Location",
+    "Conveniently located off Ngong Road, next to the Sudan Embassy, with easy access to:",
+    "- The Junction Mall",
+    "- Adams Arcade",
+    "- Yaya Centre",
+    "- Prestige Plaza",
+    "- Kilimani, Lavington and Hurlingham",
+    "- Nairobi CBD",
+    "Book a Viewing Today",
+    "Own a spacious 5-bedroom duplex in one of Nairobi's sought-after residential locations.",
+    "Starting from KSh 20.8M with a 50% payment option.",
+    "Visit: https://evolvepearlestates.co.ke",
+    "Call/WhatsApp: 0725 880133",
+    "Evolve Pearl Estates – Your Partner in Exceptional Property Investments."
+   ],
+   "address": "kabarnet road",
+   "alsoAvailable": "1, 2, 3, and 4 beds",
+   "alt": {},
+   "area": "179",
+   "areaUnit": "m²",
+   "baths": "6",
+   "beds": "5",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "5",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "6",
+     "",
+     "bathrooms"
+    ],
+    [
+     "179",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [
+    "Swimming pool and fully equipped gym",
+    "Rooftop padel court and sky golf",
+    "Rooftop BBQ and outdoor sky cinema",
+    "Indoor mini-cinema",
+    "Landscaped gardens (approximately 0.9 acres)",
+    "Co-working space",
+    "Restaurant and coffee lounge",
+    "Children's playroom and pet-friendly spaces",
+    "Pool room and 24-hour laundry",
+    "High-speed lifts",
+    "Backup generator and borehole",
+    "CCTV and fingerprint access"
+   ],
+   "headline": [
+    "Longines Bay",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "longines-bay-longines-bay-1-1024x576",
+    "gallery": [
+     "longines-bay-longines-bay-2-1024x928-g",
+     "longines-bay-longines-bay-3-819x1024-g",
+     "longines-bay-longines-bay-4-1024x783-g",
+     "longines-bay-longines-bay-5-1024x831-g",
+     "longines-bay-longines-bay-6-1024x1024-g",
+     "longines-bay-longines-bay-7-1024x768-g",
+     "longines-bay-longines-bay-8-1024x1024-g",
+     "longines-bay-longines-bay-9-819x1024-g",
+     "longines-bay-longines-bay-10-1024x576-g",
+     "longines-bay-longines-bay-11-1024x575-g",
+     "longines-bay-longines-bay-12-1024x768-g",
+     "longines-bay-longines-bay-13-1024x576-g"
+    ]
+   },
+   "inDevelopments": true,
+   "intro": "5 Bedroom Duplex for Sale on Kabarnet Road, Kilimani – From KSh 20.8M",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Longines Bay",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "KES 20.805M",
+    "note": "asking price",
+    "num": "20.805",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-27689",
+   "slug": "longines-bay",
+   "stage": "offplan",
+   "status": "offplan",
+   "tenure": "Sale",
+   "title": "5 Bedroom Duplex for Sale on Kabarnet Road, Kilimani – From KSh 20.8M",
+   "type": "Apartment"
   }
  ],
  "listings": {},
