@@ -54,8 +54,8 @@ async function migrateManifest(env) {
   await env.STATE.delete(MANIFEST_KEY);
 }
 
-/* The whole library, flattened back into the shape build-pages.mjs reads. One list call plus a
-   read per photograph — the reads go out together, and a library this size is a few dozen. */
+/* The whole library, flattened back into the shape build-pages.mjs reads: one list call per
+   1,000 photographs, one bulk read per 100. */
 async function uploadsManifest(env) {
   await migrateManifest(env);
   const names = [];
@@ -66,7 +66,16 @@ async function uploadsManifest(env) {
     if (page.list_complete) break;
     cursor = page.cursor;
   }
-  const recs = await Promise.all(names.map((n) => env.STATE.get(n, 'json')));
+  /* 100 keys a read (2026-12-26). A Worker may make 1,000 KV operations per request, on every
+     plan, and this used to be one read per photograph: 538 photographs after nine days, so
+     Publish (and the listings view) would have started failing at ~990. A bulk read of up to
+     100 keys counts as ONE operation, so 10,000 photographs is ~110 operations. */
+  const recs = [];
+  for (let i = 0; i < names.length; i += 100) {
+    const chunk = names.slice(i, i + 100);
+    const got = await env.STATE.get(chunk, 'json');
+    for (const n of chunk) recs.push(got.get(n));
+  }
   return Object.assign({}, ...recs.filter(Boolean));
 }
 

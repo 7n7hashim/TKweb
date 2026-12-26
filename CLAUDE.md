@@ -315,6 +315,19 @@ listing, so the site carries exactly that:
   `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
   footer only (NAV still drives both).
 
+## Limits on how much he can post (checked 2026-12-26)
+- **KV: 1,000 operations per Worker request, every plan.** `uploadsManifest()` read one KV key
+  per photograph — 538 after nine days — so Publish and the listings view would have failed at
+  ~990. It now bulk-reads 100 keys per call (one operation each). Tested under `wrangler dev`
+  with 1,250 records. core.test.mjs holds it. **Never loop a KV read per photo or per listing.**
+- **Cloudflare Images: 5,000 unique transformations a month free**, then $0.50/1,000 on the paid
+  Images plan; on the free plan new ones fail (error 9422). Each upload is ~15 (7 sizes × WebP +
+  AVIF, plus the share JPEG), so the free plan covers ~330 photographs a month. The account's
+  plan was not visible from the CLI — check Images → usage in the Cloudflare dashboard.
+- **Vercel Hobby: 100 deployments a day**; each Publish is two commits = two builds (~50
+  publishes a day). Hobby is also for non-commercial use — this is a business site.
+- Everything else is roomy: 25MB a photo, content.json 152KB against GitHub's 100MB, R2 10GB free.
+
 ## Two listings 404'd after Publish (2026-12-26)
 - `SEARCH_FILE_RE` (the clean-up that deletes search pages with too few listings) matched any
   `…-for-sale-in-<area>.html`, **listing pages included**. He names listings "5 bedrooms plus 2

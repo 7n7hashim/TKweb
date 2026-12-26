@@ -468,6 +468,15 @@ ok('the misconfiguration message does not name env vars to the client',
   }
 }
 
+/* ---------- the photo library is read 100 keys at a time (2026-12-26) ---------- */
+{
+  console.log('\nKV operations per request');
+  const w = readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8');
+  const fn = w.slice(w.indexOf('async function uploadsManifest('), w.indexOf('\nconst content = async'));
+  ok('the library is read in bulk, never one read per photograph (1,000 KV operations per request)',
+    /env\.STATE\.get\(chunk, 'json'\)/.test(fn) && /i \+= 100/.test(fn) && !/names\.map\(\(n\) => env\.STATE\.get/.test(fn));
+}
+
 /* ---------- the search-page clean-up must never delete a listing page (2026-12-26) ---------- */
 {
   console.log('\nsearch-page clean-up');
