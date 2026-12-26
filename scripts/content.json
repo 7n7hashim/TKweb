@@ -4471,7 +4471,7 @@
     "in Mombasa Road."
    ],
    "images": {
-    "cover": "5-bedroom-mansion-for-sale-in-rund-ise-residence-40-1024x682-g",
+    "cover": "himalaya-villas-himaya-villas-townhouses-2-1024x768-g",
     "gallery": [
      "pampas-kitengela-pampas-estate-kitengela-3-1024x576-g",
      "pampas-kitengela-pampas-estate-kitengela-4-1024x576-g",
@@ -4518,7 +4518,7 @@
    "ref": "EP-14897",
    "slug": "pampas-kitengela",
    "stage": "offplan",
-   "status": "offplan",
+   "status": "ready",
    "tenure": "Sale",
    "title": "4 and 5 bedrooms for sale in kitengela",
    "type": "Townhouse",
@@ -4782,7 +4782,7 @@
     "in Lavington."
    ],
    "images": {
-    "cover": "5-bedrooms-plus-2-dsqs-for-sale-in-gton-leroux-lavington-1-1",
+    "cover": "himalaya-villas-himaya-villas-townhouses-2-1024x768-g",
     "gallery": [
      "5-bedrooms-plus-2-dsqs-for-sale-in-gton-leroux-lavington-2-1-g",
      "5-bedrooms-plus-2-dsqs-for-sale-in-gton-leroux-lavington-3-1-g",
@@ -4822,6 +4822,120 @@
    "status": "ready",
    "tenure": "Sale",
    "title": "5 bedroom for sale in lvington",
+   "type": "Villa"
+  },
+  {
+   "about": [
+    "Discover exclusive luxury family living in **Lavington, Nairobi**, with these stunning 5-bedroom all-ensuite townhouses with detached DSQ, set within an intimate gated community of only **five residences**.",
+    "Each home sits on a spacious 0.4-acre compound and offers approximately **450 sqm of refined living space**, combining elegant architecture, premium finishes, generous interiors and modern security features. Designed for discerning families, these residences provide privacy, comfort and an exceptional lifestyle in one of Nairobi's most sought-after neighbourhoods.",
+    "Property Features & Layout",
+    "**Ground Floor**",
+    "- Smart main entrance door with advanced security access.",
+    "- Spacious living room with fireplace.",
+    "- Separate dining area.",
+    "- En-suite guest bedroom with fitted wardrobes.",
+    "- Modern open-plan kitchen with granite countertops.",
+    "- Spacious pantry.",
+    "- Family room opening onto a private backyard.",
+    "**First Floor**",
+    "- Two spacious en-suite bedrooms with private balconies.",
+    "- Additional guest bedroom with storage.",
+    "**Upper Floor**",
+    "- Grand master bedroom with private balcony.",
+    "- Luxurious master bathroom with bathtub.",
+    "- Additional en-suite bedroom, ideal for children.",
+    "Amenities & Lifestyle Features",
+    "- Detached staff accommodation (DSQ).",
+    "- Parking for 3 vehicles per townhouse.",
+    "- Solar panels for energy efficiency.",
+    "- 24/7 gated community security.",
+    "- Exclusive development of only 5 townhouses.",
+    "- Lush green surroundings and private outdoor spaces.",
+    "Price",
+    "- **5 Bedroom All-Ensuite Townhouse (450 sqm): From KSh 80,000,000**",
+    "Prime Location – Lavington, Nairobi",
+    "Enjoy convenient access to leading shopping centres, schools, healthcare facilities and business districts.",
+    "- Lavington Mall – 3 minutes (1.2 km).",
+    "- The Junction Mall – 7 minutes (3.5 km).",
+    "- Braeburn School – 5 minutes (2 km).",
+    "- Nairobi Hospital Outpatient Centre – 6 minutes (2.5 km).",
+    "- Westlands – approximately 12 minutes' drive.",
+    "An Exclusive Family Home in Lavington",
+    "With only five residences available, these townhouses offer a rare opportunity to own a spacious luxury home in a prime Nairobi neighbourhood. Ideal for families seeking privacy, generous living spaces and long-term property value.",
+    "Call/WhatsApp: 0725 880133"
+   ],
+   "address": "Amoseli road off isaac Gathanju road",
+   "alt": {},
+   "area": "450",
+   "areaUnit": "m²",
+   "baths": "6",
+   "beds": "5",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "5",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "6",
+     "",
+     "bathrooms"
+    ],
+    [
+     "450",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Himalaya Villas",
+    "in Lavington."
+   ],
+   "images": {
+    "cover": "himalaya-villas-himaya-villas-townhouses-1-1024x768",
+    "gallery": [
+     "himalaya-villas-himaya-villas-townhouses-2-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-3-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-5-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-6-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-7-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-8-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-9-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-10-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-12-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-13-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-14-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-15-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-16-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-18-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-20-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-21-1024x768-g",
+     "himalaya-villas-himaya-villas-townhouses-22-1024x768-g"
+    ]
+   },
+   "intro": "Luxury 5 Bedroom Townhouses for Sale in Lavington, Nairobi",
+   "kind": "property",
+   "location": "lavington",
+   "name": "Himalaya Villas",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "75M Ksh - 80M Kes",
+    "note": "asking price",
+    "num": "80",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-50736",
+   "slug": "himalaya-villas",
+   "stage": "ready",
+   "status": "Ready",
+   "tenure": "Sale",
+   "title": "Ready to occupy 5 bedrooms for sale in Lavington",
    "type": "Villa"
   }
  ],
