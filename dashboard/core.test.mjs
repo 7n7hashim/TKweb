@@ -468,6 +468,16 @@ ok('the misconfiguration message does not name env vars to the client',
   }
 }
 
+/* ---------- the search-page clean-up must never delete a listing page (2026-12-26) ---------- */
+{
+  console.log('\nsearch-page clean-up');
+  const gen = readFileSync(new URL('../scripts/build-pages.mjs', import.meta.url), 'utf8');
+  const re = new Function(`return ${gen.match(/const SEARCH_FILE_RE = (\/.+\/);/)[1]}`)();
+  ok('a listing named "… for sale in Lavington" is not a search page', !re.test('listing-5-bedrooms-plus-2-dsqs-for-sale-in-lavington.html') && !re.test('listing-5-bedroom-mansion-for-sale-in-runda-paradise.html'));
+  ok('a search page still is', re.test('apartments-for-sale-in-lavington.html') && re.test('houses-for-rent-in-nairobi.html'));
+  ok('and the clean-up also skips anything the listings want', /SEARCH_FILE_RE\.test\(f\) && !wantSearch\.has\(f\) && !want\.has\(f\)/.test(gen));
+}
+
 /* ---------- photo keys: a laptop batch must not collapse to one name (2026-12-25) ---------- */
 {
   console.log('\nphoto keys');

@@ -558,7 +558,11 @@ export const SEARCHES = SEARCH_DEFS.map((d) => {
   return { ...d, items, homes, live: items.length >= MIN_LISTINGS && homes.length > 0 };
 });
 export const LIVE_SEARCHES = SEARCHES.filter((s) => s.live);
-const SEARCH_FILE_RE = /^[a-z0-9-]+-for-(?:sale|rent)-in-[a-z-]+\.html$/;
+/* NEVER a listing page (2026-12-26). This pattern also matched listing files the client names
+   "… for sale in Lavington", so a listing whose area had no search page yet was written and then
+   deleted again by the clean-up below: "5 bedrooms plus 2 dsqs for sale in Lavington" and the
+   Runda Paradise mansion 404'd on the live site straight after he published them. */
+const SEARCH_FILE_RE = /^(?!listing-|agent-)[a-z0-9-]+-for-(?:sale|rent)-in-[a-z-]+\.html$/;
 const areaSearch = (key) => LIVE_SEARCHES.find((s) => s.group === 'area' && s.location === key);
 const rentSearch = () => LIVE_SEARCHES.find((s) => s.group === 'rent');
 // the search pages a listing answers, for the links under it
@@ -1979,7 +1983,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   // search pages: written while enough listings answer them, deleted the day they do not
   const wantSearch = new Set(LIVE_SEARCHES.map((x) => x.file));
   for (const f of readdirSync('.')) {
-    if (SEARCH_FILE_RE.test(f) && !wantSearch.has(f)) { unlinkSync(f); console.log('removed', f); }
+    if (SEARCH_FILE_RE.test(f) && !wantSearch.has(f) && !want.has(f)) { unlinkSync(f); console.log('removed', f); }
   }
   for (const x of LIVE_SEARCHES) writeFileSync(x.file, withAvif(searchPage(x)));
   console.log(`wrote ${LIVE_SEARCHES.length} search pages; not written (too few listings): ${SEARCHES.filter((x) => !x.live).map((x) => `${x.file} (${x.items.length})`).join(', ')}`);

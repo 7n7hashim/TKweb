@@ -315,6 +315,14 @@ listing, so the site carries exactly that:
   `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
   footer only (NAV still drives both).
 
+## Two listings 404'd after Publish (2026-12-26)
+- `SEARCH_FILE_RE` (the clean-up that deletes search pages with too few listings) matched any
+  `…-for-sale-in-<area>.html`, **listing pages included**. He names listings "5 bedrooms plus 2
+  dsqs for sale in Lavington", so a listing in an area with no search page yet was written and
+  then deleted by the same build: that one and the Runda Paradise mansion were 404 live. The
+  pattern now excludes `listing-`/`agent-`, and the clean-up also skips anything `want` holds.
+  core.test.mjs holds both. **Check after a build that every LISTINGS slug has a page.**
+
 ## Ten more areas (client's ask, 2026-12-26)
 - Tatu City, Kiambu, Mugutha, Kabete, Lower Kabete, Utawala, Sabaki, Athi River, Kitengela,
   Rongai Gitaka — in `LOCATIONS` and `LOCATION_KEYS` (33 now). Ruiru was already there. He wrote
