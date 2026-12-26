@@ -318,13 +318,23 @@ listing, so the site carries exactly that:
 ## Limits on how much he can post (checked 2026-12-26)
 - **KV: 1,000 operations per Worker request, every plan.** `uploadsManifest()` read one KV key
   per photograph — 538 after nine days — so Publish and the listings view would have failed at
-  ~990. It now bulk-reads 100 keys per call (one operation each). Tested under `wrangler dev`
-  with 1,250 records. core.test.mjs holds it. **Never loop a KV read per photo or per listing.**
-- **Cloudflare Images: 5,000 unique transformations a month free**, then $0.50/1,000 on the paid
-  Images plan; on the free plan new ones fail (error 9422). Each upload is ~15 (7 sizes × WebP +
-  AVIF, plus the share JPEG), so the free plan covers ~330 photographs a month. The account's
-  plan was not visible from the CLI — check Images → usage in the Cloudflare dashboard.
-- **Vercel Hobby: 100 deployments a day**; each Publish is two commits = two builds (~50
+  ~990. A bulk read of 100 keys is one *operation*, so that fixed the per-request limit…
+- **…but the account is on the Workers FREE plan: 100,000 KV reads, 1,000 writes, 1,000 lists a
+  DAY** (reset 00:00 UTC = 03:00 Nairobi), and bulk reads are **billed per key**. Every listings
+  view read ~620 records, so on 2026-12-26 he hit "KV get() limit exceeded for the day" (125k
+  reads, 861 writes, 209 lists). Now each photo record is also the key's **metadata**
+  (`putPhoto()`, ≤1,000 bytes; records are ~540, max 706), and `uploadsManifest()` builds the
+  library from `list()` alone — **zero reads**. Old records are upgraded 100 per call, failures
+  ignored. Tested under `wrangler dev`: 1,250 bare records → reads 1,250, 1,150 … 0.
+  **Never loop a KV read per photo or per listing.** Usage: GraphQL
+  `kvOperationsAdaptiveGroups` with the wrangler OAuth token.
+- **Writes are the next ceiling on the free plan**: one per photo uploaded and one per Save —
+  861 on a busy day. Workers Paid ($5/month) removes the daily caps.
+- **Cloudflare Images**: published free allowance is 5,000 unique transformations a month, but
+  this account's analytics (`imagesTransformationsAdaptiveGroups`) show December at 6,690
+  requests with **0 billable**, and uploads kept working past 5,000 — no cap in effect today.
+  ~12 transformations per photograph.
+- **Vercel Hobby (confirmed via API: team zt6, plan hobby): 100 deployments a day**; each Publish is two commits = two builds (~50
   publishes a day). Hobby is also for non-commercial use — this is a business site.
 - Everything else is roomy: 25MB a photo, content.json 152KB against GitHub's 100MB, R2 10GB free.
 

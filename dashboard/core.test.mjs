@@ -473,6 +473,9 @@ ok('the misconfiguration message does not name env vars to the client',
   console.log('\nKV operations per request');
   const w = readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8');
   const fn = w.slice(w.indexOf('async function uploadsManifest('), w.indexOf('\nconst content = async'));
+  ok('photo records carry their metadata, so the library loads from list() with no reads (100,000 reads a day, free plan)',
+    /metadata: rec/.test(w) && /k\.metadata/.test(fn) && /await putPhoto\(env, key, man\)/.test(w) && !/putJson\(env, PHOTO_PREFIX/.test(w));
+  ok('upgrading old records never breaks a page and is capped per call', /upgrades = 100/.test(fn) && /try \{ await putPhoto/.test(fn));
   ok('the library is read in bulk, never one read per photograph (1,000 KV operations per request)',
     /env\.STATE\.get\(chunk, 'json'\)/.test(fn) && /i \+= 100/.test(fn) && !/names\.map\(\(n\) => env\.STATE\.get/.test(fn));
 }

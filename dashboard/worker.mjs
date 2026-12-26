@@ -42,6 +42,17 @@ const putJson = (env, key, v) => env.STATE.put(key, JSON.stringify(v));
    An upload now writes only its own record, which nothing else touches, and the flat manifest
    the generator reads is assembled on demand. */
 const photoRecord = (env, key) => env.STATE.get(PHOTO_PREFIX + key, 'json');
+/* Each photograph's record is ALSO stored as the key's metadata (2026-12-26), so the whole
+   library comes back from list() alone — one list operation per 1,000 photographs and no reads.
+   The free plan allows 100,000 KV reads a day and bulk reads are billed per key, so reading
+   ~600 records on every listings view ran the client out mid-afternoon ("KV get() limit
+   exceeded for the day"). Metadata is capped at 1,024 bytes; records are ~540 (max 706), and
+   one that will not fit is stored without it and read the old way. */
+const META_MAX = 1000;
+const putPhoto = (env, key, rec) => {
+  const text = JSON.stringify(rec);
+  return env.STATE.put(PHOTO_PREFIX + key, text, text.length <= META_MAX ? { metadata: rec } : {});
+};
 
 /* Moves the old single record into one per photograph, once. Safe to run again (it is a no-op
    the moment the old record is gone) and safe to run twice at the same time, because both runs
@@ -50,33 +61,42 @@ async function migrateManifest(env) {
   const old = await env.STATE.get(MANIFEST_KEY, 'json');
   if (!old) return;
   const recs = photoRecords(old);
-  for (const [key, rec] of Object.entries(recs)) await putJson(env, PHOTO_PREFIX + key, rec);
+  for (const [key, rec] of Object.entries(recs)) await putPhoto(env, key, rec);
   await env.STATE.delete(MANIFEST_KEY);
 }
 
 /* The whole library, flattened back into the shape build-pages.mjs reads: one list call per
-   1,000 photographs, one bulk read per 100. */
+   1,000 photographs, the records riding along as metadata. */
 async function uploadsManifest(env) {
   await migrateManifest(env);
-  const names = [];
+  const recs = [];
+  const bare = [];
   let cursor;
   for (;;) {
     const page = await env.STATE.list({ prefix: PHOTO_PREFIX, cursor });
-    names.push(...page.keys.map((k) => k.name));
+    for (const k of page.keys) (k.metadata && typeof k.metadata === 'object' ? recs.push(k.metadata) : bare.push(k.name));
     if (page.list_complete) break;
     cursor = page.cursor;
   }
-  /* 100 keys a read (2026-12-26). A Worker may make 1,000 KV operations per request, on every
-     plan, and this used to be one read per photograph: 538 photographs after nine days, so
-     Publish (and the listings view) would have started failing at ~990. A bulk read of up to
-     100 keys counts as ONE operation, so 10,000 photographs is ~110 operations. */
-  const recs = [];
-  for (let i = 0; i < names.length; i += 100) {
-    const chunk = names.slice(i, i + 100);
+  /* Records written before metadata existed (or too big for it): read 100 at a time, and give
+     up to 100 of them their metadata per call, so they stop costing reads. The free plan allows
+     1,000 writes a day, so this is spread over a few calls, and a refused write is ignored:
+     the record is still read, it just stays "bare" until a later call upgrades it. */
+  let upgrades = 100;
+  for (let i = 0; i < bare.length; i += 100) {
+    const chunk = bare.slice(i, i + 100);
     const got = await env.STATE.get(chunk, 'json');
-    for (const n of chunk) recs.push(got.get(n));
+    for (const n of chunk) {
+      const rec = got.get(n);
+      if (!rec) continue;
+      recs.push(rec);
+      if (upgrades > 0 && JSON.stringify(rec).length <= META_MAX) {
+        upgrades--;
+        try { await putPhoto(env, n.slice(PHOTO_PREFIX.length), rec); } catch (e) { upgrades = 0; console.error('metadata upgrade skipped', e.message); }
+      }
+    }
   }
-  return Object.assign({}, ...recs.filter(Boolean));
+  return Object.assign({}, ...recs);
 }
 
 const content = async (env) => {
@@ -132,7 +152,7 @@ async function ingest(env, key, bytes, contentType) {
       man[`${slug}-og`] = { file: `${slug}-og.jpg`, w: 1200, h: 630, base };
     }
   }
-  await putJson(env, PHOTO_PREFIX + key, man);
+  await putPhoto(env, key, man);
   return { key, written, w: W, h: H };
 }
 
