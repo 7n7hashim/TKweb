@@ -230,6 +230,18 @@ export const LOCATIONS = {
   // Added 2026-12-24 (client's ask), with stock in both: Loftel Ruaka and a house on Peponi Road.
   ruaka: { label: 'Ruaka', region: 'nairobi', city: 'Kiambu', blurb: 'A fast-growing town just north of the city, off Limuru Road beside Runda.' },
   thigiri: { label: 'Thigiri', region: 'nairobi', city: 'Nairobi', blurb: 'Quiet, leafy residential roads off Peponi Road, between Spring Valley and Gigiri.' },
+  // Added 2026-12-26 (client's ask). Ruiru was already here. "Sabaki utawala" filed as two
+  // places: Sabaki is off Mombasa Road by Athi River, Utawala off the Eastern Bypass.
+  'tatu-city': { label: 'Tatu City', region: 'nairobi', city: 'Kiambu', blurb: 'A planned new city off the Northern Bypass, near Ruiru in Kiambu County.' },
+  kiambu: { label: 'Kiambu', region: 'nairobi', city: 'Kiambu', blurb: 'Kiambu town and its surroundings, north of Nairobi along Kiambu Road.' },
+  mugutha: { label: 'Mugutha', region: 'nairobi', city: 'Kiambu', blurb: 'A residential area of Ruiru, in Kiambu County, off the Eastern Bypass.' },
+  kabete: { label: 'Kabete', region: 'nairobi', city: 'Kiambu', blurb: 'Residential areas north-west of Westlands, in Kiambu County.' },
+  'lower-kabete': { label: 'Lower Kabete', region: 'nairobi', city: 'Nairobi', blurb: 'Quiet roads along Lower Kabete Road, north-west of Westlands near Spring Valley.' },
+  utawala: { label: 'Utawala', region: 'nairobi', city: 'Nairobi', blurb: 'A fast-growing residential area off the Eastern Bypass, east of the city.' },
+  sabaki: { label: 'Sabaki', region: 'nairobi', city: 'Machakos', blurb: 'A residential area off Mombasa Road, near Athi River.' },
+  'athi-river': { label: 'Athi River', region: 'nairobi', city: 'Machakos', blurb: 'A town on Mombasa Road, south-east of Nairobi beyond Syokimau.' },
+  kitengela: { label: 'Kitengela', region: 'nairobi', city: 'Kajiado', blurb: 'A busy town on the Namanga Road, south of Nairobi beyond Athi River.' },
+  'rongai-gitaka': { label: 'Rongai Gitaka', region: 'nairobi', city: 'Kajiado', blurb: 'Gitaka, a residential area of Ongata Rongai off Magadi Road, south-west of Nairobi.' },
   ngong: { label: 'Ngong', region: 'nairobi', city: 'Kajiado', blurb: 'A town at the foot of the Ngong Hills, south-west of Nairobi.' },
   nyali: { label: 'Nyali', region: 'coast', city: 'Mombasa', blurb: 'Mombasa’s north-coast suburb across Nyali Bridge, close to the beach.' },
   mtwapa: { label: 'Mtwapa', region: 'coast', city: 'Kilifi', blurb: 'A coastal town on Mtwapa Creek, north of Mombasa.' },

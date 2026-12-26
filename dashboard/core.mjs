@@ -115,9 +115,7 @@ export async function freeKey(key, taken) {
 // to find in order than in the order they were added.
 // Ruaka and Thigiri added 2026-12-24 (client's ask): three listings had been filed under
 // Westlands because neither was on the menu.
-export const LOCATION_KEYS = ['gigiri', 'karen', 'kileleshwa', 'kilimani', 'kitisuru', 'lavington', 'loresho',
-  'mombasa-road', 'mtwapa', 'ngong', 'ngong-road', 'nyali', 'parklands', 'riverside', 'ruaka', 'ruiru', 'runda',
-  'syokimau', 'thigiri', 'upper-hill', 'valley-arcade', 'vipingo', 'westlands'];
+export const LOCATION_KEYS = ['athi-river', 'gigiri', 'kabete', 'karen', 'kiambu', 'kileleshwa', 'kilimani', 'kitengela', 'kitisuru', 'lavington', 'loresho', 'lower-kabete', 'mombasa-road', 'mtwapa', 'mugutha', 'ngong', 'ngong-road', 'nyali', 'parklands', 'riverside', 'rongai-gitaka', 'ruaka', 'ruiru', 'runda', 'sabaki', 'syokimau', 'tatu-city', 'thigiri', 'upper-hill', 'utawala', 'valley-arcade', 'vipingo', 'westlands'];
 
 /* The area, changed after creation. Refused unless it is on the menu: a key the site does not
    know has no label, no blurb and no filter, and buildListing's fall-back to westlands is

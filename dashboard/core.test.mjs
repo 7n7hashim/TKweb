@@ -212,7 +212,9 @@ ok('a cover is its own photograph', photoOf('holiday', tricky) === 'holiday');
 const real = JSON.parse(readFileSync(new URL('../brand_assets/uploads/manifest.json', import.meta.url), 'utf8'));
 const realRecs = photoRecords(real);
 ok('the live manifest groups without loss',
-  JSON.stringify(Object.assign({}, ...Object.values(realRecs))) === JSON.stringify(real),
+  // compared in stable key order: grouping by photograph reorders keys (e.g. 'x-1-g' vs 'x-10'),
+  // and the committed file is written through stableJson anyway
+  stableJson(Object.assign({}, ...Object.values(realRecs))) === stableJson(real),
   `${Object.keys(realRecs).length} photographs`);
 ok('every live record has a cover entry',
   Object.entries(realRecs).every(([k, r]) => k in r),
@@ -283,7 +285,7 @@ ok('the misconfiguration message does not name env vars to the client',
     /=== toB64\(text\)\) return \{ unchanged: true \}/.test(w) && !/atob\(cur\.content/.test(w));
 
   {
-    const toB64 = (x) => btoa(String.fromCharCode(...new TextEncoder().encode(x)));
+    const toB64 = (x) => { const b = new TextEncoder().encode(x); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
     const withEmoji = '{\n "note": "📍 Kilimani – 68 m² café"\n}\n';
     ok('base64-to-base64 sees identical non-ASCII bytes as unchanged',
       toB64(withEmoji) === toB64(withEmoji));

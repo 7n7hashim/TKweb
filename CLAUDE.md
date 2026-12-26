@@ -315,6 +315,15 @@ listing, so the site carries exactly that:
   `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
   footer only (NAV still drives both).
 
+## Ten more areas (client's ask, 2026-12-26)
+- Tatu City, Kiambu, Mugutha, Kabete, Lower Kabete, Utawala, Sabaki, Athi River, Kitengela,
+  Rongai Gitaka — in `LOCATIONS` and `LOCATION_KEYS` (33 now). Ruiru was already there. He wrote
+  "sabaki utawala": filed as **two** places (Sabaki is off Mombasa Road by Athi River, Utawala
+  off the Eastern Bypass). Labels match the dashboard's `LOC_LABEL` (derived from the key).
+- core.test.mjs's own `toB64` helper hit the same 125K-argument wall as the Worker had
+  (content.json is now 152KB, the manifest 372KB) and now chunks; the live-manifest check
+  compares in `stableJson` order (grouping reorders keys; nothing is lost).
+
 ## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
 - He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
   of 21 to choose from. **`LOCATIONS` now holds all 21** (Riverside, Kitisuru, Loresho, Gigiri,
