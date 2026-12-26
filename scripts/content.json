@@ -4408,6 +4408,136 @@
    "tenure": "Sale",
    "title": "5 Bedroom Townhouses for Sale, Runda, Nairobi",
    "type": "Townhouse"
+  },
+  {
+   "about": [
+    "Discover spacious 4 and 5-bedroom townhouses in **Kitengela Pampas, Kajiado**, by Ebony Estates Ltd. Designed for modern family living, these homes offer generous spaces, private backyards and lifestyle amenities within a secure gated community.",
+    "**Available Units & Prices**",
+    "- 4 Bedroom (168 sqm) – KSh 13.5M",
+    "- 4 Bedroom (160 sqm) – KSh 14M",
+    "- 4 Bedroom (208 sqm) – KSh 16.5M",
+    "- 5 Bedroom – From KSh 17.5M",
+    "**Development Features**",
+    "- Spacious living and dining areas",
+    "- Modern fitted kitchens",
+    "- Ensuite bedrooms in selected layouts",
+    "- Detached DSQ in selected units",
+    "- Private backyard",
+    "- Two parking spaces",
+    "**Amenities**",
+    "- Swimming pools and fully equipped gym",
+    "- Clubhouse and community hall",
+    "- Children's play area",
+    "- BBQ area and landscaped gardens",
+    "- Borehole and backup generator",
+    "- CCTV and 24-hour security",
+    "- Electric perimeter fencing",
+    "**Location:** Kitengela, Kajiado",
+    "**Developer:** Ebony Estates Ltd",
+    "**Expected Completion:** September 2027",
+    "Ideal for families seeking spacious homes and buyers looking for property investment in Kitengela.",
+    "**Call/WhatsApp: 0725 880133**",
+    "🌐 https://evolvepearlestates.co.ke"
+   ],
+   "address": "mombasa road, Nairobi",
+   "alt": {},
+   "area": "168",
+   "areaUnit": "m²",
+   "baths": "5",
+   "beds": "5",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "5",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "5",
+     "",
+     "bathrooms"
+    ],
+    [
+     "168",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Pampas Kitengela",
+    "in Mombasa Road."
+   ],
+   "images": {
+    "cover": "pampas-kitengela-pampas-estate-kitengela-2-1024x576",
+    "gallery": [
+     "pampas-kitengela-pampas-estate-kitengela-3-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-4-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-5-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-6-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-7-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-8-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-9-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-10-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-11-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-12-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-13-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-14-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-15-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-16-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-18-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-19-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-20-g",
+     "pampas-kitengela-pampas-estate-kitengela-21-g",
+     "pampas-kitengela-pampas-estate-kitengela-22-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-23-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-24-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-26-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-29-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-31-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-34-1024x576-g",
+     "pampas-kitengela-pampas-estate-kitengela-35-1024x576-g"
+    ]
+   },
+   "intro": "## 4 & 5 Bedroom Townhouses for Sale in Kitengela Pampas – From KSh 13.5M",
+   "kind": "property",
+   "location": "mombasa-road",
+   "name": "Pampas Kitengela",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "13.5M - 17.5M",
+    "note": "asking price",
+    "num": "13.5",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-14897",
+   "slug": "pampas-kitengela",
+   "stage": "offplan",
+   "status": "offplan",
+   "tenure": "Sale",
+   "title": "4 and 5 bedrooms for sale in kitengela",
+   "type": "Townhouse",
+   "units": [
+    {
+     "name": "4 Bedroom",
+     "price": "KES 14M",
+     "size": "160 sqm"
+    },
+    {
+     "name": "4 bedroom",
+     "price": "KES 16.5M",
+     "size": "208 sqm"
+    },
+    {
+     "name": "5bedroom",
+     "price": "KES 17.5M",
+     "size": "265"
+    }
+   ]
   }
  ],
  "listings": {},
