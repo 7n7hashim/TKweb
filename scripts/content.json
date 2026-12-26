@@ -4982,7 +4982,7 @@
     "in Westlands."
    ],
    "images": {
-    "cover": "5-bedrooms-with-dsq-in-lavington-garden-villas-1-1024x768-1",
+    "cover": "aya-residence-kileleshwa-aya-4-1-g",
     "gallery": [
      "5-bedrooms-with-dsq-in-lavington-garden-villas-2-1024x768-1-g",
      "5-bedrooms-with-dsq-in-lavington-garden-villas-3-1024x768-1-g",
@@ -5026,6 +5026,103 @@
    "status": "Ready",
    "tenure": "Sale",
    "type": "Mansion"
+  },
+  {
+   "about": [
+    "Experience upscale living in this exquisite 6-bedroom duplex villa with DSQ, located in the serene heart of Kileleshwa, Nairobi. Overlooking the lush Kischwa River valley and tucked away on Makueni Road – just off Oloitoktok Road – this modern residence offers unmatched elegance, privacy, and convenience.",
+    "Boasting a massive 740 sqm of beautifully designed space, this villa features expansive interiors, superior finishes, and a seamless blend of luxury and comfort. It’s part of an exclusive 11-story development offering a limited number of high-end duplex units crafted for those who appreciate modern architecture and thoughtful living.",
+    "Key Features:",
+    "6 Spacious Bedrooms + DSQ – Designed for both family living and entertaining",
+    "Bright Living and Dining Area – Open-plan layout with large windows for natural light",
+    "Modern Kitchen – Fully fitted with high-quality cabinetry",
+    "Multiple Balconies – Enjoy panoramic views and fresh air",
+    "Superior Finishes – Premium tiling, fixtures, and design aesthetics throughout",
+    "World-Class Amenities:",
+    "Rooftop Lounge Deck & Barbecue Area",
+    "Fully Equipped Gym",
+    "Solar Water Heating System",
+    "Video Intercom & 24/7 Security",
+    "High-Speed Lifts",
+    "Backup Generator & Borehole",
+    "Electric Fencing for Added Security",
+    "Secure Parking",
+    "Prime Location Highlights:",
+    "This duplex villa is ideally positioned at the junction of Makueni and Nyando Roads in a quiet neighborhood, away from the city’s hustle yet minutes from essential lifestyle hubs.",
+    "10 minutes to Valley Arcade, Junction Mall, Lavington Mall & Kasuku Centre",
+    "Easy access to Yaya Centre and Westlands via Oloitoktok Road",
+    "Surrounded by top-rated restaurants, schools, and recreational spots",
+    "Property Price",
+    "6-Bedroom Duplex Villa + DSQ ( 740 SQM)-Kes 100M",
+    "Flexible Payment Plan Available:",
+    "30% deposit",
+    "Balance on occupation",
+    "📞 Book Your Exclusive Viewing 0725880133"
+   ],
+   "address": "Makueni road",
+   "alt": {},
+   "area": "740",
+   "areaUnit": "m²",
+   "baths": "7",
+   "beds": "6",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "6",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "7",
+     "",
+     "bathrooms"
+    ],
+    [
+     "740",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "aya residence kileleshwa",
+    "in Kileleshwa."
+   ],
+   "images": {
+    "cover": "aya-residence-kileleshwa-aya-4-1-g",
+    "gallery": [
+     "aya-residence-kileleshwa-aya-1-1-g",
+     "aya-residence-kileleshwa-aya-2-1-g",
+     "aya-residence-kileleshwa-aya-3-1-g",
+     "aya-residence-kileleshwa-aya-4-1-g",
+     "aya-residence-kileleshwa-aya-5-1-g",
+     "aya-residence-kileleshwa-aya-6-1-g",
+     "aya-residence-kileleshwa-aya-8-1-g",
+     "aya-residence-kileleshwa-aya-9-1-g",
+     "aya-residence-kileleshwa-aya-10-1-g"
+    ]
+   },
+   "intro": "Luxurious 6-Bedroom Duplex Villa with DSQ for Sale in Kileleshwa",
+   "kind": "property",
+   "location": "kileleshwa",
+   "name": "aya residence kileleshwa",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "KES 100M",
+    "note": "asking price",
+    "num": "100",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-41965",
+   "slug": "aya-residence-kileleshwa",
+   "stage": "offplan",
+   "status": "offplan",
+   "tenure": "Sale",
+   "title": "Luxurious 6-Bedroom Duplex Villa with DSQ for Sale in Kileleshwa",
+   "type": "Apartment"
   }
  ],
  "listings": {},
