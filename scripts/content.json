@@ -5294,7 +5294,7 @@
     "in Lavington."
    ],
    "images": {
-    "cover": "543-kabaseria-av-543-kabasiran-avenue-1",
+    "cover": "hoodwink-villas-hookwood-garden-8-1024x768-g",
     "gallery": [
      "543-kabaseria-av-543-kabasiran-avenue-1-1-g",
      "543-kabaseria-av-543-kabasiran-avenue-2-1-g",
@@ -5304,6 +5304,7 @@
      "543-kabaseria-av-543-kabasiran-avenue-6-1-g"
     ]
    },
+   "inDevelopments": true,
    "intro": "543 Kabasiran Ave",
    "kind": "property",
    "location": "lavington",
@@ -5324,6 +5325,112 @@
    "tenure": "Sale",
    "title": "4 beds all ensuite with dsq in lavington",
    "type": "Townhouse"
+  },
+  {
+   "about": [
+    "Discover exclusive luxury living in Lavington with these elegant 5-bedroom all-ensuite villas, set within a private gated community of only 10 units.",
+    "Each villa offers approximately 4,000 sq. ft. of internal space, complemented by an 800 sq. ft. entertainment terrace, private garden and spacious family living areas.",
+    "Property Details",
+    "- Location: Lavington, Nairobi",
+    "- Property Type: Luxury Villas",
+    "- Bedrooms: 5 All Ensuite",
+    "- Size: 480 sqm",
+    "- Study and family room",
+    "- Detached DSQ",
+    "- Price: KES 75M",
+    "Key Features & Amenities",
+    "- Exclusive gated community of 10 villas",
+    "- Spacious entertainment terrace",
+    "- Private landscaped garden",
+    "- Backup generator",
+    "- Solar water heating",
+    "- Ample parking",
+    "- Recreational green spaces",
+    "- Excellent access to shopping malls, schools and Jaffery's Sports Club.",
+    "Nearby Amenities",
+    "- The Junction Mall",
+    "- Lavington Mall",
+    "- Westgate Mall",
+    "- St. Mary's School",
+    "- Strathmore School",
+    "- Loreto Convent Msongari",
+    "Price: KES 75 Million",
+    "Site visits strictly by appointment.",
+    "Call/WhatsApp: 0725 880133"
+   ],
+   "address": "lavington, Nairobi",
+   "alt": {},
+   "area": "480",
+   "areaUnit": "m²",
+   "baths": "6",
+   "beds": "5",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "5",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "6",
+     "",
+     "bathrooms"
+    ],
+    [
+     "480",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Hoodwink villas",
+    "in Lavington."
+   ],
+   "images": {
+    "cover": "hoodwink-villas-hookwood-garden-1-1024x768",
+    "gallery": [
+     "hoodwink-villas-hookwood-garden-2-1024x768-g",
+     "hoodwink-villas-hookwood-garden-3-1024x768-g",
+     "hoodwink-villas-hookwood-garden-4-1024x768-g",
+     "hoodwink-villas-hookwood-garden-5-1024x768-g",
+     "hoodwink-villas-hookwood-garden-6-1024x768-g",
+     "hoodwink-villas-hookwood-garden-7-1024x768-g",
+     "hoodwink-villas-hookwood-garden-8-1024x768-g",
+     "hoodwink-villas-hookwood-garden-9-1024x768-g",
+     "hoodwink-villas-hookwood-garden-10-1024x768-g",
+     "hoodwink-villas-hookwood-garden-11-1024x768-g",
+     "hoodwink-villas-hookwood-garden-12-1024x768-g",
+     "hoodwink-villas-hookwood-garden-13-1024x768-g",
+     "hoodwink-villas-hookwood-garden-14-1024x768-g",
+     "hoodwink-villas-hookwood-garden-15-1024x768-g",
+     "hoodwink-villas-hookwood-garden-16-1024x768-g",
+     "hoodwink-villas-hookwood-garden-17-1024x768-g",
+     "hoodwink-villas-hookwood-garden-1024x768-g"
+    ]
+   },
+   "intro": "Luxury 5-Bedroom Villas for Sale in Lavington, Nairobi – From KES 75M",
+   "kind": "property",
+   "location": "lavington",
+   "name": "Hoodwink villas",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "KES 75M",
+    "note": "asking price",
+    "num": "75",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-27617",
+   "slug": "hoodwink-villas",
+   "stage": "ready",
+   "status": "ready",
+   "tenure": "Sale",
+   "title": "5 bedrooms villas for sale in Lavington",
+   "type": "Villa"
   }
  ],
  "listings": {},
