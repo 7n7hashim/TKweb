@@ -37,8 +37,8 @@ const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
 // `amenities` and `units` are owned by applyEdit (cleaned, and routed to the field the
 // generator reads), like `intro` and `price`; the servers copy only the rest straight across.
-export const EDITABLE = ['status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable'];
-export const OWNED_BY_APPLY = ['position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable'];
+export const EDITABLE = ['name', 'status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable'];
+export const OWNED_BY_APPLY = ['name', 'position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable'];
 
 /* "Also available: 1, 2, 3 & 4 bedrooms" on the card (client's ask, 2026-12-24). He types the
    part after the colon, in his words; one line, and the label is ours, so a pasted
@@ -431,7 +431,25 @@ export function buildListing(form, existingSlugs) {
    `added` and are edited in place, so an edit has to honour the same two rules a create does:
    a pasted advert is split into a lead and a body, and a price typed in shillings becomes
    millions. Without this, editing a listing would undo what creating it got right. */
+/* A listing's name, from the create form or the Name box. */
+export const NAME_MAX = 90;
+export function cleanName(v) {
+  const name = String(v ?? '').replace(/\s+/g, ' ').trim();
+  if (!/[\p{L}\p{N}]/u.test(name)) throw new Error('Give the property a name.');
+  if (name.length > NAME_MAX) throw new Error(`Keep the name under ${NAME_MAX} characters.`);
+  return name;
+}
+
 export function applyEdit(listing, patch) {
+  /* Only a listing created in the dashboard can be renamed: the copy of a hand-authored one names
+     it in its sentences. The web address keeps the first name, because Google and anyone he sent
+     the link to already have it. */
+  if (patch.name !== undefined) {
+    const name = cleanName(patch.name);
+    // the welcome heading buildListing wrote starts with the name; one written by hand is left alone
+    if (Array.isArray(listing.headline) && listing.headline[0] === listing.name) listing.headline = [name, ...listing.headline.slice(1)];
+    listing.name = name;
+  }
   Object.assign(listing, overrideFields(listing, patch));
   if (patch.price) {
     const priced = normalisePrice(patch.price.num ?? listing.price.num, patch.price.unit ?? listing.price.unit);

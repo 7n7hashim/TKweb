@@ -132,7 +132,13 @@
         Add a photograph below and press Save — it goes live at the next Publish. Until then
         nobody can see it.</div></div>` : ''}
 
-      <section class="card">
+      ${l.mine ? `<section class="card">
+        <h3>Name</h3>
+        <p class="hint">The name on the property&rsquo;s card. The page&rsquo;s web address does not change, so links you have already sent keep working.</p>
+        <input data-f="name" value="${esc(l.name)}" maxlength="90" aria-label="Name" />
+      </section>
+
+` : ''}      <section class="card">
         <h3>Price and availability</h3>
         <p class="hint">This is what shows on the card, the search results and the top of the property's own page.</p>
         <div class="grid three">

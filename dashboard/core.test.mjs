@@ -468,6 +468,20 @@ ok('the misconfiguration message does not name env vars to the client',
   }
 }
 
+/* ---------- renaming a listing (2026-12-27) ---------- */
+{
+  console.log('\nrenaming');
+  const l = buildListing({ name: '254 Peponi ASpartments', priceNum: '45', location: 'westlands' }, []);
+  applyEdit(l, { name: '  254 Peponi  Apartments ' });
+  ok('the name changes and the web address does not', l.name === '254 Peponi Apartments' && l.slug === '254-peponi-aspartments');
+  ok('the heading that carried the name follows', l.headline[0] === '254 Peponi Apartments');
+  applyEdit(l, { status: 'Ready' });
+  ok('a save without a name leaves it alone', l.name === '254 Peponi Apartments');
+  await throws('a blank name is refused', () => applyEdit(l, { name: ' ' }), /name/);
+  await throws('so is a very long one', () => applyEdit(l, { name: 'x'.repeat(91) }), /under 90/);
+  ok('a hand-authored listing is not renamed', !('name' in overrideFields({ name: 'A' }, { name: 'B' })) && OWNED_BY_APPLY.includes('name'));
+}
+
 /* ---------- the dashboard's state is in D1, not KV (2026-12-27); behaviour is in worker.test.mjs ---------- */
 {
   console.log('\nstorage');

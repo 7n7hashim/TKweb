@@ -315,6 +315,11 @@ listing, so the site carries exactly that:
   `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
   footer only (NAV still drives both).
 
+## Renaming a listing (client's ask, 2026-12-27)
+- The edit form has a **Name** box for listings created in the dashboard (`cleanName()`, applied in
+  `applyEdit()` only). The slug never changes: the old address is indexed and already shared.
+  Hand-authored listings have no box, because their copy names them in its sentences.
+
 ## Photographs are resized in the browser (2026-12-27)
 - Cloudflare Images allows 5,000 unique resizes a month free (format does not count, so ~5 per
   photograph, ~1,000 photographs); December was at roughly 4,200. `prepare()` in
