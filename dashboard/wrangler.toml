@@ -55,10 +55,9 @@ binding = "IMAGES"
 binding = "MEDIA"
 bucket_name = "evolve-pearl-media"
 
-# Working state between publishes: the edit layer and the uploads manifest.
-[[kv_namespaces]]
-binding = "STATE"
-id = "6dea6a2b364d4e068f61e04f8f371877"
+# Working state between publishes (the edit layer and the photo library) is in D1 — see STATS at
+# the end of this file and store.mjs. It was in KV until 2026-12-27; the old namespace,
+# 6dea6a2b364d4e068f61e04f8f371877, is left as it stood that day as a backup. Nothing reads it.
 
 [vars]
 # Where the built site lives. The Worker reads <SITE_URL>/listings.json to know what is on it.
@@ -80,7 +79,7 @@ SITE_URL = "https://evolvepearlestates.co.ke"
 # CHANGING THIS LINE ONLY AFFECTS THE NEXT UPLOAD. ingest() stamps the value into each manifest
 # entry as `base` at upload time, and imgPath() renders that stored value into the src on the
 # page, so everything already uploaded keeps the old host until the stored `base` is rewritten
-# in BOTH KV and brand_assets/uploads/manifest.json. That is what rebase-photos.mjs is for.
+# in BOTH D1 and brand_assets/uploads/manifest.json. That is what rebase-photos.mjs is for.
 # Verify a new host serves before pointing anything at it: all 90 objects were checked on this
 # one, bytes identical to the old host, before the 32 entries were moved.
 PUBLIC_MEDIA_BASE = "https://media.evolvepearlestates.co.ke"
@@ -94,6 +93,8 @@ GITHUB_BRANCH = "evolve-pearl-estates"
 
 # Visitor counts (2026-12-24): one row per day per page, and one per visitor per day under a
 # daily-salted hash. No cookies, no IP addresses stored. See stats.mjs.
+# Since 2026-12-27 it also holds the dashboard's own state (tables photos, content; store.mjs).
+# After adding a migration:  npx wrangler d1 migrations apply evolve-pearl-stats --remote
 [[d1_databases]]
 binding = "STATS"
 database_name = "evolve-pearl-stats"

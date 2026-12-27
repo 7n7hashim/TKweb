@@ -72,9 +72,8 @@ inputs and reruns the build.
   one of them completely. On 2026-12-17 that shipped a `content.json` naming eight PineCrest
   photographs against a manifest holding five, and the site would not build at all. Reproduced
   deliberately afterwards: three uploads at once, 4 of 12 entries survived.
-  On Cloudflare each photograph now has its own KV record (`photo:<key>`) that no other upload
-  touches, and the flat manifest the generator reads is assembled on demand; the old single
-  record is migrated across on first read and deleted. On Node the manifest is one file — the
+  On Cloudflare each photograph has its own row in D1 (`photos`, see `store.mjs`) that no other
+  upload touches, and the flat manifest the generator reads is assembled on demand. On Node the manifest is one file — the
   file the repo commits — so uploads are queued instead. Either way, 12 of 12 survive.
 
 ## On Cloudflare
@@ -88,7 +87,7 @@ Three things changed, and only three:
 | | Local (`server.mjs`) | Cloudflare (`worker.mjs`) |
 |---|---|---|
 | Resize | `sharp` | the **Images** binding |
-| State | files on disk | **KV** (working state) + **R2** (the photographs) |
+| State | files on disk | **D1** (working state, `store.mjs`) + **R2** (the photographs) |
 | Publish | spawns the generator | **commits to GitHub**, the host rebuilds on push |
 
 ### Why photographs are never committed
@@ -106,19 +105,19 @@ which a copy taken at deploy time would not be.
 
 ### Bindings
 
-Declared in `dashboard/wrangler.toml`. Create them first, then put the KV id in that file.
+Declared in `dashboard/wrangler.toml`. Create them first, then put the D1 id in that file.
 
 | Binding | Kind | What it is for |
 |---|---|---|
 | `ASSETS` | Assets (`./public`) | the interface — anything that is not `/api/*` |
 | `IMAGES` | Images | resizing; replaces `sharp` |
 | `MEDIA` | R2 bucket | every resized photo, plus `originals/`. **Needs public read** (or a custom domain) at `PUBLIC_MEDIA_BASE`, because the live pages link straight to it |
-| `STATE` | KV namespace | the edit layer and the uploads manifest between publishes |
-| `STATS` | D1 database `evolve-pearl-stats` | website visitor counts (`stats.mjs`; schema in `migrations/0001_stats.sql`) |
+| `STATS` | D1 database `evolve-pearl-stats` | the edit layer and the photo library between publishes (`store.mjs`), and the visitor counts (`stats.mjs`). Schema in `migrations/`. In KV until 2026-12-27; the old namespace is an untouched backup |
 
 ```
 npx wrangler r2 bucket create evolve-pearl-media
-npx wrangler kv namespace create STATE
+npx wrangler d1 create evolve-pearl-stats
+npx wrangler d1 migrations apply evolve-pearl-stats --remote
 ```
 
 ### Variables (`[vars]` in wrangler.toml — not secret)
@@ -163,11 +162,11 @@ node dashboard/worker.test.mjs   # 28 checks — the Worker's HTTP surface, agai
 
 `core` covers the listing factory, the slug rules, the shape table and the session cookie,
 including forged signatures, tampered expiries and expired tokens. `worker` runs the real
-Worker against fakes for KV, R2, the site's `listings.json` and the GitHub contents API — so
+Worker against fakes for D1 (real SQL on `node:sqlite`), R2, the site's `listings.json` and the GitHub contents API — so
 routing, auth, the field whitelist, draft handling and **the exact commit Publish makes** are
 all proved: two files, valid base64, right branch, no photographs.
 
-**The bindings themselves are not tested.** Images, R2, KV and a real GitHub token need a
+**The bindings themselves are not tested.** Images, R2, D1 and a real GitHub token need a
 Cloudflare account, so the first deploy is where those are proved. Expect to iterate once on
 `PUBLIC_MEDIA_BASE` in particular — the bucket has to be publicly readable, or every photograph
 on the live site 404s.

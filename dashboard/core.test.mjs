@@ -468,16 +468,13 @@ ok('the misconfiguration message does not name env vars to the client',
   }
 }
 
-/* ---------- the photo library is read 100 keys at a time (2026-12-26) ---------- */
+/* ---------- the dashboard's state is in D1, not KV (2026-12-27); behaviour is in worker.test.mjs ---------- */
 {
-  console.log('\nKV operations per request');
+  console.log('\nstorage');
   const w = readFileSync(new URL('./worker.mjs', import.meta.url), 'utf8');
-  const fn = w.slice(w.indexOf('async function uploadsManifest('), w.indexOf('\nconst content = async'));
-  ok('photo records carry their metadata, so the library loads from list() with no reads (100,000 reads a day, free plan)',
-    /metadata: rec/.test(w) && /k\.metadata/.test(fn) && /await putPhoto\(env, key, man\)/.test(w) && !/putJson\(env, PHOTO_PREFIX/.test(w));
-  ok('upgrading old records never breaks a page and is capped per call', /upgrades = 100/.test(fn) && /try \{ await putPhoto/.test(fn));
-  ok('the library is read in bulk, never one read per photograph (1,000 KV operations per request)',
-    /env\.STATE\.get\(chunk, 'json'\)/.test(fn) && /i \+= 100/.test(fn) && !/names\.map\(\(n\) => env\.STATE\.get/.test(fn));
+  const toml = readFileSync(new URL('./wrangler.toml', import.meta.url), 'utf8');
+  ok('nothing uses KV (1,000 writes a day on the free plan)', !/env\.STATE/.test(w) && !/^\[\[kv_namespaces/m.test(toml));
+  ok('storage errors are rewritten before they reach the agency', /D1_\|SQLITE_\|limit exceeded/.test(w));
 }
 
 /* ---------- the search-page clean-up must never delete a listing page (2026-12-26) ---------- */

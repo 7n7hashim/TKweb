@@ -7,7 +7,7 @@
  * upload — every photograph already in the library keeps pointing at the old host until the
  * stored `base` is rewritten. That has to happen in BOTH places or the two disagree:
  *
- *   1. KV, under `photo:<key>` — what the dashboard reads and what the next Publish commits.
+ *   1. D1, the `photos` table — what the dashboard reads and what the next Publish commits.
  *   2. brand_assets/uploads/manifest.json — what build-pages.mjs reads on Vercel right now.
  *
  * ORDER MATTERS. Attach and verify the new host FIRST. Rewriting to a host that does not serve
@@ -36,31 +36,32 @@ if (!from || !to) { console.error('Need --from <url> and --to <url>.'); process.
 if (!/^https:\/\//.test(to)) { console.error('--to must be https://.'); process.exit(1); }
 if (from === to) { console.error('--from and --to are the same.'); process.exit(1); }
 
-const nsId = (readFileSync('wrangler.toml', 'utf8').match(/\[\[kv_namespaces\]\][\s\S]*?id\s*=\s*"([^"]+)"/) || [])[1];
-if (!nsId) { console.error('No KV namespace id in wrangler.toml.'); process.exit(1); }
-const wrangler = (...a) => execFileSync('npx', ['wrangler', ...a], { encoding: 'utf8', maxBuffer: 1 << 26 });
+const DB = 'evolve-pearl-stats';
+const wrangler = (...a) => execFileSync('npx', ['wrangler', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 
-/* --- 1. the live library in KV --- */
-const keys = JSON.parse(wrangler('kv', 'key', 'list', '--namespace-id', nsId, '--remote'))
-  .map((k) => k.name).filter((n) => n.startsWith('photo:'));
+/* --- 1. the live library in D1 --- */
+const rows = JSON.parse(wrangler('d1', 'execute', DB, '--remote', '--json', '--command', 'SELECT key, rec FROM photos'))[0].results;
 
-let kvChanged = 0, kvEntries = 0, skipped = 0;
-for (const name of keys) {
-  const rec = JSON.parse(wrangler('kv', 'key', 'get', name, '--namespace-id', nsId, '--remote'));
+let dbChanged = 0, dbEntries = 0, skipped = 0;
+const q = (s) => `'${s.replace(/'/g, "''")}'`;
+const updates = [];
+for (const { key, rec: text } of rows) {
+  const rec = JSON.parse(text);
   let touched = false;
   for (const [entry, v] of Object.entries(rec)) {
-    kvEntries++;
+    dbEntries++;
     if (v && v.base === from) { v.base = to; touched = true; }
     else if (v && v.base && v.base !== to) { skipped++; console.warn(`  ! ${entry} has an unexpected base: ${v.base}`); }
   }
   if (!touched) continue;
-  kvChanged++;
-  console.log(`${apply ? 'rewrote' : 'would rewrite'}  ${name}`);
-  if (apply) {
-    const tmp = join(mkdtempSync(join(tmpdir(), 'rebase-')), 'rec.json');
-    writeFileSync(tmp, JSON.stringify(rec));
-    wrangler('kv', 'key', 'put', name, '--namespace-id', nsId, '--remote', '--path', tmp);
-  }
+  dbChanged++;
+  console.log(`${apply ? 'rewriting' : 'would rewrite'}  ${key}`);
+  updates.push(`UPDATE photos SET rec = ${q(JSON.stringify(rec))} WHERE key = ${q(key)};`);
+}
+if (apply && updates.length) {
+  const tmp = join(mkdtempSync(join(tmpdir(), 'rebase-')), 'rebase.sql');
+  writeFileSync(tmp, updates.join('\n'));
+  wrangler('d1', 'execute', DB, '--remote', '--yes', '--file', tmp);
 }
 
 /* --- 2. the committed manifest the site builds from --- */
@@ -69,7 +70,7 @@ let fileChanged = 0;
 for (const v of Object.values(man)) if (v && v.base === from) { v.base = to; fileChanged++; }
 if (apply && fileChanged) writeFileSync(MANIFEST, stableJson(man));
 
-console.log(`\nKV: ${kvChanged}/${keys.length} records, ${kvEntries} entries scanned${skipped ? `, ${skipped} with an unexpected base` : ''}`);
+console.log(`\nD1: ${dbChanged}/${rows.length} records, ${dbEntries} entries scanned${skipped ? `, ${skipped} with an unexpected base` : ''}`);
 console.log(`manifest.json: ${fileChanged} entries${apply && fileChanged ? ' (written)' : ''}`);
 if (!apply) console.log('\nDry run. Re-run with --apply to write, then commit the manifest and Publish.');
 else console.log('\nNow commit brand_assets/uploads/manifest.json so the site rebuilds with the new host.');

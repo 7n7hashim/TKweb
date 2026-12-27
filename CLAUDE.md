@@ -315,6 +315,25 @@ listing, so the site carries exactly that:
   `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
   footer only (NAV still drives both).
 
+## The dashboard's state moved from KV to D1 (2026-12-27)
+- He hit the free plan's 1,000 KV writes a day (1,107; about 620 of them were the previous day's
+  metadata upgrade). `dashboard/store.mjs` now keeps the photo library (`photos`, one row per
+  photograph) and content.json (`content`, one row per listing) in `evolve-pearl-stats`, the
+  visitor counter's D1 database, binding `STATS`. Free allowance: 100,000 rows written and 5M
+  read a day, shared with the counter. **Every mention of KV below this is history.**
+- **Content edits made by hand go to D1 as well as the repo**, or the next Publish wipes them:
+  `npx wrangler d1 execute evolve-pearl-stats --remote`, table `content`, part `added`.
+- `saveContent()` writes only the rows that changed, so two people editing two listings no longer
+  undo each other. A listings view reads one row per photograph: ~800 today, so ~6,000 views a day.
+- The old KV namespace `6dea6a2b364d4e068f61e04f8f371877` is an untouched backup as of the move;
+  nothing reads it. Rolling back to Worker version `2f831c91` would lose edits made since.
+- Storage errors reach the agency in plain words; the detail goes to the Worker log.
+- `worker.test.mjs` works again (it had been crashing since KV `list()` arrived) and runs the real
+  SQL and migrations on `node:sqlite`. `wrangler dev --local` cannot test an upload: its R2 refuses
+  the Images output stream ("known length"), which the real one accepts.
+- Limits that remain: Vercel's 100 builds a day (~50 Publishes) and Workers' 100,000 requests a
+  day (dashboard and visitor beacons together).
+
 ## Limits on how much he can post (checked 2026-12-26)
 - **KV: 1,000 operations per Worker request, every plan.** `uploadsManifest()` read one KV key
   per photograph — 538 after nine days — so Publish and the listings view would have failed at

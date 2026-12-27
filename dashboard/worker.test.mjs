@@ -1,14 +1,35 @@
-/* Exercises the Worker's whole HTTP surface against fakes for every binding — KV, R2, the
+/* Exercises the Worker's whole HTTP surface against fakes for every binding — D1 (real SQL, on
+   node:sqlite, from the real migrations), R2, the
    site's listings.json and the GitHub contents API — so the routing, the auth, the validation
    and the shape of the commit Publish makes are all proved on this machine.
 
-   What this does NOT prove: the real bindings. Images, R2, KV and a real GitHub token need a
+   What this does NOT prove: the real bindings. Images, R2, D1 and a real GitHub token need a
    Cloudflare account, so the first deploy is where those are tested.
    Run:  node dashboard/worker.test.mjs   */
 import worker from './worker.mjs';
-import { readFileSync } from 'node:fs';
+import { loadContent, saveContent, putPhoto, uploadsManifest } from './store.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { photoRecords, stableJson } from './core.mjs';
+import { DatabaseSync } from 'node:sqlite';
 
-const kv = new Map();
+/* D1's own surface over a real SQLite: prepare/bind/first/all/run, and batch as a transaction. */
+const sql = new DatabaseSync(':memory:');
+const migrations = new URL('./migrations/', import.meta.url);
+for (const f of readdirSync(migrations).sort()) sql.exec(readFileSync(new URL(f, migrations), 'utf8'));
+let writes = 0;
+const stmt = (q, args = []) => {
+  // D1 binds ?1 ?2 by position; node:sqlite wants them named
+  const go = (m) => sql.prepare(q)[m](...(args.length ? [Object.fromEntries(args.map((a, i) => [`?${i + 1}`, a]))] : []));
+  const run = () => { const r = go('run'); writes += Number(r.changes); return { success: true }; };
+  return { bind: (...a) => stmt(q, a), first: async () => go('get') ?? null, all: async () => ({ results: go('all') }), run: async () => run(), run_: run };
+};
+const db = {
+  prepare: (q) => stmt(q),
+  batch: async (list) => {
+    sql.exec('BEGIN');
+    try { const r = list.map((x) => x.run_()); sql.exec('COMMIT'); return r; } catch (e) { sql.exec('ROLLBACK'); throw e; }
+  },
+};
 const r2 = new Map();
 const commits = [];
 const listings = JSON.parse(readFileSync(new URL('../listings.json', import.meta.url), 'utf8'));
@@ -21,10 +42,7 @@ const env = {
   GITHUB_REPO: 'owner/repo',
   GITHUB_BRANCH: 'main',
   GITHUB_TOKEN: 'test-token',
-  STATE: {
-    get: async (k, t) => (kv.has(k) ? (t === 'json' ? JSON.parse(kv.get(k)) : kv.get(k)) : null),
-    put: async (k, v) => kv.set(k, v),
-  },
+  STATS: db,
   MEDIA: { put: async (k, v) => r2.set(k, v), delete: async (ks) => [].concat(ks).forEach((k) => r2.delete(k)) },
 };
 
@@ -58,7 +76,7 @@ ok('a forged cookie is refused', (await call('/api/listings', { headers: { cooki
 console.log('\nreading what is live');
 const ls = await (await call('/api/listings', { headers: { cookie } })).json();
 /* listings.json is everything the site was last built with, the dashboard's own creations
-   included. baseListingsOf() drops those, because they are already in KV — counting them from
+   included. baseListingsOf() drops those, because they are already in D1 — counting them from
    both sources would show the agency two of each. */
 const fromSite = listings.filter((l) => !l.createdInDashboard);
 ok('reads the listings from the site', ls.listings.length === fromSite.length, `${ls.listings.length} vs ${fromSite.length}`);
@@ -67,8 +85,8 @@ ok('offers the form its options', Array.isArray(ls.options.locations) && ls.opti
 
 console.log('\nediting');
 await post('/api/listing', { slug: ls.listings[0].slug, status: 'Edited on Cloudflare', nefarious: 'ignored' }, cookie);
-const c1 = JSON.parse(kv.get('content.json'));
-ok('writes the edit to KV', c1.listings[ls.listings[0].slug].status === 'Edited on Cloudflare');
+const c1 = await loadContent(db);
+ok('writes the edit to the database', c1.listings[ls.listings[0].slug].status === 'Edited on Cloudflare');
 ok('ignores a field it does not own', !('nefarious' in c1.listings[ls.listings[0].slug]));
 
 console.log('\ncreating');
@@ -88,6 +106,52 @@ const delBase = await (await post('/api/listing/delete', { slug: ls.listings[1].
 ok('refuses to delete a hand-authored listing', /only be hidden/.test(delBase.error || ''));
 ok('deletes one of its own', (await (await post('/api/listing/delete', { slug: 'cloud-test-villas' }, cookie)).json()).ok === true);
 
+console.log('\nstorage');
+{
+  // the real content.json and manifest go in and come out the same
+  const real = JSON.parse(readFileSync(new URL('../scripts/content.json', import.meta.url), 'utf8'));
+  const man = JSON.parse(readFileSync(new URL('../brand_assets/uploads/manifest.json', import.meta.url), 'utf8'));
+  sql.exec('DELETE FROM content');
+  const c = await loadContent(db);
+  Object.assign(c, { listings: real.listings, added: real.added, removed: real.removed });
+  await saveContent(db, c);
+  ok('content.json round-trips byte for byte', stableJson(await loadContent(db)) === stableJson(real));
+  for (const [k, rec] of Object.entries(photoRecords(man))) await putPhoto(db, k, rec);
+  ok('the photo library round-trips byte for byte', stableJson(await uploadsManifest(db)) === stableJson(man));
+
+  const slug = real.added[3].slug;
+  writes = 0;
+  await post('/api/listing', { slug, status: 'One row' }, cookie);
+  ok('a save writes one row', writes === 1, String(writes));
+  ok('and keeps the order of the listings', (await loadContent(db)).added.map((l) => l.slug).join() === real.added.map((l) => l.slug).join());
+  writes = 0;
+  await saveContent(db, await loadContent(db));
+  ok('saving nothing writes nothing', writes === 0);
+
+  const one = await loadContent(db), two = await loadContent(db);
+  one.added[0].status = 'first person'; two.added[1].status = 'second person';
+  await saveContent(db, one); await saveContent(db, two);
+  const both = await loadContent(db);
+  ok('two people editing two listings both keep their work', both.added[0].status === 'first person' && both.added[1].status === 'second person');
+
+  const x = await loadContent(db), y = await loadContent(db);
+  x.added.push({ slug: 'same', name: 'X' }); y.added.push({ slug: 'same', name: 'Y' });
+  await saveContent(db, x);
+  ok('a clashing new listing is refused, not overwritten', await saveContent(db, y).then(() => false, () => true)
+    && (await loadContent(db)).added.find((l) => l.slug === 'same').name === 'X');
+
+  const key = Object.keys(photoRecords(man))[0];
+  const used = await post('/api/photo/delete', { key: real.added[0].images.cover }, cookie);
+  ok('a photograph in use cannot be deleted', used.status === 409);
+  await putPhoto(db, 'spare', { spare: { widths: [640], w: 640, h: 427, base: 'https://m.test' } });
+  ok('a spare one can', (await (await post('/api/photo/delete', { key: 'spare' }, cookie)).json()).ok === true && !('spare' in await uploadsManifest(db)) && key in await uploadsManifest(db));
+
+  const down = await worker.fetch(new Request('https://d.test/api/listings', { headers: { cookie } }),
+    { ...env, STATS: { prepare: () => { throw new Error('D1_ERROR: daily limit exceeded'); } } });
+  const said = (await down.json()).error;
+  ok('a storage failure is said in plain words', down.status === 500 && !/D1|limit/.test(said), said);
+}
+
 console.log('\npublish');
 const pub = await (await post('/api/publish', {}, cookie)).json();
 ok('publish succeeds', pub.ok === true, JSON.stringify(pub).slice(0, 200));
@@ -104,7 +168,7 @@ ok('the commit message says where it came from', /dashboard/i.test(commits[0].bo
 console.log('\nguards');
 const noTok = await (await post('/api/publish', {}, cookie).then((r) => r)).json().catch(() => ({}));
 env.GITHUB_TOKEN = '';
-ok('publish refuses without a token', /GITHUB_REPO and GITHUB_TOKEN/.test((await (await post('/api/publish', {}, cookie)).json()).error || ''));
+ok('publish refuses without a token', /not switched on/.test((await (await post('/api/publish', {}, cookie)).json()).error || ''));
 env.GITHUB_TOKEN = 'test-token';
 const noCfg = await worker.fetch(new Request('https://d.test/api/listings'), { ...env, DASH_PASSWORD: '' });
 ok('refuses to run unconfigured', noCfg.status === 503);

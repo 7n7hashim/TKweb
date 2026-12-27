@@ -3,7 +3,7 @@
    with the three Node-specific parts replaced:
 
      resize    sharp (a native binary, which will not run in a Worker)  →  the Images binding
-     state     files on disk                                            →  KV + R2
+     state     files on disk                                            →  D1 + R2
      publish   spawning the generator                                   →  a commit to GitHub,
                                                                            which the host builds
 
@@ -13,98 +13,20 @@
    Bindings and secrets are listed in dashboard/README.md and wrangler.toml.
    ============================================================================================ */
 import { recordHit, readStats } from './stats.mjs';
+import { loadContent, saveContent, photoRecord, putPhoto, deletePhoto, uploadsManifest } from './store.mjs';
 import {
-  SHAPES, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit,
+  SHAPES, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, editorFields, overrideFields, applyEdit,
   slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret,
-  PHOTO_PREFIX, photoRecords, stableJson, newestFirst, byPosition } from './core.mjs';
+  stableJson, newestFirst, byPosition } from './core.mjs';
 
-const CONTENT_KEY = 'content.json';
-// The old single-record manifest. Nothing writes it any more — migrateManifest() reads it once
-// to split it into one record per photograph, then deletes it. Keep the name until the live KV
-// no longer has it; after that it can go.
-const MANIFEST_KEY = 'uploads-manifest.json';
 const MAX_UPLOAD = 25 * 1024 * 1024;
 
 const json = (v, status = 200, headers = {}) =>
   new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
 
-/* ---------- state lives in KV between publishes ---------- */
-const getJson = async (env, key, fallback) => {
-  const v = await env.STATE.get(key, 'json');
-  return v ?? fallback;
-};
-const putJson = (env, key, v) => env.STATE.put(key, JSON.stringify(v));
-
-/* ---------- the uploads manifest, one KV record per photograph ----------
-   Why it is not one record: see PHOTO_PREFIX in core.mjs. In short, an upload reads the
-   manifest, spends seconds resizing, then writes it back — so two overlapping uploads lose one
-   of them, which is how the site came to name eight photographs against a manifest of five.
-   An upload now writes only its own record, which nothing else touches, and the flat manifest
-   the generator reads is assembled on demand. */
-const photoRecord = (env, key) => env.STATE.get(PHOTO_PREFIX + key, 'json');
-/* Each photograph's record is ALSO stored as the key's metadata (2026-12-26), so the whole
-   library comes back from list() alone — one list operation per 1,000 photographs and no reads.
-   The free plan allows 100,000 KV reads a day and bulk reads are billed per key, so reading
-   ~600 records on every listings view ran the client out mid-afternoon ("KV get() limit
-   exceeded for the day"). Metadata is capped at 1,024 bytes; records are ~540 (max 706), and
-   one that will not fit is stored without it and read the old way. */
-const META_MAX = 1000;
-const putPhoto = (env, key, rec) => {
-  const text = JSON.stringify(rec);
-  return env.STATE.put(PHOTO_PREFIX + key, text, text.length <= META_MAX ? { metadata: rec } : {});
-};
-
-/* Moves the old single record into one per photograph, once. Safe to run again (it is a no-op
-   the moment the old record is gone) and safe to run twice at the same time, because both runs
-   write byte-identical records before either deletes the original. */
-async function migrateManifest(env) {
-  const old = await env.STATE.get(MANIFEST_KEY, 'json');
-  if (!old) return;
-  const recs = photoRecords(old);
-  for (const [key, rec] of Object.entries(recs)) await putPhoto(env, key, rec);
-  await env.STATE.delete(MANIFEST_KEY);
-}
-
-/* The whole library, flattened back into the shape build-pages.mjs reads: one list call per
-   1,000 photographs, the records riding along as metadata. */
-async function uploadsManifest(env) {
-  await migrateManifest(env);
-  const recs = [];
-  const bare = [];
-  let cursor;
-  for (;;) {
-    const page = await env.STATE.list({ prefix: PHOTO_PREFIX, cursor });
-    for (const k of page.keys) (k.metadata && typeof k.metadata === 'object' ? recs.push(k.metadata) : bare.push(k.name));
-    if (page.list_complete) break;
-    cursor = page.cursor;
-  }
-  /* Records written before metadata existed (or too big for it): read 100 at a time, and give
-     up to 100 of them their metadata per call, so they stop costing reads. The free plan allows
-     1,000 writes a day, so this is spread over a few calls, and a refused write is ignored:
-     the record is still read, it just stays "bare" until a later call upgrades it. */
-  let upgrades = 100;
-  for (let i = 0; i < bare.length; i += 100) {
-    const chunk = bare.slice(i, i + 100);
-    const got = await env.STATE.get(chunk, 'json');
-    for (const n of chunk) {
-      const rec = got.get(n);
-      if (!rec) continue;
-      recs.push(rec);
-      if (upgrades > 0 && JSON.stringify(rec).length <= META_MAX) {
-        upgrades--;
-        try { await putPhoto(env, n.slice(PHOTO_PREFIX.length), rec); } catch (e) { upgrades = 0; console.error('metadata upgrade skipped', e.message); }
-      }
-    }
-  }
-  return Object.assign({}, ...recs);
-}
-
-const content = async (env) => {
-  const c = await getJson(env, CONTENT_KEY, {});
-  c.listings ||= {}; c.removed ||= []; c.added ||= [];
-  c.note ||= CONTENT_NOTE;
-  return c;
-};
+/* ---------- state lives in D1 between publishes (store.mjs) ----------
+   The database is the visitor counter's; the binding keeps its first name, STATS. */
+const content = (env) => loadContent(env.STATS);
 
 /* ---------- resize, through the Images binding ----------
    Same shapes and widths as optimize-images.mjs and the Node server, so a photo uploaded here
@@ -152,13 +74,12 @@ async function ingest(env, key, bytes, contentType) {
       man[`${slug}-og`] = { file: `${slug}-og.jpg`, w: 1200, h: 630, base };
     }
   }
-  await putPhoto(env, key, man);
+  await putPhoto(env.STATS, key, man);
   return { key, written, w: W, h: H };
 }
 
 async function removeUpload(env, key) {
-  await migrateManifest(env);
-  const man = (await photoRecord(env, key)) || {};
+  const man = (await photoRecord(env.STATS, key)) || {};
   const slugs = Object.keys(man);
   const doomed = [`originals/${key}`];
   for (const s of slugs) {
@@ -167,7 +88,7 @@ async function removeUpload(env, key) {
   }
   // R2 deletes up to 1000 keys a call, which is far more than one photo produces
   await env.MEDIA.delete(doomed);
-  await env.STATE.delete(PHOTO_PREFIX + key);
+  await deletePhoto(env.STATS, key);
   return doomed.length;
 }
 
@@ -245,7 +166,7 @@ async function publish(env) {
   steps.push({ step: 'Save the listings', ok: true,
     out: `${Object.keys(c.listings).length} edited, ${c.added.length} added, ${c.removed.length} hidden${rc.unchanged ? ' — nothing new to save' : ''}` });
 
-  const man = await uploadsManifest(env);
+  const man = await uploadsManifest(env.STATS);
   const rm = await commitFile(env, repo, branch, 'brand_assets/uploads/manifest.json', stableJson(man),
     `Photographs updated from the dashboard, ${stamp}`);
   steps.push({ step: 'Save the photographs', ok: true,
@@ -267,7 +188,7 @@ async function publish(env) {
    The Worker cannot import site-data.mjs: that is JavaScript in the repo, and this runs
    elsewhere. So build-pages.mjs publishes listings.json beside the site and the Worker reads
    it — always in step with what is actually deployed, which a copy taken at deploy time would
-   not be. The listings the dashboard itself created come from KV and are added on top. */
+   not be. The listings the dashboard itself created come from D1 and are added on top. */
 async function baseListingsOf(env) {
   if (!env.SITE_URL) throw new Error('SITE_URL is not set, so the dashboard cannot read the current listings.');
   const res = await fetch(`${String(env.SITE_URL).replace(/\/$/, '')}/listings.json`, {
@@ -275,7 +196,7 @@ async function baseListingsOf(env) {
   });
   if (!res.ok) throw new Error(`Could not read the current listings from the website (${res.status}).`);
   const all = await res.json();
-  // anything the dashboard created is already in KV; keep one copy, not two
+  // anything the dashboard created is already in D1; keep one copy, not two
   return all.filter((l) => !l.createdInDashboard);
 }
 
@@ -314,7 +235,7 @@ export default {
 
       if (path === '/api/listings' && req.method === 'GET') {
         const c = await content(env);
-        const man = await uploadsManifest(env);
+        const man = await uploadsManifest(env.STATS);
         const baseListings = await baseListingsOf(env);
         const all = newestFirst([...baseListings, ...c.added].filter((l) => !c.removed.includes(l.slug)), c.added);
         const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
@@ -357,7 +278,7 @@ export default {
           Object.assign(next, overrideFields({ ...base, ...next }, patch));
           c.listings[patch.slug] = next;
         }
-        await putJson(env, CONTENT_KEY, c);
+        await saveContent(env.STATS, c);
         return json({ ok: true, slug: patch.slug, draft: !!(mine && !(mine.images && mine.images.cover)) });
       }
 
@@ -368,7 +289,7 @@ export default {
         const taken = [...baseListings.map((l) => l.slug), ...c.added.map((l) => l.slug), ...c.removed];
         const l = buildListing(form, taken);
         c.added.push(l);
-        await putJson(env, CONTENT_KEY, c);
+        await saveContent(env.STATS, c);
         return json({ ok: true, slug: l.slug, listing: l });
       }
 
@@ -376,7 +297,7 @@ export default {
         const { slug } = await req.json();
         const c = await content(env);
         delete c.listings[slug];
-        await putJson(env, CONTENT_KEY, c);
+        await saveContent(env.STATS, c);
         return json({ ok: true });
       }
 
@@ -385,7 +306,7 @@ export default {
         const c = await content(env);
         c.removed = c.removed.filter((s) => s !== slug);
         if (hidden) c.removed.push(slug);
-        await putJson(env, CONTENT_KEY, c);
+        await saveContent(env.STATS, c);
         return json({ ok: true, removed: c.removed });
       }
 
@@ -397,7 +318,7 @@ export default {
         c.added.splice(at, 1);
         delete c.listings[slug];
         c.removed = c.removed.filter((s) => s !== slug);
-        await putJson(env, CONTENT_KEY, c);
+        await saveContent(env.STATS, c);
         return json({ ok: true });
       }
 
@@ -409,16 +330,14 @@ export default {
         if (file.size > MAX_UPLOAD) return json({ error: 'That photograph is over 25MB.' }, 413);
 
         const asked = photoKey(form.get('key') || file.name.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;
-        await migrateManifest(env);
-        const key = form.get('overwrite') === 'yes' ? asked : await freeKey(asked, (k) => photoRecord(env, k));
+        const key = form.get('overwrite') === 'yes' ? asked : await freeKey(asked, (k) => photoRecord(env.STATS, k));
         const bytes = await file.arrayBuffer();
         return json({ ok: true, ...(await ingest(env, key, bytes, file.type)) });
       }
 
       if (path === '/api/photo/delete' && req.method === 'POST') {
         const { key } = await req.json();
-        await migrateManifest(env);
-        if (!(await photoRecord(env, key))) return json({ error: 'That photo was not uploaded here, so it cannot be deleted here.' }, 400);
+        if (!(await photoRecord(env.STATS, key))) return json({ error: 'That photo was not uploaded here, so it cannot be deleted here.' }, 400);
         const c = await content(env);
         const baseListings = await baseListingsOf(env);
         const all = [...baseListings, ...c.added];
@@ -448,6 +367,12 @@ export default {
       if (/^GitHub \d+/.test(raw)) {
         console.error('publish failed:', raw);
         return json({ error: 'Could not save to the website just now. Try Publish again in a moment; if it keeps failing, let your developer know.' }, 500);
+      }
+      /* The same for the database: "KV put() limit exceeded for the day" meant nothing to him. */
+      if (/D1_|SQLITE_|limit exceeded/i.test(raw)) {
+        console.error('storage failed:', raw);
+        if (/UNIQUE constraint/i.test(raw)) return json({ error: 'A listing with that name was created a moment ago. Refresh the page to see it.' }, 409);
+        return json({ error: 'That could not be saved or loaded just now. Try again in a moment; if it keeps failing, let your developer know.' }, 500);
       }
       return json({ error: raw }, 500);
     }
