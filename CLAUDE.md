@@ -355,6 +355,10 @@ listing, so the site carries exactly that:
   (content.json is now 152KB, the manifest 372KB) and now chunks; the live-manifest check
   compares in `stableJson` order (grouping reorders keys; nothing is lost).
 
+## Langata, Kikuyu, Kikuyu Kamangu (client's ask, 2026-12-27)
+- Added to `LOCATIONS` and `LOCATION_KEYS` (36 now). Kikuyu and Kikuyu Kamangu are two separate
+  places, as he wrote them.
+
 ## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
 - He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
   of 21 to choose from. **`LOCATIONS` now holds all 21** (Riverside, Kitisuru, Loresho, Gigiri,
