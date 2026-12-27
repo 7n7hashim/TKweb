@@ -124,7 +124,9 @@ for (const file of SCANNED) {
 for (const file of SCANNED) {
   let src;
   try { src = readFileSync(file, 'utf8'); } catch { continue; }
-  for (const m of src.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+  /* The lookbehind starts a match only at a rule's beginning. Without it every character of a
+     100KB page is tried as a start, and the check took minutes once there were 75 pages. */
+  for (const m of src.matchAll(/(?<=^|[{}])([^{}]*)\{([^{}]*)\}/g)) {
     const bg = (m[2].match(/background(?:-color)?:\s*(#[0-9A-Fa-f]{6})\b/) || [])[1];
     const fg = (m[2].match(/(?<!-)color:\s*(#[0-9A-Fa-f]{6})\b/) || [])[1];
     if (!bg || !fg) continue;
