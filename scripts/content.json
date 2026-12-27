@@ -5230,6 +5230,100 @@
    "status": "ready",
    "tenure": "Sale",
    "type": "Townhouse"
+  },
+  {
+   "about": [
+    "Nestled in the prestigious Lavington suburb of Nairobi, discover an elegant 4-bedroom all-ensuite townhouse in a luxury 12-unit development off Kabasiran Avenue. This upscale residence combines modern design with serene surroundings, offering the perfect blend of comfort and sophistication.",
+    "Property type: Townhouse",
+    "Bedrooms: 4 (All Ensuite) + DSQ",
+    "Location: Off Kabasiran Avenue, Lavington, Nairobi",
+    "Price: KES 65,000,000",
+    "Contact and WhatsApp: 0725880133",
+    "Site visit: By appointment only",
+    "Features:",
+    "Built-up area: 403 sqm",
+    "Private lush garden for tranquil outdoor living",
+    "2-car garage for secure parking",
+    "Fitted custom appliances in the kitchen and laundry room",
+    "Self-contained DSQ with a private entrance",
+    "Spacious living areas with elegant finishes",
+    "Split into two rows of semi-conjoined units separated by a driveway",
+    "Amenities:",
+    "Heated swimming pool for year-round enjoyment",
+    "Fully equipped gym and steam room for a healthy lifestyle",
+    "Clubhouse for social gatherings and leisure activities",
+    "Kids play area for safe and fun outdoor activities",
+    "Solar system for energy efficiency",
+    "Full backup generator and alarm systems for security and peace of mind",
+    "24-hour security ensuring a safe living environment",
+    "Why Choose This Lavington Townhouse:",
+    "Located in the upmarket Lavington suburb, known for its tranquil and green environment",
+    "Proximity to top schools, shopping centers, and essential amenities",
+    "Ideal for families seeking luxurious living with privacy and convenience",
+    "Available for sale at KES 65M or for rent at KES 350,000 per month (inclusive of service charge)"
+   ],
+   "address": "kabaseria av",
+   "alt": {},
+   "area": "403",
+   "areaUnit": "m²",
+   "baths": "5",
+   "beds": "4",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "4",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "5",
+     "",
+     "bathrooms"
+    ],
+    [
+     "403",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "543 kabaseria av",
+    "in Lavington."
+   ],
+   "images": {
+    "cover": "543-kabaseria-av-543-kabasiran-avenue-1",
+    "gallery": [
+     "543-kabaseria-av-543-kabasiran-avenue-1-1-g",
+     "543-kabaseria-av-543-kabasiran-avenue-2-1-g",
+     "543-kabaseria-av-543-kabasiran-avenue-3-1-g",
+     "543-kabaseria-av-543-kabasiran-avenue-4-1-g",
+     "543-kabaseria-av-543-kabasiran-avenue-5-1-g",
+     "543-kabaseria-av-543-kabasiran-avenue-6-1-g"
+    ]
+   },
+   "intro": "543 Kabasiran Ave",
+   "kind": "property",
+   "location": "lavington",
+   "name": "543 kabaseria av",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "KES 65M",
+    "note": "asking price",
+    "num": "65",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-57916",
+   "slug": "543-kabaseria-av",
+   "stage": "ready",
+   "status": "ready",
+   "tenure": "Sale",
+   "title": "4 beds all ensuite with dsq in lavington",
+   "type": "Townhouse"
   }
  ],
  "listings": {},
