@@ -515,7 +515,7 @@
     "in Ruiru."
    ],
    "images": {
-    "cover": "national-park-villas-and-townhouses-4-bedrooms-with-dsq-in-s",
+    "cover": "palm-court-ruiru-mugutha-palm-court-estate-1-1024x7682",
     "gallery": [
      "palm-court-ruiru-mugutha-palm-court-estate-2-1024x7683-g",
      "palm-court-ruiru-mugutha-palm-court-estate-4-1024x7684-g",
@@ -554,9 +554,9 @@
    "type": "Villa",
    "units": [
     {
-     "name": "4 bedrooms villas",
-     "price": "KES 30M",
-     "size": "250"
+     "name": "5bedrooms plus dsq",
+     "price": "KES 27.5M",
+     "size": "280"
     }
    ]
   },
@@ -814,14 +814,29 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "4beds plus dsq",
-     "price": "KES 36.3M",
-     "size": "275"
+     "name": "1bed + study",
+     "price": "KES 96.2M",
+     "size": "74"
     },
     {
-     "name": "5beds plus dsq",
-     "price": "KES 45M",
-     "size": "365"
+     "name": "2beds",
+     "price": "KES 11.57M",
+     "size": "89"
+    },
+    {
+     "name": "2beds",
+     "price": "KES 12.09M",
+     "size": "93"
+    },
+    {
+     "name": "2beds",
+     "price": "KES 13.26M",
+     "size": "102"
+    },
+    {
+     "name": "3bedrooms",
+     "price": "KES 18.3M",
+     "size": "141"
     }
    ]
   },
@@ -1865,21 +1880,7 @@
     ]
    ],
    "featured": true,
-   "features": [
-    "Rooftop Swimming Pool ✔ Elegant Luxury Lobby ✔ Fully Equipped Gym ✔ Landscaped…",
-    "Rooftop BBQ & Recreation Area",
-    "Luxury Garden",
-    "Backup Generator",
-    "Borehole & Water Storage Facilities",
-    "High-Speed Elevators",
-    "Ample Parking",
-    "CCTV Surveillance",
-    "Electric Fencing",
-    "Intercom System",
-    "24/7 Manned Security",
-    "Satellite TV & Fibre Optic Infrastructure",
-    "Boardroom"
-   ],
+   "features": [],
    "headline": [
     "Golden Apple",
     "in Lavington."
@@ -1917,29 +1918,7 @@
    "status": "Offplan",
    "tenure": "Sale",
    "title": "2 bedrooms for sale in lavington",
-   "type": "Apartment",
-   "units": [
-    {
-     "name": "1bedoom",
-     "price": "KES 7.5M",
-     "size": "63.6"
-    },
-    {
-     "name": "2 Bedroom (Master Ensuite)",
-     "price": "KES 12.5M",
-     "size": "107.5 sqm"
-    },
-    {
-     "name": "2 bedroom master ensuite plus dsq",
-     "price": "KES 13.5M",
-     "size": "116.69sqm"
-    },
-    {
-     "name": "2 Bedroom + DSQ (Master ensuitee)",
-     "price": "KES 14M",
-     "size": "121.75sqm"
-    }
-   ]
+   "type": "Apartment"
   },
   {
    "about": [
@@ -2254,7 +2233,19 @@
      "size": "63.6"
     },
     {
-     "name": "2"
+     "name": "2 Bedroom (Master Ensuite)",
+     "price": "KES 12.5M",
+     "size": "107.5 sqm"
+    },
+    {
+     "name": "2 bedroom master ensuite plus dsq",
+     "price": "KES 13.5M",
+     "size": "116.69sqm"
+    },
+    {
+     "name": "2 Bedroom + DSQ (Master ensuitee)",
+     "price": "KES 14M",
+     "size": "121.75sqm"
     }
    ]
   },
@@ -2798,7 +2789,7 @@
     "in Westlands."
    ],
    "images": {
-    "cover": "mara-forest-residency-2-454577-g",
+    "cover": "mara-forest-residency-454571",
     "gallery": [
      "mara-forest-residency-454572-g",
      "mara-forest-residency-454573-g",
@@ -2849,14 +2840,44 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "3 beds plus sq",
-     "price": "KES 26M",
-     "size": "203"
+     "name": "Studio",
+     "price": "KES 5.3M",
+     "size": "37sqm"
     },
     {
-     "name": "4 bedrooms",
-     "price": "KES 33M",
-     "size": "247"
+     "name": "Studio",
+     "price": "KES 6.5M",
+     "size": "45sqm"
+    },
+    {
+     "name": "1bed",
+     "price": "KES 8.9M",
+     "size": "65sqm"
+    },
+    {
+     "name": "1bed",
+     "price": "KES 9.5M",
+     "size": "68sqm"
+    },
+    {
+     "name": "1bed",
+     "price": "KES 9.9M",
+     "size": "75"
+    },
+    {
+     "name": "1bed",
+     "price": "KES 10M",
+     "size": "80"
+    },
+    {
+     "name": "2beds",
+     "price": "KES 13.5M",
+     "size": "97"
+    },
+    {
+     "name": "2 beds",
+     "price": "KES 14M",
+     "size": "102sqm"
     }
    ]
   },
@@ -3586,18 +3607,32 @@
    ],
    "featured": true,
    "features": [
-    "Swimming pool and fully equipped gym",
-    "Rooftop padel court and sky golf",
-    "Rooftop BBQ and outdoor sky cinema",
-    "Indoor mini-cinema",
-    "Landscaped gardens (approximately 0.9 acres)",
-    "Co-working space",
-    "Restaurant and coffee lounge",
-    "Children's playroom and pet-friendly spaces",
-    "Pool room and 24-hour laundry",
-    "High-speed lifts",
-    "Backup generator and borehole",
-    "CCTV and fingerprint access"
+    "Health, Fitness and Recreation",
+    "Heated infinity swimming pool",
+    "Fully equipped modern gym",
+    "Dedicated yoga room",
+    "Circular jogging track",
+    "Children's play and activity area",
+    "Lifestyle and Entertainment",
+    "Residents' reading lounge",
+    "Leisure lounge",
+    "Cafeteria",
+    "Landscaped green art garden",
+    "Rooftop garden",
+    "Rooftop BBQ facilities",
+    "Sky cinema",
+    "Rooftop residents' lounge",
+    "Dual landscaped courtyards",
+    "Convenience and Security",
+    "Four high-speed lifts",
+    "Three basement parking levels",
+    "Borehole water supply",
+    "Centralized water purification system",
+    "Full backup generator",
+    "CCTV surveillance",
+    "24/7 security",
+    "Housekeeping services",
+    "On-site facility management"
    ],
    "headline": [
     "Avana Oasis Apartments for Sale on Riara Road Nairobi | From KSh 7.5M",
@@ -3733,30 +3768,25 @@
    ],
    "featured": true,
    "features": [
-    "Heated swimming pool",
-    "Rooftop sky lounge / sky club",
-    "Fully equipped gym",
-    "Steam and sauna",
-    "Jogging and walking track",
-    "Landscaped gardens",
-    "Children’s play area",
+    "Swimming pool and fully equipped gym",
+    "Rooftop padel court and sky golf",
+    "Rooftop BBQ and outdoor sky cinema",
+    "Indoor mini-cinema",
+    "Landscaped gardens (approximately 0.9 acres)",
+    "Co-working space",
+    "Restaurant and coffee lounge",
+    "Children's playroom and pet-friendly spaces",
+    "Pool room and 24-hour laundry",
     "High-speed lifts",
-    "Full backup generator",
-    "Borehole and reliable water supply",
-    "CCTV surveillance and 24/7 security",
-    "Electric fence and access control",
-    "Video intercom system",
-    "Ample parking",
-    "EV charging stations",
-    "Solar panels and solar water heating",
-    "Concierge-style entrance and reception area"
+    "Backup generator and borehole",
+    "CCTV and fingerprint access"
    ],
    "headline": [
     "Longines Bay",
     "in Kilimani."
    ],
    "images": {
-    "cover": "vesper-loft-versper-loft-3-1024x576-2-g",
+    "cover": "longines-bay-longines-bay-1-1024x576",
     "gallery": [
      "longines-bay-longines-bay-2-1024x928-g",
      "longines-bay-longines-bay-3-819x1024-g",
@@ -3792,24 +3822,7 @@
    "status": "offplan",
    "tenure": "Sale",
    "title": "5 Bedroom Duplex for Sale on Kabarnet Road, Kilimani – From KSh 20.8M",
-   "type": "Apartment",
-   "units": [
-    {
-     "name": "1 bederoom duplex apartment",
-     "price": "KES 12.19M",
-     "size": "76sqm"
-    },
-    {
-     "name": "1 bedroom duplex",
-     "price": "KES 12.99M",
-     "size": "81 sqm"
-    },
-    {
-     "name": "2 bedrooms duplex",
-     "price": "KES 20.5M",
-     "size": "128 sqm"
-    }
-   ]
+   "type": "Apartment"
   },
   {
    "about": [
@@ -3883,42 +3896,17 @@
    ],
    "featured": true,
    "features": [
-    "Duplex Features",
-    "Two-level duplex layout",
-    "1, 2 and 3 bedroom options",
-    "Study room in the 3-bedroom layout",
-    "Spacious living areas",
-    "Dining area",
-    "Modern kitchens",
-    "Contemporary bathrooms",
-    "Large windows",
-    "Good natural lighting",
-    "Smart lock systems",
-    "Elevated Westlands views from selected apartments",
-    "Functional layouts for homeowners and investors",
-    "The double-level design provides more separation between private and social…",
-    "Amenities",
-    "🏊 Infinity swimming pool",
-    "🏋️ Fully equipped gym",
-    "🌿 Rooftop green garden",
-    "🎬 Cinema",
-    "💻 Co-working space",
-    "🏢 Conference room",
-    "🛋️ Club lounge",
-    "☕ Café and restaurant",
-    "🛝 Children’s play area",
-    "🛒 Mini mart",
-    "🧺 Laundry facilities",
-    "🛎️ Reception lobby",
-    "🛗 High-speed lifts",
-    "🚗 Three-level parking",
-    "🔐 Smart locks",
-    "🚪 Access control",
-    "📹 CCTV surveillance",
-    "🛡️ 24-hour security",
-    "⚡ Backup generator",
-    "💧 Borehole water",
-    "🌆 Scenic city views"
+    "Enjoy exceptional lifestyle facilities including:",
+    "Swimming pool and fully equipped gym",
+    "Rooftop padel court and sky golf",
+    "Rooftop BBQ and outdoor cinema",
+    "Indoor mini-cinema",
+    "Landscaped gardens",
+    "Children's playroom and pet-friendly spaces",
+    "Restaurant and coffee lounge",
+    "Co-working spaces",
+    "Backup generator and borehole",
+    "High-speed lifts and 24-hour security"
    ],
    "headline": [
     "Longines bay",
@@ -3964,19 +3952,39 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "1 bederoom duplex apartment",
-     "price": "KES 12.19M",
-     "size": "76sqm"
+     "name": "Studio Apartment",
+     "price": "KES 3.74M",
+     "size": "39sqm"
     },
     {
-     "name": "1 bedroom duplex",
-     "price": "KES 12.99M",
-     "size": "81 sqm"
+     "name": "Studio Apartment",
+     "price": "KES 4.54M",
+     "size": "40sqm"
     },
     {
-     "name": "2 bedrooms duplex",
-     "price": "KES 20.5M",
-     "size": "128 sqm"
+     "name": "Studio Apartment",
+     "price": "KES 5.35M",
+     "size": "48sqm"
+    },
+    {
+     "name": "1 bedroom apartment",
+     "price": "KES 6.77M",
+     "size": "72sqm"
+    },
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 8.79M",
+     "size": "87sqm"
+    },
+    {
+     "name": "2 bedrooms apartment",
+     "price": "KES 8.91M",
+     "size": "88sqm"
+    },
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 8.911M",
+     "size": "94 sqm"
     }
    ]
   },
@@ -4471,7 +4479,7 @@
     "in Mombasa Road."
    ],
    "images": {
-    "cover": "himalaya-villas-himaya-villas-townhouses-2-1024x768-g",
+    "cover": "pampas-kitengela-pampas-estate-kitengela-2-1024x576",
     "gallery": [
      "pampas-kitengela-pampas-estate-kitengela-3-1024x576-g",
      "pampas-kitengela-pampas-estate-kitengela-4-1024x576-g",
@@ -4518,7 +4526,7 @@
    "ref": "EP-14897",
    "slug": "pampas-kitengela",
    "stage": "offplan",
-   "status": "ready",
+   "status": "offplan",
    "tenure": "Sale",
    "title": "4 and 5 bedrooms for sale in kitengela",
    "type": "Townhouse",
@@ -4542,33 +4550,38 @@
   },
   {
    "about": [
-    "Own an exceptional luxury villa in Lavington, Nairobi, set within an exclusive gated development of only six villas. Designed for upscale family living, this elegant home combines spacious interiors, premium finishes, privacy, and modern convenience.",
-    "Property Features:",
-    "- Spacious 750 sqm plot.",
-    "- 5 generously sized all-en-suite bedrooms.",
-    "- Master bedroom with walk-in closet and soaking tub.",
-    "- Double-volume lounge with floor-to-ceiling windows.",
-    "- Fully fitted gourmet kitchen.",
-    "- Private landscaped garden.",
-    "- Terrace with panoramic views.",
-    "- Basement DSQ.",
-    "- Secure parking for 4 cars.",
-    "- Multi-purpose room ideal for a home office, prayer room, or glam room.",
-    "Premium Amenities & Finishes:",
-    "- Engineered wooden floors and Travertine tiles.",
-    "- Smart bathroom mirrors and rain showers.",
-    "- Recessed LED lighting.",
-    "- Sliding glass doors and Juliet balconies.",
-    "- Elegant contemporary interiors.",
-    "Price: KSh 115,000,000",
-    "Payment Plan: 20% deposit with flexible payment options.",
-    "Only 1 Villa Remaining",
-    "An exclusive opportunity to own a luxury family home in one of Nairobi's most prestigious neighbourhoods.garden villas",
-    "Call/WhatsApp: 0725 880133",
-    "Book your private viewing today"
+    "Own an exclusive **5-bedroom luxury mansion in Runda, Nairobi**, set within a secure gated community of only 16 villas. Each home sits on a generous **¼-acre plot**, offering privacy, space and an exceptional family lifestyle.",
+    "Designed by Ashamo Interiors, these three-level villas feature spacious ensuite bedrooms, a grand double-volume entrance, elegant living and dining areas, a family room, private study, DSQ, fitted kitchen, outdoor terraces and landscaped gardens.",
+    "Property Features",
+    "- 5 spacious bedrooms, all ensuite",
+    "- Master suite with fireplace, walk-in closet and private balcony",
+    "- Three-level architectural design",
+    "- Grand entrance foyer with double-volume ceiling",
+    "- Spacious lounge with fireplace",
+    "- Separate dining area and private TV room",
+    "- Family room with terrace",
+    "- Home office/study",
+    "- Fully fitted Italian-designed kitchen",
+    "- Separate sluice kitchen and pantry",
+    "- DSQ and laundry area",
+    "- Private landscaped garden",
+    "- Outdoor decks and terraces",
+    "- Quarter-acre plot per villa",
+    "- Secure gated community of only 16 homes",
+    "Prime Runda Location",
+    "Convenient access to:",
+    "- Village Market",
+    "- Two Rivers Mall",
+    "- Gigiri and the UN offices",
+    "- Rosslyn",
+    "- Muthaiga",
+    "- Kiambu Road",
+    "- Leading international schools",
+    "Selling Price: KSh 150,000,000**",
+    "Ideal for families, diplomats and buyers seeking an exclusive residence in one of Nairobi's prestigious neighbourhoods.",
+    "Call/WhatsApp: 0725 880133**"
    ],
    "address": "runda, Nairobi",
-   "alsoAvailable": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
    "alt": {},
    "area": "450",
    "areaUnit": "m²",
@@ -4597,10 +4610,10 @@
    "features": [],
    "headline": [
     "5 bedroom Mansion for sale in Runda",
-    "in Lavington."
+    "in Runda."
    ],
    "images": {
-    "cover": "5-bedrooms-with-dsq-in-lavington-garden-villas-10-1024x768-1-g",
+    "cover": "5-bedroom-mansion-for-sale-in-rund-dise-residence-1-1024x682",
     "gallery": [
      "5-bedroom-mansion-for-sale-in-rund-dise-residence-2-1024x682-g",
      "5-bedroom-mansion-for-sale-in-rund-dise-residence-3-682x1024-g",
@@ -4644,9 +4657,9 @@
     ]
    },
    "inDevelopments": true,
-   "intro": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
+   "intro": "5 Bedroom Mansion for Sale in Runda – KSh 150M 450sqm",
    "kind": "property",
-   "location": "lavington",
+   "location": "runda",
    "name": "5 bedroom Mansion for sale in Runda- Paradise",
    "nearby": [],
    "position": 1,
@@ -4660,7 +4673,7 @@
    "ref": "EP-99881",
    "slug": "5-bedroom-mansion-for-sale-in-runda-paradise",
    "stage": "offplan",
-   "status": "ready",
+   "status": "offplan",
    "tenure": "Sale",
    "title": "5 bedroom mansion for sale in runda- paradice residence",
    "type": "Mansion"
@@ -4777,7 +4790,7 @@
     "in Lavington."
    ],
    "images": {
-    "cover": "himalaya-villas-himaya-villas-townhouses-2-1024x768-g",
+    "cover": "5-bedrooms-plus-2-dsqs-for-sale-in-gton-leroux-lavington-1-1",
     "gallery": [
      "5-bedrooms-plus-2-dsqs-for-sale-in-gton-leroux-lavington-2-1-g",
      "5-bedrooms-plus-2-dsqs-for-sale-in-gton-leroux-lavington-3-1-g",
@@ -4821,33 +4834,45 @@
   },
   {
    "about": [
-    "Own an exceptional luxury villa in Lavington, Nairobi, set within an exclusive gated development of only six villas. Designed for upscale family living, this elegant home combines spacious interiors, premium finishes, privacy, and modern convenience.",
-    "Property Features:",
-    "- Spacious 750 sqm plot.",
-    "- 5 generously sized all-en-suite bedrooms.",
-    "- Master bedroom with walk-in closet and soaking tub.",
-    "- Double-volume lounge with floor-to-ceiling windows.",
-    "- Fully fitted gourmet kitchen.",
-    "- Private landscaped garden.",
-    "- Terrace with panoramic views.",
-    "- Basement DSQ.",
-    "- Secure parking for 4 cars.",
-    "- Multi-purpose room ideal for a home office, prayer room, or glam room.",
-    "Premium Amenities & Finishes:",
-    "- Engineered wooden floors and Travertine tiles.",
-    "- Smart bathroom mirrors and rain showers.",
-    "- Recessed LED lighting.",
-    "- Sliding glass doors and Juliet balconies.",
-    "- Elegant contemporary interiors.",
-    "Price: KSh 115,000,000",
-    "Payment Plan: 20% deposit with flexible payment options.",
-    "Only 1 Villa Remaining",
-    "An exclusive opportunity to own a luxury family home in one of Nairobi's most prestigious neighbourhoods.garden villas",
-    "Call/WhatsApp: 0725 880133",
-    "Book your private viewing today"
+    "Discover exclusive luxury family living in **Lavington, Nairobi**, with these stunning 5-bedroom all-ensuite townhouses with detached DSQ, set within an intimate gated community of only **five residences**.",
+    "Each home sits on a spacious 0.4-acre compound and offers approximately **450 sqm of refined living space**, combining elegant architecture, premium finishes, generous interiors and modern security features. Designed for discerning families, these residences provide privacy, comfort and an exceptional lifestyle in one of Nairobi's most sought-after neighbourhoods.",
+    "Property Features & Layout",
+    "**Ground Floor**",
+    "- Smart main entrance door with advanced security access.",
+    "- Spacious living room with fireplace.",
+    "- Separate dining area.",
+    "- En-suite guest bedroom with fitted wardrobes.",
+    "- Modern open-plan kitchen with granite countertops.",
+    "- Spacious pantry.",
+    "- Family room opening onto a private backyard.",
+    "**First Floor**",
+    "- Two spacious en-suite bedrooms with private balconies.",
+    "- Additional guest bedroom with storage.",
+    "**Upper Floor**",
+    "- Grand master bedroom with private balcony.",
+    "- Luxurious master bathroom with bathtub.",
+    "- Additional en-suite bedroom, ideal for children.",
+    "Amenities & Lifestyle Features",
+    "- Detached staff accommodation (DSQ).",
+    "- Parking for 3 vehicles per townhouse.",
+    "- Solar panels for energy efficiency.",
+    "- 24/7 gated community security.",
+    "- Exclusive development of only 5 townhouses.",
+    "- Lush green surroundings and private outdoor spaces.",
+    "Price",
+    "- **5 Bedroom All-Ensuite Townhouse (450 sqm): From KSh 80,000,000**",
+    "Prime Location – Lavington, Nairobi",
+    "Enjoy convenient access to leading shopping centres, schools, healthcare facilities and business districts.",
+    "- Lavington Mall – 3 minutes (1.2 km).",
+    "- The Junction Mall – 7 minutes (3.5 km).",
+    "- Braeburn School – 5 minutes (2 km).",
+    "- Nairobi Hospital Outpatient Centre – 6 minutes (2.5 km).",
+    "- Westlands – approximately 12 minutes' drive.",
+    "An Exclusive Family Home in Lavington",
+    "With only five residences available, these townhouses offer a rare opportunity to own a spacious luxury home in a prime Nairobi neighbourhood. Ideal for families seeking privacy, generous living spaces and long-term property value.",
+    "Call/WhatsApp: 0725 880133"
    ],
    "address": "Amoseli road off isaac Gathanju road",
-   "alsoAvailable": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
    "alt": {},
    "area": "450",
    "areaUnit": "m²",
@@ -4879,7 +4904,7 @@
     "in Lavington."
    ],
    "images": {
-    "cover": "5-bedrooms-with-dsq-in-lavington-garden-villas-10-1024x768-1-g",
+    "cover": "himalaya-villas-himaya-villas-townhouses-1-1024x768",
     "gallery": [
      "himalaya-villas-himaya-villas-townhouses-2-1024x768-g",
      "himalaya-villas-himaya-villas-townhouses-3-1024x768-g",
@@ -4901,7 +4926,7 @@
     ]
    },
    "inDevelopments": true,
-   "intro": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
+   "intro": "Luxury 5 Bedroom Townhouses for Sale in Lavington, Nairobi",
    "kind": "property",
    "location": "lavington",
    "name": "Himalaya Villas",
@@ -4979,10 +5004,10 @@
    "features": [],
    "headline": [
     "5 bedrooms with dsq in lavington",
-    "in Westlands."
+    "in Lavington."
    ],
    "images": {
-    "cover": "aya-residence-kileleshwa-aya-4-1-g",
+    "cover": "5-bedrooms-with-dsq-in-lavington-garden-villas-1-1024x768-1",
     "gallery": [
      "5-bedrooms-with-dsq-in-lavington-garden-villas-2-1024x768-1-g",
      "5-bedrooms-with-dsq-in-lavington-garden-villas-3-1024x768-1-g",
@@ -5009,7 +5034,7 @@
    },
    "intro": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
    "kind": "property",
-   "location": "westlands",
+   "location": "lavington",
    "name": "5 bedrooms with dsq in lavington",
    "nearby": [],
    "position": 1,
@@ -5087,7 +5112,7 @@
    "features": [],
    "headline": [
     "aya residence kileleshwa",
-    "in Lavington."
+    "in Kileleshwa."
    ],
    "images": {
     "cover": "aya-residence-kileleshwa-aya-4-1-g",
@@ -5105,7 +5130,7 @@
    },
    "intro": "Luxurious 6-Bedroom Duplex Villa with DSQ for Sale in Kileleshwa",
    "kind": "property",
-   "location": "lavington",
+   "location": "kileleshwa",
    "name": "aya residence kileleshwa",
    "nearby": [],
    "position": 1,
@@ -5126,34 +5151,37 @@
   },
   {
    "about": [
-    "Discover exclusive luxury living in Lavington with these elegant 5-bedroom all-ensuite villas, set within a private gated community of only 10 units.",
-    "Each villa offers approximately 4,000 sq. ft. of internal space, complemented by an 800 sq. ft. entertainment terrace, private garden and spacious family living areas.",
-    "Property Details",
-    "- Location: Lavington, Nairobi",
-    "- Property Type: Luxury Villas",
-    "- Bedrooms: 5 All Ensuite",
-    "- Size: 480 sqm",
-    "- Study and family room",
-    "- Detached DSQ",
-    "- Price: KES 75M",
-    "Key Features & Amenities",
-    "- Exclusive gated community of 10 villas",
-    "- Spacious entertainment terrace",
-    "- Private landscaped garden",
-    "- Backup generator",
-    "- Solar water heating",
-    "- Ample parking",
-    "- Recreational green spaces",
-    "- Excellent access to shopping malls, schools and Jaffery's Sports Club.",
-    "Nearby Amenities",
-    "- The Junction Mall",
-    "- Lavington Mall",
-    "- Westgate Mall",
-    "- St. Mary's School",
-    "- Strathmore School",
-    "- Loreto Convent Msongari",
-    "Price: KES 75 Million",
-    "Site visits strictly by appointment.hookwood",
+    "Discover elegant family living at Silver Hill Townhouses by Unity Homes, located along Crawford Road in Tatu City. These exclusive homes combine timeless Georgian-inspired architecture, contemporary interiors and premium lifestyle amenities within one of Kenya’s leading master-planned communities.",
+    "Property Features",
+    "- Elegant Georgian-style entrance.",
+    "- Spacious living room with electric fireplace.",
+    "- Large backyard terrace.",
+    "- Modern open-plan kitchen with premium appliances.",
+    "- Luxurious master bedroom with private balcony.",
+    "- Two additional ensuite bedrooms.",
+    "- Private upstairs family room.",
+    "- High-quality finishes throughout.",
+    "Estate Amenities",
+    "- Landscaped parks and jogging trails.",
+    "- Children's playground.",
+    "- Residents' clubhouse and fully equipped gym.",
+    "- Swimming pool and children's pool.",
+    "- Entertainment and event spaces.",
+    "- Secure, family-friendly environment.",
+    "Prime Tatu City Location",
+    "Enjoy access to schools, healthcare facilities, business hubs, technology parks, shopping and extensive green spaces, all within Tatu City's integrated urban community.",
+    "Pricing & Payment Plans",
+    "Selling Price: KSh 37,000,000",
+    "Cash Purchase Offer",
+    "- Pay within 30 days of booking.",
+    "- Enjoy a discount of KSh 7.2 million.",
+    "- Discount reduces by KSh 313,000 for every additional month after the initial 30 days.",
+    "Flexible 24-Month Payment Plan",
+    "- 25% within 30 days of booking.",
+    "- 25% by month 8.",
+    "- 25% by month 16.",
+    "- Final 25% by month 24.",
+    "Expected completion: February 2026 (as provided; confirm current availability and handover status).",
     "Call/WhatsApp: 0725 880133"
    ],
    "address": "craford road",
@@ -5183,21 +5211,13 @@
     ]
    ],
    "featured": true,
-   "features": [
-    "Clubhouse and lounge",
-    "Gazebo and fire pit",
-    "Children’s play area",
-    "Spa, salon, nail bar, and massage parlour",
-    "Outdoor pool",
-    "Jogging track",
-    "Fully equipped gym"
-   ],
+   "features": [],
    "headline": [
     "3",
     "in Tatu City."
    ],
    "images": {
-    "cover": "river-view-villas-river-view-villas-3-1024x768-g",
+    "cover": "3-copy-of-master-bedroomoptional-addition-1024x575-1",
     "gallery": [
      "3-silver-hill-exterior-1-1024x576-g",
      "3-silver-hill-exterior-1-1024x576-2-g",
@@ -5216,7 +5236,7 @@
     ]
    },
    "inDevelopments": true,
-   "intro": "Luxury 5-Bedroom Villas for Sale in Lavington, Nairobi – From KES 75M",
+   "intro": "Silver Hill 3 & 4 Bedroom Townhouses for Sale in Tatu City – KSh 37M",
    "kind": "property",
    "location": "tatu-city",
    "name": "3",
@@ -5238,35 +5258,34 @@
   },
   {
    "about": [
-    "Discover exclusive luxury living in Lavington with these elegant 5-bedroom all-ensuite villas, set within a private gated community of only 10 units.",
-    "Each villa offers approximately 4,000 sq. ft. of internal space, complemented by an 800 sq. ft. entertainment terrace, private garden and spacious family living areas.",
-    "Property Details",
-    "- Location: Lavington, Nairobi",
-    "- Property Type: Luxury Villas",
-    "- Bedrooms: 5 All Ensuite",
-    "- Size: 480 sqm",
-    "- Study and family room",
-    "- Detached DSQ",
-    "- Price: KES 75M",
-    "Key Features & Amenities",
-    "- Exclusive gated community of 10 villas",
-    "- Spacious entertainment terrace",
-    "- Private landscaped garden",
-    "- Backup generator",
-    "- Solar water heating",
-    "- Ample parking",
-    "- Recreational green spaces",
-    "- Excellent access to shopping malls, schools and Jaffery's Sports Club.",
-    "Nearby Amenities",
-    "- The Junction Mall",
-    "- Lavington Mall",
-    "- Westgate Mall",
-    "- St. Mary's School",
-    "- Strathmore School",
-    "- Loreto Convent Msongari",
-    "Price: KES 75 Million",
-    "Site visits strictly by appointment.hookwood",
-    "Call/WhatsApp: 0725 880133"
+    "Nestled in the prestigious Lavington suburb of Nairobi, discover an elegant 4-bedroom all-ensuite townhouse in a luxury 12-unit development off Kabasiran Avenue. This upscale residence combines modern design with serene surroundings, offering the perfect blend of comfort and sophistication.",
+    "Property type: Townhouse",
+    "Bedrooms: 4 (All Ensuite) + DSQ",
+    "Location: Off Kabasiran Avenue, Lavington, Nairobi",
+    "Price: KES 65,000,000",
+    "Contact and WhatsApp: 0725880133",
+    "Site visit: By appointment only",
+    "Features:",
+    "Built-up area: 403 sqm",
+    "Private lush garden for tranquil outdoor living",
+    "2-car garage for secure parking",
+    "Fitted custom appliances in the kitchen and laundry room",
+    "Self-contained DSQ with a private entrance",
+    "Spacious living areas with elegant finishes",
+    "Split into two rows of semi-conjoined units separated by a driveway",
+    "Amenities:",
+    "Heated swimming pool for year-round enjoyment",
+    "Fully equipped gym and steam room for a healthy lifestyle",
+    "Clubhouse for social gatherings and leisure activities",
+    "Kids play area for safe and fun outdoor activities",
+    "Solar system for energy efficiency",
+    "Full backup generator and alarm systems for security and peace of mind",
+    "24-hour security ensuring a safe living environment",
+    "Why Choose This Lavington Townhouse:",
+    "Located in the upmarket Lavington suburb, known for its tranquil and green environment",
+    "Proximity to top schools, shopping centers, and essential amenities",
+    "Ideal for families seeking luxurious living with privacy and convenience",
+    "Available for sale at KES 65M or for rent at KES 350,000 per month (inclusive of service charge)"
    ],
    "address": "kabaseria av",
    "alt": {},
@@ -5294,21 +5313,13 @@
     ]
    ],
    "featured": true,
-   "features": [
-    "Clubhouse and lounge",
-    "Gazebo and fire pit",
-    "Children’s play area",
-    "Spa, salon, nail bar, and massage parlour",
-    "Outdoor pool",
-    "Jogging track",
-    "Fully equipped gym"
-   ],
+   "features": [],
    "headline": [
     "543 kabaseria av",
     "in Lavington."
    ],
    "images": {
-    "cover": "hoodwink-villas-hookwood-garden-8-1024x768-g",
+    "cover": "543-kabaseria-av-543-kabasiran-avenue-1",
     "gallery": [
      "543-kabaseria-av-543-kabasiran-avenue-1-1-g",
      "543-kabaseria-av-543-kabasiran-avenue-2-1-g",
@@ -5319,7 +5330,7 @@
     ]
    },
    "inDevelopments": true,
-   "intro": "Luxury 5-Bedroom Villas for Sale in Lavington, Nairobi – From KES 75M",
+   "intro": "543 Kabasiran Ave",
    "kind": "property",
    "location": "lavington",
    "name": "543 kabaseria av",
@@ -5369,7 +5380,7 @@
     "- Strathmore School",
     "- Loreto Convent Msongari",
     "Price: KES 75 Million",
-    "Site visits strictly by appointment.hookwood",
+    "Site visits strictly by appointment.",
     "Call/WhatsApp: 0725 880133"
    ],
    "address": "lavington, Nairobi",
@@ -5398,21 +5409,13 @@
     ]
    ],
    "featured": true,
-   "features": [
-    "Clubhouse and lounge",
-    "Gazebo and fire pit",
-    "Children’s play area",
-    "Spa, salon, nail bar, and massage parlour",
-    "Outdoor pool",
-    "Jogging track",
-    "Fully equipped gym"
-   ],
+   "features": [],
    "headline": [
     "Hoodwink villas",
     "in Lavington."
    ],
    "images": {
-    "cover": "river-view-villas-river-view-villas-3-1024x768-g",
+    "cover": "hoodwink-villas-hookwood-garden-1-1024x768",
     "gallery": [
      "hoodwink-villas-hookwood-garden-2-1024x768-g",
      "hoodwink-villas-hookwood-garden-3-1024x768-g",
@@ -5824,25 +5827,84 @@
   },
   {
    "about": [
-    "Discover modern studio to 4-bedroom apartments at Gemini Hub & Residences, located on Mwananchi Road, just behind Gateway Mall, Syokimau.",
-    "Enjoy convenient access to Mombasa Road, Nairobi Expressway, JKIA and Nairobi CBD.",
-    "Available Units & Prices:",
-    "Studio (34 sqm) – KES 3.9M",
-    "1 Bedroom (55 sqm) – KES 5.1M",
-    "2 Bedroom (86 sqm) – KES 7.1M",
-    "2 Bedroom Plus (98 sqm) – KES 7.8M",
-    "2 Bedroom + SQ (111 sqm) – KES 9.1M",
-    "3 Bedroom + SQ (152 sqm) – KES 12.5M",
-    "Super 3 Bedroom + SQ (171 sqm) – KES 13.8M",
-    "4 Bedroom + SQ (216 sqm) – KES 16.8M",
-    "Amenities:",
-    "Swimming pool, fully equipped gym, clubhouse, children's play area and more.",
-    "Handover: Phase 1 – December 2026.",
-    "Selected ready units available in 2-bedroom Plus, 2-bedroom + SQ and 3-bedroom + SQ layouts.",
-    "📍 Location: Behind Gateway Mall, Syokimau.",
-    "📞 Call/WhatsApp: 0725 880133",
-    "🌐 https://evolvepearlestates.co.ke",
-    "Evolve Pearl Estates – Your Partner in Property Investment."
+    "Discover modern urban living at Altura Upper Hill, a premium residential development located at the junction of Ralph Bunche Road and Argwings Kodhek Road in Upper Hill, Nairobi.",
+    "The development offers stylish studio, 1-bedroom and 2-bedroom apartments, with prices starting from KES 7.14 million.",
+    "Strategically positioned within Nairobi's leading medical and commercial district, Altura offers excellent convenience for homeowners and investors seeking rental income and long-term property appreciation.",
+    "Available Apartments and Prices",
+    "All prices converted at an indicative exchange rate of USD 1 = KES 129.97, as at 27 December 2026.",
+    "Studio Apartments",
+    "Size\tPrice (KES)",
+    "29 sqm\t8,162,000",
+    "30 sqm\t7,341,000",
+    "31 sqm\t8,448,000",
+    "32 sqm\t7,135,000",
+    "34 sqm\t8,017,000",
+    "Starting from KES 7.14M",
+    "The lowest currently listed studio price is KES 7.14 million for a 32 sqm apartment on the 17th floor.",
+    "1-Bedroom Apartments",
+    "- Size: 46 sqm",
+    "- Price: KES 13,183,000",
+    "- Available on the 32nd floor.",
+    "2-Bedroom Apartments",
+    "Size\tPrice (KES)",
+    "66 sqm\t15,745,000",
+    "81 sqm\t15,815,000",
+    "Apartment Features",
+    "- Modern studio, 1 and 2-bedroom layouts.",
+    "- Spacious and functional living areas.",
+    "- Large windows for natural lighting.",
+    "- Contemporary fitted kitchens.",
+    "- Modern bathrooms.",
+    "- Private balconies in selected units.",
+    "- Premium interior finishes.",
+    "- Elevated views of Upper Hill and Nairobi skyline.",
+    "Development Amenities",
+    "- Rooftop infinity swimming pool.",
+    "- Fully equipped gym.",
+    "- Spa and wellness facilities.",
+    "- Sky lounge and entertainment area.",
+    "- Landscaped Zen garden.",
+    "- Top-floor restaurant.",
+    "- Ground-floor retail spaces.",
+    "- High-speed lifts.",
+    "- Backup generator.",
+    "- Borehole water supply.",
+    "- 24/7 CCTV surveillance.",
+    "- Controlled access and security.",
+    "Prime Upper Hill Location",
+    "Altura enjoys a strategic location within Nairobi's medical and commercial hub, with convenient access to:",
+    "- Nairobi International Hospital.",
+    "- Doctor's Plaza.",
+    "- Doctor's Park.",
+    "- Upper Hill Medical Centre.",
+    "- Landmark Plaza.",
+    "- Major corporate offices and banks.",
+    "- Daystar University.",
+    "- Nairobi CBD.",
+    "- Kilimani.",
+    "- Hurlingham.",
+    "Estimated Rental Income",
+    "The following are indicative monthly rental estimates.",
+    "Apartment\tUnfurnished\tFurnished",
+    "Studio\tKES 70,000\tKES 120,000–130,000",
+    "1 Bedroom\tKES 100,000\tKES 140,000–150,000",
+    "2 Bedroom\tKES 140,000\tKES 230,000–250,000",
+    "Additional Purchase Costs",
+    "Buyers should budget for the following additional expenses:",
+    "- Legal fees: 2% of purchase price.",
+    "- Stamp duty: Estimated 4%.",
+    "- Valuation and sectional-plan registration: Approximately KES 48,262.",
+    "- Water and electricity deposits: Approximately KES 12,997.",
+    "Service charge deposits and laundromat charges vary depending on the apartment type.",
+    "Investment Opportunity",
+    "Altura presents an opportunity to own property in one of Nairobi's established commercial and medical districts.",
+    "Its proximity to major hospitals, corporate offices, universities and Nairobi CBD makes it an attractive option for both owner-occupiers and investors targeting furnished and unfurnished rental markets.",
+    "Prices and availability are subject to confirmation. KES conversions are indicative and may change with exchange rates.",
+    "For apartment availability, prices and viewing arrangements:",
+    "Call/WhatsApp: 0725880133",
+    "Evolve Pearl Realty",
+    "Explore more property opportunities:",
+    "https://evolvepearlestates.co.ke"
    ],
    "address": "junction of Ralph Bunche Road and Argwings Kodhek Road in Upper Hill",
    "alsoAvailable": "studio, 1beds and 2 beds",
@@ -5871,15 +5933,13 @@
     ]
    ],
    "featured": true,
-   "features": [
-    "Swimming pool, fully equipped gym, clubhouse, children's play area and more."
-   ],
+   "features": [],
    "headline": [
     "Altura Upper Hill",
     "in Westlands."
    ],
    "images": {
-    "cover": "syokimau-studio-4beds-with-sq-for-sale-gemini-04-g",
+    "cover": "altura-upper-hill-nairobi-altura-upperhill-2-1024x556",
     "gallery": [
      "altura-upper-hill-nairobi-altura-upperhill-3-1024x555-g",
      "altura-upper-hill-nairobi-altura-upperhill-4-1024x552-g",
@@ -5900,7 +5960,7 @@
      "altura-upper-hill-nairobi-altura-upperhill-g"
     ]
    },
-   "intro": "Apartments for Sale in Syokimau  From KES 3.9M",
+   "intro": "Altura Upper Hill – Luxury Apartments for Sale in Upper Hill, Nairobi",
    "kind": "property",
    "location": "westlands",
    "name": "Altura Upper Hill, Nairobi",
@@ -5923,62 +5983,128 @@
    "units": [
     {
      "name": "Studio Apartment",
-     "price": "KES 39M",
-     "size": "35 sqm"
+     "price": "KES 8.162M",
+     "size": "29sqm"
     },
     {
-     "name": "1 Bedroom Apartment",
-     "price": "KES 5.1M",
-     "size": "54 sqm"
+     "name": "studio Apartment",
+     "price": "KES 7.341M",
+     "size": "30sqm"
     },
     {
-     "name": "2 Bedroom Apartment",
-     "price": "KES 7.1M",
-     "size": "86 sqm"
+     "name": "Studio Apartment",
+     "price": "KES 8.448M",
+     "size": "31sqm"
+    },
+    {
+     "name": "Studio Apartment",
+     "price": "KES 7.135M",
+     "size": "32 sqm"
+    },
+    {
+     "name": "Studio Apartment",
+     "price": "KES 8.017M",
+     "size": "34 sqm"
+    },
+    {
+     "name": "1 bedroom Apartment",
+     "price": "KES 13.183M",
+     "size": "46 sqm"
     },
     {
      "name": "2 bedrooms Apartment",
-     "price": "KES 7.8M",
-     "size": "98 sqm"
+     "price": "KES 15.745M",
+     "size": "66sqm"
     },
     {
-     "name": "3 bedrooms Apartment plus dsq",
-     "price": "KES 12.5M",
-     "size": "152 sqm"
-    },
-    {
-     "name": "3 Bedrooms Apartment plus dsq",
-     "price": "KES 13.8M",
-     "size": "171 SQM"
-    },
-    {
-     "name": "4 bedrooms Apartment plus dsq",
-     "price": "KES 16.8M",
-     "size": "216 sqm"
+     "name": "2 bedrooms Apartment",
+     "price": "KES 15.815M",
+     "size": "81 sqm"
     }
    ]
   },
   {
    "about": [
-    "Discover modern studio to 4-bedroom apartments at Gemini Hub & Residences, located on Mwananchi Road, just behind Gateway Mall, Syokimau.",
-    "Enjoy convenient access to Mombasa Road, Nairobi Expressway, JKIA and Nairobi CBD.",
-    "Available Units & Prices:",
-    "Studio (34 sqm) – KES 3.9M",
-    "1 Bedroom (55 sqm) – KES 5.1M",
-    "2 Bedroom (86 sqm) – KES 7.1M",
-    "2 Bedroom Plus (98 sqm) – KES 7.8M",
-    "2 Bedroom + SQ (111 sqm) – KES 9.1M",
-    "3 Bedroom + SQ (152 sqm) – KES 12.5M",
-    "Super 3 Bedroom + SQ (171 sqm) – KES 13.8M",
-    "4 Bedroom + SQ (216 sqm) – KES 16.8M",
-    "Amenities:",
-    "Swimming pool, fully equipped gym, clubhouse, children's play area and more.",
-    "Handover: Phase 1 – December 2026.",
-    "Selected ready units available in 2-bedroom Plus, 2-bedroom + SQ and 3-bedroom + SQ layouts.",
-    "📍 Location: Behind Gateway Mall, Syokimau.",
-    "📞 Call/WhatsApp: 0725 880133",
-    "🌐 https://evolvepearlestates.co.ke",
-    "Evolve Pearl Estates – Your Partner in Property Investment."
+    "Discover exceptional luxury living at **245 Peponi**, an exclusive residential development in the prestigious Westlands neighbourhood of Nairobi. Offering spacious 3-bedroom and 5-bedroom apartments with detached Domestic Staff Quarters (DSQ), this development combines elegant architecture, premium interior finishes and lifestyle amenities designed for modern family living.",
+    "With prices starting from **KSh 45 million**, 245 Peponi presents an excellent opportunity for homebuyers and property investors seeking spacious residences in one of Nairobi's most sought-after locations.",
+    "Available Apartments & Prices",
+    "3 Bedroom Apartment + Detached DSQ:** From KSh 45 Million",
+    "5 Bedroom Apartment + Detached DSQ:** From KSh 75 Million",
+    "5 Bedroom Apartment + Detached DSQ:** From KSh 77 Million",
+    "*Prices vary depending on apartment size, floor level, positioning and availability. Contact us for the latest available units.*",
+    "Apartment Features & Specifications",
+    "245 Peponi apartments are thoughtfully designed to provide generous living spaces, functionality and contemporary elegance.",
+    "Key features include:",
+    "- Spacious 3 and 5-bedroom layouts",
+    "- Detached domestic staff quarters",
+    "- Large living and dining areas",
+    "- Modern fitted kitchens",
+    "- Premium porcelain floor tiles",
+    "- Elegant quartz kitchen countertops",
+    "- Contemporary bathroom vanity units",
+    "- Concealed interior lighting",
+    "- High-quality fixtures and fittings",
+    "- Refined interior finishes",
+    "Development Amenities & Facilities",
+    "Residents enjoy a secure and convenient lifestyle supported by modern facilities, including:",
+    "- Grand entrance lobby",
+    "- Four high-speed elevators",
+    "- 24-hour security",
+    "- CCTV surveillance",
+    "- Electric perimeter wall",
+    "- Controlled vehicle access",
+    "- Video intercom system",
+    "- Full backup generator",
+    "- Borehole water supply",
+    "- Solar water heating system",
+    "- Fibre internet infrastructure",
+    "- Dedicated residents' parking",
+    "- Visitors' parking",
+    "Wellness, Recreation & Lifestyle",
+    "The development offers lifestyle facilities designed to promote relaxation, recreation and family wellbeing.",
+    "- Steam rooms and changing facilities",
+    "- Yoga deck with forest views",
+    "- Walking and jogging track",
+    "- Landscaped gardens and expansive green lawns",
+    "- Children's play area",
+    "- Outdoor BBQ area",
+    "- Lawn Ludo recreational space",
+    "- Dedicated dhobi area with separate entrance",
+    "Prime Location – Westlands, Nairobi",
+    "245 Peponi enjoys a prestigious address in Westlands, offering convenient access to Nairobi's leading shopping, business, education and lifestyle destinations.",
+    "Nearby landmarks include:",
+    "- Peponi Road",
+    "- General Mathenge Road",
+    "- Sarit Centre",
+    "- Westgate Shopping Mall",
+    "- Karura Forest",
+    "- Westlands Business District",
+    "- International schools",
+    "- Leading hospitals and medical centres",
+    "- Restaurants, cafés and entertainment facilities",
+    "- Waiyaki Way",
+    "Property Details",
+    "| Property Detail | Description |",
+    "| Development | 245 Peponi |",
+    "| Location | Westlands, Nairobi |",
+    "| Property Type | Luxury Apartments |",
+    "| Available Units | 3 & 5 Bedrooms |",
+    "| Staff Accommodation | Detached DSQ |",
+    "| Starting Price | KSh 45 Million |",
+    "| 5 Bedroom Prices | KSh 75M – KSh 77M |",
+    "| Parking | Residents and Visitors |",
+    "| Water Supply | Borehole |",
+    "| Power Backup | Full Backup Generator |",
+    "| Security | 24-Hour Security and CCTV |",
+    "Why Buy an Apartment at 245 Peponi, Westlands?",
+    "245 Peponi offers an attractive combination of spacious apartment layouts, premium finishes, lifestyle facilities and a prime Westlands address. Its proximity to major shopping centres, business districts, schools, hospitals and recreational destinations makes it suitable for families, executives and buyers seeking an upscale Nairobi residence.",
+    "Whether you are looking for a spacious family home or a premium property investment, 245 Peponi is worth considering.",
+    "Book a Viewing – 245 Peponi Apartments for Sale",
+    "Looking to buy a luxury 3-bedroom or 5-bedroom apartment in Westlands, Nairobi?",
+    "Evolve Pearl Estates is ready to help you explore available units, confirm current prices and arrange a private property viewing.",
+    "Call/WhatsApp: 0725 880133",
+    "website: https://evolvepearlestates.co.ke",
+    "Evolve Pearl Estates – Your Partner in Finding the Right Property.*"
    ],
    "address": "westlands, Nairobi",
    "alsoAvailable": "5 bedrooms apartments for sale in Peponi, westlands",
@@ -6007,15 +6133,13 @@
     ]
    ],
    "featured": true,
-   "features": [
-    "Swimming pool, fully equipped gym, clubhouse, children's play area and more."
-   ],
+   "features": [],
    "headline": [
-    "254 Peponi ASpartments",
+    "254 Peponi Apartments",
     "in Westlands."
    ],
    "images": {
-    "cover": "syokimau-studio-4beds-with-sq-for-sale-gemini-04-g",
+    "cover": "254-peponi-aspartments-245-peponi-apartment-10-1024x768-g",
     "gallery": [
      "254-peponi-aspartments-245-peponi-apartment-2-1024x768-g",
      "254-peponi-aspartments-245-peponi-apartment-3-1024x768-g",
@@ -6041,10 +6165,10 @@
      "254-peponi-aspartments-245-peponi-apartment-29-1024x768-g"
     ]
    },
-   "intro": "Apartments for Sale in Syokimau  From KES 3.9M",
+   "intro": "245 Peponi – Luxury 3 & 5 Bedroom Apartments for Sale in Westlands, Nairobi",
    "kind": "property",
    "location": "westlands",
-   "name": "254 Peponi ASpartments",
+   "name": "254 Peponi Apartments",
    "nearby": [],
    "position": 1,
    "price": {
@@ -6063,39 +6187,8 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "Studio Apartment",
-     "price": "KES 39M",
-     "size": "35 sqm"
-    },
-    {
-     "name": "1 Bedroom Apartment",
-     "price": "KES 5.1M",
-     "size": "54 sqm"
-    },
-    {
-     "name": "2 Bedroom Apartment",
-     "price": "KES 7.1M",
-     "size": "86 sqm"
-    },
-    {
-     "name": "2 bedrooms Apartment",
-     "price": "KES 7.8M",
-     "size": "98 sqm"
-    },
-    {
-     "name": "3 bedrooms Apartment plus dsq",
-     "price": "KES 12.5M",
-     "size": "152 sqm"
-    },
-    {
-     "name": "3 Bedrooms Apartment plus dsq",
-     "price": "KES 13.8M",
-     "size": "171 SQM"
-    },
-    {
-     "name": "4 bedrooms Apartment plus dsq",
-     "price": "KES 16.8M",
-     "size": "216 sqm"
+     "name": "5 beds",
+     "price": "KES 75M"
     }
    ]
   },
