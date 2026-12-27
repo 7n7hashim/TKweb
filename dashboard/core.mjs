@@ -31,6 +31,13 @@ export function cropPlan(W, H) {
   return out;
 }
 
+/* The edit form's version, sent with every save as `x-dash-form`. A tab opened before a fix goes on
+   running the old script until it is refreshed, and version 1 wrote one listing's edits into others
+   (wire() in public/app.js), so its saves are refused. Raise it here and in app.js together, and
+   only for a fault like that: it makes everyone refresh. */
+export const FORM_VERSION = '2';
+export const STALE_FORM = 'Please refresh this page before saving. The dashboard has been updated.';
+
 /* ---------- shared rules ---------- */
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 

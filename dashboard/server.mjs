@@ -27,7 +27,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
-import { SHAPES, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst, byPosition } from './core.mjs';
+import { SHAPES, FORM_VERSION, STALE_FORM, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst, byPosition } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -227,6 +227,7 @@ createServer(async (req, res) => {
 
     /* --- save one listing's editable fields --- */
     if (path === '/api/listing' && req.method === 'POST') {
+      if (req.headers['x-dash-form'] !== FORM_VERSION) return json(res, 409, { error: STALE_FORM });
       const patch = JSON.parse((await body(req)).toString('utf8') || '{}');
       const { slug } = patch;
       if (!slug) return json(res, 400, { error: 'Which listing?' });

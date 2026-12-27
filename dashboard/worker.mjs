@@ -17,7 +17,7 @@
 import { recordHit, readStats } from './stats.mjs';
 import { loadContent, saveContent, photoRecord, putPhoto, deletePhoto, uploadsManifest } from './store.mjs';
 import {
-  SHAPES, cropPlan, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, editorFields, overrideFields, applyEdit,
+  SHAPES, FORM_VERSION, STALE_FORM, cropPlan, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, editorFields, overrideFields, applyEdit,
   slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret,
   stableJson, newestFirst, byPosition } from './core.mjs';
 
@@ -316,6 +316,7 @@ export default {
       }
 
       if (path === '/api/listing' && req.method === 'POST') {
+        if (req.headers.get('x-dash-form') !== FORM_VERSION) return json({ error: STALE_FORM }, 409);
         const patch = await req.json();
         const c = await content(env);
         const mine = c.added.find((l) => l.slug === patch.slug);

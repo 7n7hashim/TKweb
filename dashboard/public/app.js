@@ -14,10 +14,12 @@
   let dirty = new Set();     // slugs changed since the last publish
 
   /* ---------- plumbing ---------- */
+  // must match FORM_VERSION in core.mjs; the server refuses a save from an older copy of this page
+  const FORM_VERSION = '2';
   const api = async (path, body, method = 'POST') => {
     const res = await fetch('/api' + path, body === undefined
       ? { method: 'GET' }
-      : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      : { method, headers: { 'content-type': 'application/json', 'x-dash-form': FORM_VERSION }, body: JSON.stringify(body) });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error || `Something went wrong (${res.status}).`);
     return out;
@@ -278,8 +280,18 @@ ${l.units ? `
   };
 
   /* ---------- editing ---------- */
+  /* ONE LISTING'S HANDLERS AT A TIME. The pane is one element that lives as long as the page;
+     only its contents are replaced. Its handlers used to pile up, one set per listing opened, each
+     holding that listing's own draft, so a photograph made "Main" or a pasted write-up went into
+     every listing opened since the page loaded, and one press of Save saved them all
+     (2026-12-27: Gemini Hub's cover, text and prices on Peponi and Altura). Anything listening
+     on the pane from inside wire() must take `signal`. */
+  let wired = new AbortController();
+  const unwire = () => { wired.abort(); wired = new AbortController(); return wired.signal; };
+
   function wire(l) {
     const pane = $('[data-pane]');
+    const signal = unwire();
     /* The write-up, amenities and unit types go back ONLY once they have been touched. The
        form used to send `intro` on every Save, holding just the summary line — so saving a
        new main photo quietly deleted every paragraph under it. */
@@ -301,7 +313,7 @@ ${l.units ? `
       }
       if (e.target.dataset.alt) draft.alt[e.target.dataset.alt] = e.target.value;
       if (e.target.dataset.u) draft.units = readUnits();
-    });
+    }, { signal });
 
     pane.addEventListener('click', async (e) => {
       const b = e.target.closest('button, a'); if (!b) return;
@@ -353,7 +365,7 @@ ${l.units ? `
         try { await api('/listing/visibility', { slug: l.slug, hidden: true }); markDirty(l.slug); current = null; toast('Hidden. Press Publish to update the website.'); await load(); }
         catch (ex) { toast(ex.message, 'bad'); }
       }
-    });
+    }, { signal });
 
     /* ---------- uploads: a batch at a time, one after another ----------
        ONE AT A TIME IS DELIBERATE, not laziness. Each upload is resized into eight files
@@ -535,6 +547,7 @@ ${l.units ? `
   /* ---------- add a property ---------- */
 
   function renderNew() {
+    unwire();
     current = null;
     renderList();
     const o = data.options || { locations: [], types: [] };
@@ -737,6 +750,7 @@ ${l.units ? `
   }
 
   async function renderStats(days) {
+    unwire();
     current = null; renderList();
     const pane = $('[data-pane]');
     pane.innerHTML = `${BACK}<div class="head"><div><h2>Website visitors</h2><p>Loading…</p></div></div>`;

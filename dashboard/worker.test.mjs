@@ -61,7 +61,7 @@ globalThis.fetch = async (url, init = {}) => {
 let pass = 0, fail = 0;
 const ok = (n, c, x = '') => { if (c) { pass++; console.log('  ok   ' + n); } else { fail++; console.log(`  FAIL ${n}${x ? ' — ' + x : ''}`); } };
 const call = (path, opts = {}) => worker.fetch(new Request('https://d.test' + path, opts), env);
-const post = (path, body, cookie) => call(path, { method: 'POST', headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+const post = (path, body, cookie) => call(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-dash-form': '2', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
 
 console.log('\nauth');
 ok('unauthenticated api is refused', (await call('/api/listings')).status === 401);
@@ -88,6 +88,10 @@ await post('/api/listing', { slug: ls.listings[0].slug, status: 'Edited on Cloud
 const c1 = await loadContent(db);
 ok('writes the edit to the database', c1.listings[ls.listings[0].slug].status === 'Edited on Cloudflare');
 ok('ignores a field it does not own', !('nefarious' in c1.listings[ls.listings[0].slug]));
+
+const stale = await call('/api/listing', { method: 'POST', headers: { cookie }, body: JSON.stringify({ slug: ls.listings[0].slug, status: 'From an old tab' }) });
+ok('a save from an outdated page is refused', stale.status === 409 && /refresh/i.test((await stale.json()).error)
+  && (await loadContent(db)).listings[ls.listings[0].slug].status === 'Edited on Cloudflare');
 
 console.log('\ncreating');
 const made = await (await post('/api/listing/create', { name: 'Cloud Test Villas', priceNum: '9.5', location: 'karen', type: 'house' }, cookie)).json();

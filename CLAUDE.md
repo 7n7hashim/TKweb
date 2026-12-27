@@ -315,6 +315,15 @@ listing, so the site carries exactly that:
   `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
   footer only (NAV still drives both).
 
+## One listing's edits were saved into others (found 2026-12-27, live since 2026-12-06)
+- `wire()` in app.js added its handlers to the pane, which is never replaced, so every listing opened
+  since the page loaded kept a live draft. "Main", every box and every Save went to all of them. Now
+  each is added with `{ signal }` and `unwire()` removes them when another opens. **Never add a
+  listener to `[data-pane]` from inside `wire()` without it.** core.test.mjs holds this.
+- Saves carry `x-dash-form` (`FORM_VERSION`, core.mjs and app.js); an older tab is told to refresh.
+- **Do not take a listing's write-up, units, amenities, cover or position from before that date
+  as his own**: check it belongs to that property. History is in `scripts/content.json`'s commits.
+
 ## Renaming a listing (client's ask, 2026-12-27)
 - The edit form has a **Name** box for listings created in the dashboard (`cleanName()`, applied in
   `applyEdit()` only). The slug never changes: the old address is indexed and already shared.

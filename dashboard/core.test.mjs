@@ -6,7 +6,7 @@
    Run:  node dashboard/core.test.mjs   */
 import { readFileSync } from 'node:fs';
 
-import { photoKey, freeKey, cleanAlso, cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { FORM_VERSION, photoKey, freeKey, cleanAlso, cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -466,6 +466,16 @@ ok('the misconfiguration message does not name env vars to the client',
       && furnishOf({ purpose: 'rent', intro: 'furnished or unfurnished' }) === null && furnishOf({ purpose: 'rent', intro: 'semi-furnished' }) === null
       && furnishOf({ purpose: 'rent', intro: 'x', furnished: 'Unfurnished' }) === 'unfurnished');
   }
+}
+
+/* ---------- one listing's edits must never reach another (2026-12-27) ---------- */
+{
+  console.log('\nedit form isolation');
+  const a = readFileSync(new URL('./public/app.js', import.meta.url), 'utf8');
+  const w = a.slice(a.indexOf('  function wire(l) {'), a.indexOf('/* ---------- add a property'));
+  const on = [...w.matchAll(/\n    pane\.addEventListener\([\s\S]*?\n    \}(.*)\);\n/g)];
+  ok('every handler wire() puts on the pane is removed when another listing opens', on.length === 2 && on.every((m) => m[1] === ', { signal }'), String(on.map((m) => m[1])));
+  ok('the page and the server agree on the form version', new RegExp(`FORM_VERSION = '${FORM_VERSION}'`).test(a));
 }
 
 /* ---------- renaming a listing (2026-12-27) ---------- */
