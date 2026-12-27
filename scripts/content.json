@@ -4979,7 +4979,7 @@
    "features": [],
    "headline": [
     "5 bedrooms with dsq in lavington",
-    "in Lavington."
+    "in Westlands."
    ],
    "images": {
     "cover": "aya-residence-kileleshwa-aya-4-1-g",
@@ -5009,7 +5009,7 @@
    },
    "intro": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
    "kind": "property",
-   "location": "lavington",
+   "location": "westlands",
    "name": "5 bedrooms with dsq in lavington",
    "nearby": [],
    "position": 1,
@@ -5087,7 +5087,7 @@
    "features": [],
    "headline": [
     "aya residence kileleshwa",
-    "in Kileleshwa."
+    "in Lavington."
    ],
    "images": {
     "cover": "aya-residence-kileleshwa-aya-4-1-g",
@@ -5105,7 +5105,7 @@
    },
    "intro": "Luxurious 6-Bedroom Duplex Villa with DSQ for Sale in Kileleshwa",
    "kind": "property",
-   "location": "kileleshwa",
+   "location": "lavington",
    "name": "aya residence kileleshwa",
    "nearby": [],
    "position": 1,
@@ -5123,6 +5123,113 @@
    "tenure": "Sale",
    "title": "Luxurious 6-Bedroom Duplex Villa with DSQ for Sale in Kileleshwa",
    "type": "Apartment"
+  },
+  {
+   "about": [
+    "Discover elegant family living at Silver Hill Townhouses by Unity Homes, located along Crawford Road in Tatu City. These exclusive homes combine timeless Georgian-inspired architecture, contemporary interiors and premium lifestyle amenities within one of Kenya’s leading master-planned communities.",
+    "Property Features",
+    "- Elegant Georgian-style entrance.",
+    "- Spacious living room with electric fireplace.",
+    "- Large backyard terrace.",
+    "- Modern open-plan kitchen with premium appliances.",
+    "- Luxurious master bedroom with private balcony.",
+    "- Two additional ensuite bedrooms.",
+    "- Private upstairs family room.",
+    "- High-quality finishes throughout.",
+    "Estate Amenities",
+    "- Landscaped parks and jogging trails.",
+    "- Children's playground.",
+    "- Residents' clubhouse and fully equipped gym.",
+    "- Swimming pool and children's pool.",
+    "- Entertainment and event spaces.",
+    "- Secure, family-friendly environment.",
+    "Prime Tatu City Location",
+    "Enjoy access to schools, healthcare facilities, business hubs, technology parks, shopping and extensive green spaces, all within Tatu City's integrated urban community.",
+    "Pricing & Payment Plans",
+    "Selling Price: KSh 37,000,000",
+    "Cash Purchase Offer",
+    "- Pay within 30 days of booking.",
+    "- Enjoy a discount of KSh 7.2 million.",
+    "- Discount reduces by KSh 313,000 for every additional month after the initial 30 days.",
+    "Flexible 24-Month Payment Plan",
+    "- 25% within 30 days of booking.",
+    "- 25% by month 8.",
+    "- 25% by month 16.",
+    "- Final 25% by month 24.",
+    "Expected completion: February 2026 (as provided; confirm current availability and handover status).",
+    "Call/WhatsApp: 0725 880133"
+   ],
+   "address": "craford road",
+   "alsoAvailable": "3 and 4 bedrooms townhouses for sale in Tatu city",
+   "alt": {},
+   "area": "",
+   "areaUnit": "m²",
+   "baths": "4",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "4",
+     "",
+     "bathrooms"
+    ],
+    [
+     "—",
+     "",
+     "area on request"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "3",
+    "in Tatu City."
+   ],
+   "images": {
+    "cover": "3-copy-of-master-bedroomoptional-addition-1024x575-1",
+    "gallery": [
+     "3-silver-hill-exterior-1-1024x576-g",
+     "3-silver-hill-exterior-1-1024x576-2-g",
+     "3-silver-hill-exterior-2-1024x576-g",
+     "3-silver-hill-exterior-2-1024x813-g",
+     "3-silver-hill-exterior-3-1024x577-g",
+     "3-silver-hill-exterior-5-1024x576-g",
+     "3-silver-hill-exterior-6-1024x768-g",
+     "3-silver-hill-townhouse-1-1024x576-1-g",
+     "3-silver-hill-townhouse-1-1024x576-1-2-g",
+     "3-silver-hill-townhouse-2-1024x576-1-g",
+     "3-silver-hill-townhouse-4-1024x575-1-g",
+     "3-silver-hill-townhouse-4-1024x1024-1-g",
+     "3-silver-hill-townhouse-6-1024x754-1-g",
+     "3-silver-hill-townhouse-7-1024x1024-g"
+    ]
+   },
+   "inDevelopments": true,
+   "intro": "Silver Hill 3 & 4 Bedroom Townhouses for Sale in Tatu City – KSh 37M",
+   "kind": "property",
+   "location": "tatu-city",
+   "name": "3",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "KES 37M",
+    "note": "asking price",
+    "num": "37",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-59979",
+   "slug": "3",
+   "stage": "ready",
+   "status": "ready",
+   "tenure": "Sale",
+   "type": "Townhouse"
   }
  ],
  "listings": {},
