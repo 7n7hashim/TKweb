@@ -16,6 +16,21 @@ export const SHAPES = {
 export const WEBP = { quality: 78, effort: 5 };
 export const AVIF = { quality: 52, effort: 5 };
 
+/* Every resized file a photograph of W×H is cut into. The browser makes these before it uploads
+   (crops() in public/app.js, from the same SHAPES, sent with the options), and the Worker holds
+   what arrives to this list. Never upscaled: ladder steps wider than the crop are dropped. */
+export function cropPlan(W, H) {
+  const out = [];
+  for (const [shape, { ratio, widths, suffix }] of Object.entries(SHAPES)) {
+    const max = Math.round(Math.min(W, H * ratio));
+    const ws = widths.filter((w) => w <= max);
+    if (!ws.length) ws.push(max);
+    for (const w of ws) out.push({ name: `${shape}-${w}`, shape, suffix, w, h: Math.round(w / ratio), format: 'image/webp' });
+  }
+  out.push({ name: 'og', shape: 'og', w: 1200, h: 630, format: 'image/jpeg' });
+  return out;
+}
+
 /* ---------- shared rules ---------- */
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 

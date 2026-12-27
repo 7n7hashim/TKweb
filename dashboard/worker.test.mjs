@@ -9,7 +9,7 @@
 import worker from './worker.mjs';
 import { loadContent, saveContent, putPhoto, uploadsManifest } from './store.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
-import { photoRecords, stableJson } from './core.mjs';
+import { photoRecords, stableJson, cropPlan, SHAPES } from './core.mjs';
 import { DatabaseSync } from 'node:sqlite';
 
 /* D1's own surface over a real SQLite: prepare/bind/first/all/run, and batch as a transaction. */
@@ -150,6 +150,37 @@ console.log('\nstorage');
     { ...env, STATS: { prepare: () => { throw new Error('D1_ERROR: daily limit exceeded'); } } });
   const said = (await down.json()).error;
   ok('a storage failure is said in plain words', down.status === 500 && !/D1|limit/.test(said), said);
+}
+
+console.log('\nphotographs resized by the browser');
+{
+  // a crop here is its own description, "image/webp 640x427", which the fake info() reads back
+  let resizes = 0;
+  env.IMAGES = {
+    info: async (b) => { const m = /^(\S+) (\d+)x(\d+)/.exec(new TextDecoder().decode(b)); return { format: m[1], width: +m[2], height: +m[3] }; },
+    input: () => { resizes++; const o = { transform: () => o, output: async () => ({ image: () => 'made by cloudflare' }) }; return o; },
+  };
+  const send = async (name, W, H, change = (c) => c) => {
+    const fd = new FormData();
+    fd.append('key', name); fd.append('file', new File([`image/jpeg ${W}x${H}`], `${name}.jpg`, { type: 'image/jpeg' }));
+    fd.append('w', W); fd.append('h', H);
+    for (const c of cropPlan(W, H).map(change).filter(Boolean)) fd.append(`crop:${c.name}`, new File([`${c.format} ${c.w}x${c.h}`], 'x'));
+    return (await call('/api/photo', { method: 'POST', headers: { cookie }, body: fd })).json();
+  };
+  const a = await send('from-browser', 4000, 3000);
+  ok('uses the browser\'s sizes and no Cloudflare resizes', a.resizedBy === 'browser' && resizes === 0, JSON.stringify(a));
+  const man = await uploadsManifest(db);
+  ok('records every size, and that there is no AVIF', man['from-browser'].widths.join() === '640,1080,1600' && man['from-browser'].avif === false && man['from-browser'].h === 1067
+    && man['from-browser-g'].w === 1080 && man['from-browser-p'].h === 1000 && man['from-browser-og'].file === 'from-browser-og.jpg');
+  ok('every file the manifest names was stored', Object.entries(man).filter(([k]) => k.startsWith('from-browser')).every(([k, v]) => v.file ? r2.has(v.file) : v.widths.every((w) => r2.has(`${k}-${w}.webp`))));
+  ok('a small photograph is not upscaled', (await send('tiny', 500, 400)).written.join() === 'tiny-500,tiny-g-470,tiny-p-320');
+  resizes = 0;
+  ok('a wrong size is not trusted: Cloudflare takes over', (await send('wrong', 4000, 3000, (c) => (c.name === 'gallery-640' ? { ...c, w: 641 } : c))).resizedBy === 'cloudflare' && resizes > 0);
+  ok('nor a PNG called WebP', (await send('png', 4000, 3000, (c) => ({ ...c, format: 'image/png' }))).resizedBy === 'cloudflare');
+  ok('nor a missing size', (await send('short', 4000, 3000, (c) => (c.name === 'og' ? null : c))).resizedBy === 'cloudflare');
+  ok('the form is told the shapes', JSON.stringify((await (await call('/api/listings', { headers: { cookie } })).json()).options.shapes) === JSON.stringify(SHAPES));
+  await post('/api/photo/delete', { key: 'from-browser' }, cookie);
+  ok('deleting removes every file', ![...r2.keys()].some((k) => k.includes('from-browser')));
 }
 
 console.log('\npublish');

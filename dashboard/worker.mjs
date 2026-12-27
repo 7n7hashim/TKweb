@@ -2,7 +2,9 @@
    THE DASHBOARD ON CLOUDFLARE — the same interface and the same rules as dashboard/server.mjs,
    with the three Node-specific parts replaced:
 
-     resize    sharp (a native binary, which will not run in a Worker)  →  the Images binding
+     resize    sharp (a native binary, which will not run in a Worker)  →  the browser that
+                                                                           uploads, or failing
+                                                                           that the Images binding
      state     files on disk                                            →  D1 + R2
      publish   spawning the generator                                   →  a commit to GitHub,
                                                                            which the host builds
@@ -15,7 +17,7 @@
 import { recordHit, readStats } from './stats.mjs';
 import { loadContent, saveContent, photoRecord, putPhoto, deletePhoto, uploadsManifest } from './store.mjs';
 import {
-  SHAPES, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, editorFields, overrideFields, applyEdit,
+  SHAPES, cropPlan, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, editorFields, overrideFields, applyEdit,
   slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret,
   stableJson, newestFirst, byPosition } from './core.mjs';
 
@@ -28,14 +30,70 @@ const json = (v, status = 200, headers = {}) =>
    The database is the visitor counter's; the binding keeps its first name, STATS. */
 const content = (env) => loadContent(env.STATS);
 
-/* ---------- resize, through the Images binding ----------
+/* ---------- photographs the browser has already resized (2026-12-27) ----------
+   The Images binding allows 5,000 unique resizes a month on the free plan, about five per
+   photograph, so ~1,000 photographs — and he was most of the way there. The upload form now
+   makes every size itself and sends them beside the photograph as `crop:<name>` files.
+   Each one is measured before anything is stored: a wrong size here is a stretched picture or
+   a 404 on a live page. IMAGES.info() is free and does not count towards the allowance.
+   Returns null when there is nothing usable, and ingest() below does the work instead, so an
+   old browser or a dashboard tab left open since before this still uploads.
+   No AVIF: no browser's canvas can write it. The entry says `avif: false` and the generator
+   serves the WebP alone. */
+const MAX_CROP = 5 * 1024 * 1024;
+async function cropsFrom(env, form) {
+  const W = Number(form.get('w')), H = Number(form.get('h'));
+  if (!(W > 0 && H > 0)) return null;
+  try {
+    return await Promise.all(cropPlan(W, H).map(async (c) => {
+      const f = form.get(`crop:${c.name}`);
+      if (!f || typeof f === 'string' || !f.size || f.size > MAX_CROP) throw new Error(`${c.name} missing or too large`);
+      const bytes = await f.arrayBuffer();
+      const is = await env.IMAGES.info(bytes.slice(0));
+      if (is.width !== c.w || is.height !== c.h || is.format !== c.format) throw new Error(`${c.name} is ${is.format} ${is.width}x${is.height}, wanted ${c.format} ${c.w}x${c.h}`);
+      return { ...c, bytes };
+    }));
+  } catch (e) {
+    console.error('browser crops not used:', e.message);
+    return null;
+  }
+}
+
+async function ingestCrops(env, key, bytes, contentType, crops, W, H) {
+  const base = mediaBase(env);
+  const man = {};
+  const written = [];
+  const files = [[`originals/${key}`, bytes, contentType]];
+  for (const c of crops) {
+    if (c.shape === 'og') {
+      files.push([`${key}-og.jpg`, c.bytes, c.format]);
+      man[`${key}-og`] = { file: `${key}-og.jpg`, w: c.w, h: c.h, base };
+      continue;
+    }
+    const slug = key + c.suffix;
+    files.push([`${slug}-${c.w}.webp`, c.bytes, c.format]);
+    written.push(`${slug}-${c.w}`);
+    const e = (man[slug] ||= { widths: [], avif: false, base });
+    e.widths.push(c.w); e.w = c.w; e.h = c.h;   // the plan runs narrow to wide, so the last is the widest
+  }
+  await Promise.all(files.map(([name, body, type]) => env.MEDIA.put(name, body, { httpMetadata: { contentType: type } })));
+  await putPhoto(env.STATS, key, man);
+  return { key, written, w: W, h: H };
+}
+
+const mediaBase = (env) => {
+  const base = String(env.PUBLIC_MEDIA_BASE || '').replace(/\/$/, '');
+  if (!base) throw new Error('PUBLIC_MEDIA_BASE is not set, so uploaded photographs would have no address on the site.');
+  return base;
+};
+
+/* ---------- resize, through the Images binding: the fallback ----------
    Same shapes and widths as optimize-images.mjs and the Node server, so a photo uploaded here
    is indistinguishable on the site from one uploaded locally. Each output goes to R2; the
    manifest entry carries `base`, the public URL the site will read them from, which is what
    lets the built pages point at R2 without the photographs ever being committed. */
 async function ingest(env, key, bytes, contentType) {
-  const base = String(env.PUBLIC_MEDIA_BASE || '').replace(/\/$/, '');
-  if (!base) throw new Error('PUBLIC_MEDIA_BASE is not set, so uploaded photographs would have no address on the site.');
+  const base = mediaBase(env);
 
   // the original, kept so a photo can be re-cut later without asking the client for it again
   await env.MEDIA.put(`originals/${key}`, bytes, { httpMetadata: { contentType } });
@@ -252,7 +310,7 @@ export default {
             };
           })),
           removed: c.removed,
-          options: { locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
+          options: { shapes: SHAPES, locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
           photos: Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({ key: k, base: man[k].base, uploaded: true, w: man[k].w, h: man[k].h, widths: man[k].widths })),
         });
       }
@@ -332,7 +390,10 @@ export default {
         const asked = photoKey(form.get('key') || file.name.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;
         const key = form.get('overwrite') === 'yes' ? asked : await freeKey(asked, (k) => photoRecord(env.STATS, k));
         const bytes = await file.arrayBuffer();
-        return json({ ok: true, ...(await ingest(env, key, bytes, file.type)) });
+        const crops = await cropsFrom(env, form);
+        return json({ ok: true, resizedBy: crops ? 'browser' : 'cloudflare', ...(crops
+          ? await ingestCrops(env, key, bytes, file.type, crops, Number(form.get('w')), Number(form.get('h')))
+          : await ingest(env, key, bytes, file.type)) });
       }
 
       if (path === '/api/photo/delete' && req.method === 'POST') {

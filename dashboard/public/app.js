@@ -4,6 +4,11 @@
   const $ = (s, r = document) => r.querySelector(s);
   const gate = $('[data-gate]'), app = $('[data-app]');
   let data = { listings: [], removed: [], photos: [] };
+  /* libwebp's own defaults at the quality the site uses (78); the converter needs every field. */
+  const WEBP_OPTIONS = { quality: 78, target_size: 0, target_PSNR: 0, method: 4, sns_strength: 50, filter_strength: 60,
+    filter_sharpness: 0, filter_type: 1, partitions: 0, segments: 4, pass: 1, show_compressed: 0, preprocessing: 0,
+    autofilter: 0, partition_limit: 0, alpha_compression: 1, alpha_filtering: 1, alpha_quality: 100, lossless: 0, exact: 0,
+    image_hint: 0, emulate_jpeg_size: 0, thread_level: 0, low_memory: 0, near_lossless: 100, use_delta_palette: 0, use_sharp_yuv: 0 };
   const LOC_LABEL = (k) => k.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   let current = null;        // slug being edited
   let dirty = new Set();     // slugs changed since the last publish
@@ -345,8 +350,8 @@ ${l.units ? `
     });
 
     /* ---------- uploads: a batch at a time, one after another ----------
-       ONE AT A TIME IS DELIBERATE, not laziness. Each upload resizes into eight files on the
-       server and both runtimes write a manifest; firing a batch off in parallel is exactly what
+       ONE AT A TIME IS DELIBERATE, not laziness. Each upload is resized into eight files
+       and both runtimes write a manifest; firing a batch off in parallel is exactly what
        loses entries, which is how a listing came to name photographs that no longer existed and
        the site stopped building. Sequential also means the progress line is the truth.
        The listing is saved ONCE, at the end, and only names photographs the server confirmed —
@@ -355,31 +360,113 @@ ${l.units ? `
     const progress = $('[data-progress]', pane);
     let busy = false;
 
-    /* Shrink before sending (2026-12-25: "using the phone makes the whole process very slow").
-       A phone photograph is 4000px and 3–6MB, sent whole over mobile data, while the largest
-       size the site ever makes is 1600px wide. 2400px on the long edge keeps every crop sharp
-       with room to spare and is a fraction of the bytes. Anything the browser cannot decode
-       here (HEIC on some browsers), or a file already small, goes up untouched. */
+    /* Everything a photograph needs is made HERE, before it is sent (2026-12-27).
+       1. A smaller original (2026-12-25: "using the phone makes the whole process very slow").
+          A phone photograph is 4000px and 3-6MB, while the largest size the site makes is
+          1600px wide. 2400px on the long edge leaves room to re-cut it later.
+       2. Every size the website uses, cut to the shapes the server names in its options.
+          Cloudflare did this, and allows about 1,000 photographs a month for free.
+       If this browser cannot open the photograph, or anything below fails, the photograph goes
+       up on its own and the server resizes it as it always did. */
     const MAX_EDGE = 2400;
-    const shrink = async (file) => {
+    const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const free = (c) => { c.width = c.height = 0; };   // iPhones cap total canvas memory; do not wait for the collector
+    const toBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
+
+    const decode = async (file) => {
+      try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* older Safari */ }
+      const im = new Image();
+      const url = URL.createObjectURL(file);
+      try { im.src = url; await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 60000); }
+      return im;
+    };
+
+    /* Draw one rectangle of `src` at w×h, halving on the way down: a single big reduction skips
+       pixels in some browsers and leaves railings and tiles jagged. */
+    const cut = (src, sx, sy, sw, sh, w, h, ground) => {
+      let from = src, box = [sx, sy, sw, sh];
+      for (;;) {
+        const last = box[2] <= w * 2;
+        const c = last ? canvas(w, h) : canvas(Math.round(box[2] / 2), Math.round(box[3] / 2));
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        if (ground) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }   // JPEG has no transparency
+        g.drawImage(from, ...box, 0, 0, c.width, c.height);
+        if (from !== src) free(from);
+        if (last) return c;
+        from = c; box = [0, 0, c.width, c.height];
+      }
+    };
+
+    /* Safari's canvas, and so every browser on an iPhone, quietly writes a PNG when asked for
+       WebP. Those load a small converter instead (public/vendor/webp). */
+    const webp = async (c) => {
+      const blob = await toBlob(c, 'image/webp', 0.78);
+      if (blob && blob.type === 'image/webp') return blob;
+      webp.lib ||= import('/vendor/webp/webp_enc.js').then((m) => m.default({ noInitialRun: true }));
+      const lib = await webp.lib;
+      const px = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      const out = lib.encode(px.data, c.width, c.height, WEBP_OPTIONS);
+      if (!out) throw new Error('could not write WebP');
+      return new Blob([out], { type: 'image/webp' });
+    };
+
+    const crops = async (src, W, H) => {
+      const shapes = (data.options || {}).shapes;
+      if (!shapes) return [];
+      const out = [];
+      // the centre of the photograph, at the shape's own proportions
+      const centred = (ratio, w, h, ground) => {
+        const cw = Math.min(W, H * ratio), ch = cw / ratio;
+        return cut(src, (W - cw) / 2, (H - ch) / 2, cw, ch, w, h, ground);
+      };
+      for (const [shape, { ratio, widths }] of Object.entries(shapes)) {
+        const max = Math.round(Math.min(W, H * ratio));
+        const ws = widths.filter((w) => w <= max);   // never upscaled; the same rule as cropPlan() in core.mjs
+        if (!ws.length) ws.push(max);
+        for (const w of ws) {
+          const c = centred(ratio, w, Math.round(w / ratio));
+          out.push([`crop:${shape}-${w}`, await webp(c), `${shape}-${w}.webp`]);
+          free(c);
+        }
+      }
+      const og = centred(1200 / 630, 1200, 630, true);   // the picture WhatsApp and Facebook show
+      const share = await toBlob(og, 'image/jpeg', 0.8);
+      if (!share) throw new Error('could not write the share picture');
+      out.push(['crop:og', share, 'og.jpg']);
+      free(og);
+      return out;
+    };
+
+    /** The photograph to send, and its resized copies (none if this browser cannot make them). */
+    const prepare = async (file) => {
+      let src;
+      try { src = await decode(file); } catch { return { file }; }
+      const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
+      let send = file, made = [];
       try {
-        if (file.size < 900 * 1024 || !window.createImageBitmap) return file;
-        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-        const scale = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
-        if (scale === 1 && file.size < 2.5 * 1024 * 1024) { bmp.close(); return file; }
-        const c = document.createElement('canvas');
-        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
-        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-        bmp.close();
-        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
-        return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
-      } catch { return file; }
+        const scale = Math.min(1, MAX_EDGE / Math.max(W, H));
+        if (file.size > 900 * 1024 && (scale < 1 || file.size > 2.5 * 1024 * 1024)) {
+          const c = cut(src, 0, 0, W, H, Math.round(W * scale), Math.round(H * scale), true);
+          const blob = await toBlob(c, 'image/jpeg', 0.9);
+          free(c);
+          if (blob && blob.size < file.size) send = new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+        }
+        made = await crops(src, W, H);
+      } catch (err) { made = []; console.warn('resizing here failed, leaving it to the server:', err); }
+      if (src.close) src.close();
+      return { file: send, crops: made, w: W, h: H };
     };
 
     const uploadOne = async (file) => {
+      const p = await prepare(file);
       const fd = new FormData();
       fd.append('key', (l.slug + '-' + file.name.replace(/\.[^.]+$/, '')).toLowerCase());
-      fd.append('file', await shrink(file));
+      fd.append('file', p.file);
+      if (p.crops && p.crops.length) {
+        fd.append('w', p.w); fd.append('h', p.h);
+        for (const c of p.crops) fd.append(...c);
+      }
       const res = await fetch('/api/photo', { method: 'POST', body: fd });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out.error || 'that upload did not work');

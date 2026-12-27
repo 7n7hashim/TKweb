@@ -86,7 +86,7 @@ Three things changed, and only three:
 
 | | Local (`server.mjs`) | Cloudflare (`worker.mjs`) |
 |---|---|---|
-| Resize | `sharp` | the **Images** binding |
+| Resize | `sharp` | the uploading browser (`prepare()` in `public/app.js`); the **Images** binding if it cannot |
 | State | files on disk | **D1** (working state, `store.mjs`) + **R2** (the photographs) |
 | Publish | spawns the generator | **commits to GitHub**, the host rebuilds on push |
 
@@ -110,7 +110,7 @@ Declared in `dashboard/wrangler.toml`. Create them first, then put the D1 id in 
 | Binding | Kind | What it is for |
 |---|---|---|
 | `ASSETS` | Assets (`./public`) | the interface — anything that is not `/api/*` |
-| `IMAGES` | Images | resizing; replaces `sharp` |
+| `IMAGES` | Images | checks the sizes the browser sends (free), and resizes when it sent none (5,000 a month free) |
 | `MEDIA` | R2 bucket | every resized photo, plus `originals/`. **Needs public read** (or a custom domain) at `PUBLIC_MEDIA_BASE`, because the live pages link straight to it |
 | `STATS` | D1 database `evolve-pearl-stats` | the edit layer and the photo library between publishes (`store.mjs`), and the visitor counts (`stats.mjs`). Schema in `migrations/`. In KV until 2026-12-27; the old namespace is an untouched backup |
 

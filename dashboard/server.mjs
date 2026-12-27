@@ -308,8 +308,9 @@ createServer(async (req, res) => {
     if (path === '/api/photo' && req.method === 'POST') {
       const raw = await body(req);
       const { fields, files } = parseMultipart(raw, req.headers['content-type']);
-      if (!files.length) return json(res, 400, { error: 'No file came through.' });
-      const f = files[0];
+      // the browser also sends its own resized copies (crop:*), for the Worker; sharp does better here
+      const f = files.find((x) => x.name === 'file');
+      if (!f) return json(res, 400, { error: 'No file came through.' });
       if (!/^image\//.test(f.type || '')) return json(res, 400, { error: 'That is not an image file.' });
 
       const asked = photoKey(fields.key || f.filename.replace(/\.[^.]+$/, '')) || `photo-${Date.now()}`;

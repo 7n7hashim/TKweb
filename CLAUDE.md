@@ -315,6 +315,21 @@ listing, so the site carries exactly that:
   `PROP_ROWS` and the old Properties dropdown are retired. Services is in the mobile panel and
   footer only (NAV still drives both).
 
+## Photographs are resized in the browser (2026-12-27)
+- Cloudflare Images allows 5,000 unique resizes a month free (format does not count, so ~5 per
+  photograph, ~1,000 photographs); December was at roughly 4,200. `prepare()` in
+  `dashboard/public/app.js` now makes every size before uploading and sends them as `crop:<name>`.
+  `cropPlan()` in core.mjs is the list; the Worker measures each one with `IMAGES.info()` (free)
+  and **falls back to the Images binding for the whole photograph** if any is missing or the wrong
+  size. The reply says `resizedBy: browser | cloudflare`; the reason goes to the Worker log.
+- `SHAPES` reaches the form in `/api/listings` `options.shapes`. Change a shape there only.
+- **No AVIF for these** (no canvas writes it): the manifest says `avif: false` and the generator
+  serves WebP alone, about 30% heavier at full width and up to twice at 640. Older photographs keep AVIF.
+- Safari and every iPhone browser cannot write WebP from a canvas; they load libwebp from
+  `dashboard/public/vendor/webp` (unmodified `@jsquash/webp`, 281KB, only when needed).
+- An upload sends more data than before (the sizes add roughly 0.3-1MB a photograph).
+- The Node server ignores the crops and uses sharp, so a laptop run does not exercise this path.
+
 ## The dashboard's state moved from KV to D1 (2026-12-27)
 - He hit the free plan's 1,000 KV writes a day (1,107; about 620 of them were the previous day's
   metadata upgrade). `dashboard/store.mjs` now keeps the photo library (`photos`, one row per
