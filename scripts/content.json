@@ -5369,7 +5369,7 @@
     "- Strathmore School",
     "- Loreto Convent Msongari",
     "Price: KES 75 Million",
-    "Site visits strictly by appointment.",
+    "Site visits strictly by appointment.hookwood",
     "Call/WhatsApp: 0725 880133"
    ],
    "address": "lavington, Nairobi",
@@ -5398,13 +5398,21 @@
     ]
    ],
    "featured": true,
-   "features": [],
+   "features": [
+    "Clubhouse and lounge",
+    "Gazebo and fire pit",
+    "Children’s play area",
+    "Spa, salon, nail bar, and massage parlour",
+    "Outdoor pool",
+    "Jogging track",
+    "Fully equipped gym"
+   ],
    "headline": [
     "Hoodwink villas",
     "in Lavington."
    ],
    "images": {
-    "cover": "hoodwink-villas-hookwood-garden-1-1024x768",
+    "cover": "river-view-villas-river-view-villas-3-1024x768-g",
     "gallery": [
      "hoodwink-villas-hookwood-garden-2-1024x768-g",
      "hoodwink-villas-hookwood-garden-3-1024x768-g",
@@ -5425,6 +5433,7 @@
      "hoodwink-villas-hookwood-garden-1024x768-g"
     ]
    },
+   "inDevelopments": true,
    "intro": "Luxury 5-Bedroom Villas for Sale in Lavington, Nairobi – From KES 75M",
    "kind": "property",
    "location": "lavington",
@@ -5682,6 +5691,135 @@
    "status": "Ready",
    "tenure": "Sale",
    "title": "3 bedrooms garden villas in Lower Kabete",
+   "type": "Townhouse"
+  },
+  {
+   "about": [
+    "Experience exceptional luxury and contemporary living in this stunning 6-bedroom townhouse for sale in Lavington, Nairobi. Set within one of Nairobi’s most prestigious residential neighbourhoods, this exquisite three-storey home offers 465 sqm of beautifully designed living space, complemented by premium finishes and outstanding lifestyle amenities.",
+    "Ideally located near Lavington Mall, Valley Arcade, and leading international schools, the development offers convenience, privacy, and exclusivity.",
+    "Ready for Occupation",
+    "Only 2 Units Remaining",
+    "Property Features",
+    "- 6 spacious bedrooms with elegant modern finishes.",
+    "- Three-storey architectural design.",
+    "- Two kitchens: main kitchen and separate spice kitchen.",
+    "- Spacious family room.",
+    "- Dedicated study room.",
+    "- Private gym room.",
+    "- Rooftop lounge for relaxation and entertainment.",
+    "- Private terrace and balconies.",
+    "- Closed-plan fitted kitchen.",
+    "- Pantry and separate laundry room.",
+    "- Self-contained staff quarters (DSQ).",
+    "- Premium contemporary fittings and finishes.",
+    "Amenities & Security",
+    "- Solar water heating system.",
+    "- Reliable county water supply.",
+    "- Water storage tanks.",
+    "- Electric perimeter fence.",
+    "- Intercom communication system.",
+    "- Ample guest parking.",
+    "- Paved internal walkways.",
+    "- Secure and serene residential environment.",
+    "Location Advantages",
+    "- Close to Lavington Mall.",
+    "- Easy access to Valley Arcade.",
+    "- Near prestigious schools.",
+    "- Convenient access to major shopping and lifestyle destinations.",
+    "- Located in an established and sought-after residential neighbourhood.",
+    "Price & Property Details",
+    "Description\tDetails",
+    "Property Type\t6-Bedroom Townhouse",
+    "Location\tLavington, Nairobi",
+    "Built-up Area\t465 sqm",
+    "Floors\t3",
+    "Price\tKES 95,000,000",
+    "Availability\t2 Units Remaining",
+    "Status\tComplete – Ready for Occupation",
+    "Own an exceptional home in one of Nairobi's most desirable neighbourhoods. Whether you are looking for an elegant family residence or a premium property investment, this townhouse offers space, privacy, and convenience.",
+    "Book your private viewing today!",
+    "Call/WhatsApp: 0725 880133",
+    "Website: https://evolvepearlestates.co.ke"
+   ],
+   "address": "lavington, Nairobi",
+   "alt": {},
+   "area": "465",
+   "areaUnit": "m²",
+   "baths": "6",
+   "beds": "6",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "6",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "6",
+     "",
+     "bathrooms"
+    ],
+    [
+     "465",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "zelig lavington",
+    "in Lavington."
+   ],
+   "images": {
+    "cover": "zelig-lavington-zelig-villas-2",
+    "gallery": [
+     "zelig-lavington-zelig-villas-3-g",
+     "zelig-lavington-zelig-villas-4-g",
+     "zelig-lavington-zelig-villas-5-g",
+     "zelig-lavington-zelig-villas-6-g",
+     "zelig-lavington-zelig-villas-7-g",
+     "zelig-lavington-zelig-villas-8-g",
+     "zelig-lavington-zelig-villas-9-g",
+     "zelig-lavington-zelig-villas-11-g",
+     "zelig-lavington-zelig-villas-12-g",
+     "zelig-lavington-zelig-villas-13-g",
+     "zelig-lavington-zelig-villas-14-g",
+     "zelig-lavington-zelig-villas-15-g",
+     "zelig-lavington-zelig-villas-16-g",
+     "zelig-lavington-zelig-villas-17-g",
+     "zelig-lavington-zelig-villas-18-g",
+     "zelig-lavington-zelig-villas-19-g",
+     "zelig-lavington-zelig-villas-20-g",
+     "zelig-lavington-zelig-villas-21-g",
+     "zelig-lavington-zelig-villas-22-g",
+     "zelig-lavington-zelig-villas-24-g",
+     "zelig-lavington-zelig-villas-25-g",
+     "zelig-lavington-zelig-villas-27-g",
+     "zelig-lavington-zelig-villas-28-g",
+     "zelig-lavington-zelig-villas-g"
+    ]
+   },
+   "intro": "Luxury 6-Bedroom Townhouse for Sale in Lavington, Nairobi – KES 95 Million",
+   "kind": "property",
+   "location": "lavington",
+   "name": "zelig lavington",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "KES 95M",
+    "note": "asking price",
+    "num": "95",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-35418",
+   "slug": "zelig-lavington",
+   "stage": "ready",
+   "status": "ready",
+   "tenure": "Sale",
+   "title": "6 bedrooms townhouse for sale in lavington",
    "type": "Townhouse"
   }
  ],
