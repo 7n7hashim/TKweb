@@ -245,6 +245,8 @@ export const LOCATIONS = {
   langata: { label: 'Langata', region: 'nairobi', city: 'Nairobi', blurb: 'A leafy suburb in the south-west of Nairobi, beside the national park and Karen.' },
   kikuyu: { label: 'Kikuyu', region: 'nairobi', city: 'Kiambu', blurb: 'A town in Kiambu County west of Nairobi, on the Southern Bypass and the old Nakuru road.' },
   'kikuyu-kamangu': { label: 'Kikuyu Kamangu', region: 'nairobi', city: 'Kiambu', blurb: 'Kamangu, a growing residential area of Kikuyu in Kiambu County, west of Nairobi.' },
+  'south-b': { label: 'South B', region: 'nairobi', city: 'Nairobi', blurb: 'A residential estate south of the city centre, between Mombasa Road and the Industrial Area.' },
+  'south-c': { label: 'South C', region: 'nairobi', city: 'Nairobi', blurb: 'A residential estate south of the city centre, between Mombasa Road and Langata Road.' },
   ngong: { label: 'Ngong', region: 'nairobi', city: 'Kajiado', blurb: 'A town at the foot of the Ngong Hills, south-west of Nairobi.' },
   nyali: { label: 'Nyali', region: 'coast', city: 'Mombasa', blurb: 'Mombasa’s north-coast suburb across Nyali Bridge, close to the beach.' },
   mtwapa: { label: 'Mtwapa', region: 'coast', city: 'Kilifi', blurb: 'A coastal town on Mtwapa Creek, north of Mombasa.' },

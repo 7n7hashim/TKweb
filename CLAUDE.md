@@ -406,6 +406,8 @@ listing, so the site carries exactly that:
 ## Langata, Kikuyu, Kikuyu Kamangu (client's ask, 2026-12-27)
 - Added to `LOCATIONS` and `LOCATION_KEYS` (36 now). Kikuyu and Kikuyu Kamangu are two separate
   places, as he wrote them.
+- **South B and South C** added the same day (38 now). The ask read "South and South C"; the first
+  was taken to be South B, its neighbour.
 
 ## Twenty-one areas in the dashboard (client's ask, 2026-12-21)
 - He sent a screen recording of the create form's "Where it is" menu (eight areas) and a list
