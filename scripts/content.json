@@ -6337,6 +6337,117 @@
      "size": "216 sqm"
     }
    ]
+  },
+  {
+   "about": [
+    "Discover exceptional luxury living at Libra Residences, located on George Padmore Road, Kilimani, next to Roseville Residences.",
+    "Offering spacious 3, 4 and 5-bedroom all-ensuite apartments with DSQ, Libra Residences combines generous living spaces, elegant finishes and modern lifestyle amenities in one of Nairobi's most desirable residential neighbourhoods.",
+    "Available Apartments & Prices",
+    "3 Bedroom + DSQ – 193 sqm – KES 19.7 Million",
+    "4 Bedroom + DSQ – 250 sqm – KES 25.3 Million",
+    "4 Bedroom + DSQ – 258 sqm – KES 25.3 Million",
+    "4 Bedroom + DSQ – 264–265 sqm – KES 26.3 Million",
+    "5 Bedroom + DSQ – 284 sqm – KES 28 Million",
+    "Apartment Features",
+    "All bedrooms ensuite",
+    "Spacious master bedroom with walk-in closet",
+    "Master bathroom with bathtub",
+    "Modern fitted kitchen",
+    "Smart locks and video intercom",
+    "Whole-building filtered water system",
+    "At least two parking spaces per apartment",
+    "Furniture service available",
+    "World-Class Amenities",
+    "Heated swimming pool",
+    "His and hers fitness suites",
+    "Children's play area",
+    "Ground-floor retail and lifestyle quarter",
+    "Two high-speed passenger lifts",
+    "24-hour security",
+    "Professional estate management",
+    "Prime Location – George Padmore Road, Kilimani",
+    "Enjoy convenient access to:",
+    "Yaya Centre",
+    "Prestige Plaza",
+    "The Nairobi Hospital",
+    "Kenyatta National Hospital",
+    "Wilson Airport",
+    "Major schools, restaurants and shopping destinations",
+    "Flexible Payment Plans",
+    "Cash purchase prices indicated above. Flexible payment options are also available with 80%, 50% and 20% deposit plans.",
+    "The development topped out in October 2026. Contact us for the latest availability, payment terms and viewing arrangements.",
+    "BOOK YOUR APARTMENT TODAY!",
+    "Call/WhatsApp: 0725 880133",
+    "Website: https://evolvepearlestates.co.ke",
+    "Evolve Pearl Estates – Your Partner in Exceptional Property Investments."
+   ],
+   "address": "george padmore",
+   "alsoAvailable": "4 & 5 beds",
+   "alt": {},
+   "area": "193",
+   "areaUnit": "m²",
+   "baths": "4",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "4",
+     "",
+     "bathrooms"
+    ],
+    [
+     "193",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "3",
+    "in Kilimani."
+   ],
+   "images": {
+    "cover": "3-4-5-beds-for-sale-in-kilimani-libra-04-3-g",
+    "gallery": [
+     "3-4-5-beds-for-sale-in-kilimani-libra-03-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-04-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-05-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-06-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-07-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-08-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-09-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-10-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-11-3-g",
+     "3-4-5-beds-for-sale-in-kilimani-libra-12-3-g"
+    ]
+   },
+   "intro": "Luxury 3, 4 & 5 Bedroom Apartments for Sale in Kilimani, Nairobi",
+   "kind": "property",
+   "location": "kilimani",
+   "name": "3, 4 & 5 beds for sale in Kilimani",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "19.7M KSH - 25.3M KSH",
+    "note": "asking price",
+    "num": "19.7",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-47779",
+   "slug": "3-4-5-beds-for-sale-in-kilimani",
+   "stage": "offplan",
+   "status": "offplan",
+   "tenure": "Sale",
+   "title": "3, 4 & 5 beds",
+   "type": "Apartment"
   }
  ],
  "listings": {},
