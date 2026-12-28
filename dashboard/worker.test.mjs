@@ -81,6 +81,7 @@ const ls = await (await call('/api/listings', { headers: { cookie } })).json();
 const fromSite = listings.filter((l) => !l.createdInDashboard);
 ok('reads the listings from the site', ls.listings.length === fromSite.length, `${ls.listings.length} vs ${fromSite.length}`);
 ok('a dashboard-created listing is not counted twice', new Set(ls.listings.map((l) => l.slug)).size === ls.listings.length);
+ok('View on the site points at the website, not the dashboard', ls.listings.every((l) => l.url === `https://site.test/listing-${l.slug}.html`));
 ok('offers the form its options', Array.isArray(ls.options.locations) && ls.options.locations.length > 0);
 
 console.log('\nediting');
@@ -95,6 +96,7 @@ ok('a save from an outdated page is refused', stale.status === 409 && /refresh/i
 
 console.log('\ncreating');
 const made = await (await post('/api/listing/create', { name: 'Cloud Test Villas', priceNum: '9.5', location: 'karen', type: 'house' }, cookie)).json();
+ok('a listing not published yet has no link', (await (await call('/api/listings', { headers: { cookie } })).json()).listings.find((l) => l.slug === made.slug).url === null);
 ok('creates a listing', made.ok && made.slug === 'cloud-test-villas', JSON.stringify(made).slice(0, 120));
 const ls2 = await (await call('/api/listings', { headers: { cookie } })).json();
 ok('the new one is listed as a draft', ls2.listings.find((l) => l.slug === 'cloud-test-villas')?.draft === true);

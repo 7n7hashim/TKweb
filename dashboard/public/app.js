@@ -59,6 +59,9 @@
   });
 
   /* ---------- load ---------- */
+  // `url` comes from the server: the website is on a different address from this dashboard
+  const viewLink = (l) => `<a class="ghost" href="${esc(l.url)}" target="_blank" rel="noopener">View on the site</a>`;
+
   async function load() {
     data = await api('/listings');
     renderList();
@@ -124,7 +127,7 @@
           <p>${esc(l.type)} · ${esc(l.address)} · reference ${esc(l.ref)}</p>
         </div>
         <div class="head-actions">
-          ${l.draft ? '' : `<a class="ghost" href="/../listing-${esc(l.slug)}.html" target="_blank" rel="noopener">View on the site</a>`}
+          ${l.draft ? '' : l.url ? viewLink(l) : '<button type="button" class="ghost" data-check-live>Not on the site yet</button>'}
           ${l.edited && !l.mine ? '<button type="button" class="ghost" data-revert>Undo my changes</button>' : ''}
           ${l.draft ? '' : '<button type="button" class="danger" data-hide>Hide from the website</button>'}
           ${l.mine ? '<button type="button" class="danger" data-delete>Delete for good</button>' : ''}
@@ -318,6 +321,15 @@ ${l.units ? `
     pane.addEventListener('click', async (e) => {
       const b = e.target.closest('button, a'); if (!b) return;
 
+      if (b.hasAttribute('data-check-live')) {
+        b.disabled = true;
+        try {
+          const now = (await api('/listings')).listings.find((x) => x.slug === l.slug);
+          if (now && now.url) { b.outerHTML = viewLink(now); toast('It is on the website now. Press View on the site.'); }
+          else toast('Not on the website yet. Press Publish, wait a minute, then press this again.', 'bad');
+        } catch (err) { toast(err.message, 'bad'); } finally { b.disabled = false; }
+        return;
+      }
       if (b.hasAttribute('data-unit-add')) {
         pane.querySelector('[data-units]').insertAdjacentHTML('beforeend', unitRowHtml({}, l.purpose));
         pane.querySelector('[data-units] [data-unit-row]:last-child [data-u="name"]').focus();

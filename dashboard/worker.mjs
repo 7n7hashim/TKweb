@@ -247,16 +247,16 @@ async function publish(env) {
    elsewhere. So build-pages.mjs publishes listings.json beside the site and the Worker reads
    it — always in step with what is actually deployed, which a copy taken at deploy time would
    not be. The listings the dashboard itself created come from D1 and are added on top. */
-async function baseListingsOf(env) {
+async function siteListingsOf(env) {
   if (!env.SITE_URL) throw new Error('SITE_URL is not set, so the dashboard cannot read the current listings.');
   const res = await fetch(`${String(env.SITE_URL).replace(/\/$/, '')}/listings.json`, {
     cf: { cacheTtl: 60, cacheEverything: true },
   });
   if (!res.ok) throw new Error(`Could not read the current listings from the website (${res.status}).`);
-  const all = await res.json();
-  // anything the dashboard created is already in D1; keep one copy, not two
-  return all.filter((l) => !l.createdInDashboard);
+  return res.json();
 }
+// anything the dashboard created is already in D1; keep one copy, not two
+const baseListingsOf = async (env) => (await siteListingsOf(env)).filter((l) => !l.createdInDashboard);
 
 /* ---------- http ---------- */
 const cookieOf = (req) => (/dash=([^;]+)/.exec(req.headers.get('cookie') || '') || [])[1];
@@ -294,7 +294,10 @@ export default {
       if (path === '/api/listings' && req.method === 'GET') {
         const c = await content(env);
         const man = await uploadsManifest(env.STATS);
-        const baseListings = await baseListingsOf(env);
+        const onSite = await siteListingsOf(env);
+        const live = new Set(onSite.map((l) => l.slug));
+        const site = String(env.SITE_URL).replace(/\/$/, '');
+        const baseListings = onSite.filter((l) => !l.createdInDashboard);
         const all = newestFirst([...baseListings, ...c.added].filter((l) => !c.removed.includes(l.slug)), c.added);
         const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
         return json({
@@ -307,6 +310,8 @@ export default {
               price: m.price, intro: m.intro, images: m.images, alt: m.alt || {},
               purpose: m.purpose, ...editorFields(m),
               edited: !!e, mine: c.added.some((a) => a.slug === m.slug), draft: !ready(m),
+              // its page on the website, or null while it has none (not published yet)
+              url: live.has(m.slug) ? `${site}/listing-${m.slug}.html` : null,
             };
           })),
           removed: c.removed,

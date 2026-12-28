@@ -324,6 +324,12 @@ listing, so the site carries exactly that:
 - **Do not take a listing's write-up, units, amenities, cover or position from before that date
   as his own**: check it belongs to that property. History is in `scripts/content.json`'s commits.
 
+## "View on the site" went nowhere (2026-12-28)
+- The button linked to `/../listing-<slug>.html`, which on the live dashboard is the dashboard's own
+  address: a 404 for every listing. Both runtimes now send `url` per listing (the website's address, or
+  `null` until its page is live, read off listings.json). With `null` the button says "Not on the
+  site yet", and pressing it checks again.
+
 ## Renaming a listing (client's ask, 2026-12-27)
 - The edit form has a **Name** box for listings created in the dashboard (`cleanName()`, applied in
   `applyEdit()` only). The slug never changes: the old address is indexed and already shared.

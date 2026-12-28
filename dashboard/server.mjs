@@ -198,7 +198,7 @@ createServer(async (req, res) => {
 
     /* --- listings --- */
     if (path === '/api/listings' && req.method === 'GET') {
-      const { LISTINGS } = await listings();
+      const { LISTINGS, BRAND } = await listings();
       const c = content();
       const man = { ...readJson(join(ROOT, 'brand_assets/optimized/manifest.json'), {}), ...upManifest() };
       const up = upManifest();
@@ -215,6 +215,7 @@ createServer(async (req, res) => {
           edited: !!c.listings[l.slug],
           mine: c.added.some((a) => a.slug === l.slug),
           draft: !live.includes(l.slug),
+          url: live.includes(l.slug) ? `${BRAND.siteUrl.replace(/\/$/, '')}/listing-${l.slug}.html` : null,
         }))),
         removed: c.removed,
         options: { locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
