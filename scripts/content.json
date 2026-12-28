@@ -6448,6 +6448,143 @@
    "tenure": "Sale",
    "title": "3, 4 & 5 beds",
    "type": "Apartment"
+  },
+  {
+   "about": [
+    "Discover modern living at Virgo Residences, located on Road A, off Likoni Road in South B, Nairobi. The development offers spacious 1, 2 and 3-bedroom apartments designed around a landscaped central courtyard, swimming pool and family-friendly recreational spaces.",
+    "Available Apartments & Prices",
+    "- 1 Bedroom – 54–56 sqm: KES 5.17M–5.5M",
+    "- 2 Bedroom – 86 sqm: From KES 7.97M (upper floors approximately KES 8.3M)",
+    "- Super 2 Bedroom – 97 sqm: From KES 9.16M (upper floors approximately KES 9.6M)",
+    "- 2 Bedroom + DSQ – 106 sqm: From KES 10.32M (upper floors approximately KES 10.8M)",
+    "- 3 Bedroom + DSQ – 144 sqm: From KES 12.95M (upper floors approximately KES 13.5M)",
+    "- Super 3 Bedroom + DSQ – 171 sqm: From KES 15.3M (upper floors approximately KES 15.96M)",
+    "Features & Amenities",
+    "- Swimming pool",
+    "- Landscaped central courtyard",
+    "- Children's play area",
+    "- Floor-to-ceiling windows",
+    "- Spacious glazed balconies",
+    "- Modern bathrooms and quality finishes",
+    "- Dedicated parking",
+    "- Separate staff quarters in selected units",
+    "Prime Location – South B",
+    "Conveniently located with easy access to:",
+    "- Nextgen Mall",
+    "- Capital Centre",
+    "- Mater Hospital",
+    "- Mombasa Road",
+    "- Nairobi CBD",
+    "- JKIA and Wilson Airport",
+    "Note: Prices are indicative and subject to floor level and availability.",
+    "Book a viewing or request the latest availability.",
+    "Call/WhatsApp: 0725 880133",
+    "🌐 https://evolvepearlestates.co.ke",
+    "Evolve Pearl Estates – Your Partner in Property."
+   ],
+   "address": "Likoni Road",
+   "alsoAvailable": "1 & 2 beds",
+   "alt": {},
+   "area": "171",
+   "areaUnit": "m²",
+   "baths": "4",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "4",
+     "",
+     "bathrooms"
+    ],
+    [
+     "171",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [
+    "Swimming pool",
+    "Fully equipped gym",
+    "Children’s play area",
+    "Landscaped outdoor spaces",
+    "High-speed elevators",
+    "Ample parking",
+    "Borehole water supply",
+    "Backup generator",
+    "CCTV surveillance",
+    "24-hour security",
+    "Controlled access"
+   ],
+   "headline": [
+    "1",
+    "in South B."
+   ],
+   "images": {
+    "cover": "1-2-3-bedrooms-in-south-b-whatsapp-ge-2026-12-28-at-09-11-54",
+    "gallery": [
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-55-1-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-55-2-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-55-3-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-ge-2026-12-28-at-09-11-55-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-56-1-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-56-2-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-56-3-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-ge-2026-12-28-at-09-11-56-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-57-1-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-57-2-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-2026-12-28-at-09-11-57-3-g",
+     "1-2-3-bedrooms-in-south-b-whatsapp-ge-2026-12-28-at-09-11-57-g"
+    ]
+   },
+   "intro": "Virgo Residences – Apartments for Sale in South B, Nairobi",
+   "kind": "property",
+   "location": "south-b",
+   "name": "1, 2 & 3 bedrooms in south B",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "5.1M ksh - 15.3M ksh",
+    "note": "asking price",
+    "num": "15.3",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-55049",
+   "slug": "1-2-3-bedrooms-in-south-b",
+   "stage": "offplan",
+   "status": "off-plan",
+   "tenure": "Sale",
+   "title": "3 beds plus dsq",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "1 Bedroom",
+     "price": "KES 5.175M",
+     "size": "54sqm - 56 sqm"
+    },
+    {
+     "name": "2 Bedroom",
+     "price": "KES 7.978M",
+     "size": "86sqm"
+    },
+    {
+     "name": "Super 2 Bedroom",
+     "price": "KES 9.169M",
+     "size": "97sqm"
+    },
+    {
+     "name": "2 Bedroom + DSQ",
+     "price": "KES 10.321M",
+     "size": "106 sqm"
+    }
+   ]
   }
  ],
  "listings": {},
