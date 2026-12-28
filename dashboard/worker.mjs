@@ -15,10 +15,10 @@
    Bindings and secrets are listed in dashboard/README.md and wrangler.toml.
    ============================================================================================ */
 import { recordHit, readStats } from './stats.mjs';
-import { loadContent, saveContent, photoRecord, putPhoto, deletePhoto, uploadsManifest } from './store.mjs';
+import { loadContent, changeContent, photoRecord, putPhoto, deletePhoto, uploadsManifest } from './store.mjs';
 import {
-  SHAPES, FORM_VERSION, STALE_FORM, cropPlan, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, editorFields, overrideFields, applyEdit,
-  slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret,
+  SHAPES, FORM_VERSION, STALE_FORM, cropPlan, LOCATION_KEYS, TYPES, editorFields, saveEdit, attachPhoto,
+  photoKey, freeKey, buildListing, signSession, verifySession, sameSecret,
   stableJson, newestFirst, byPosition } from './core.mjs';
 
 const MAX_UPLOAD = 25 * 1024 * 1024;
@@ -78,8 +78,12 @@ async function ingestCrops(env, key, bytes, contentType, crops, W, H) {
   }
   await Promise.all(files.map(([name, body, type]) => env.MEDIA.put(name, body, { httpMetadata: { contentType: type } })));
   await putPhoto(env.STATS, key, man);
-  return { key, written, w: W, h: H };
+  return { key, written, w: W, h: H, photos: photoList(man) };
 }
+
+// a photo library, or one photograph's part of it, as the page is sent it
+const photoList = (man) => Object.keys(man).filter((k) => !k.endsWith('-og'))
+  .map((k) => ({ key: k, base: man[k].base, uploaded: true, w: man[k].w, h: man[k].h, widths: man[k].widths }));
 
 const mediaBase = (env) => {
   const base = String(env.PUBLIC_MEDIA_BASE || '').replace(/\/$/, '');
@@ -133,7 +137,7 @@ async function ingest(env, key, bytes, contentType) {
     }
   }
   await putPhoto(env.STATS, key, man);
-  return { key, written, w: W, h: H };
+  return { key, written, w: W, h: H, photos: photoList(man) };
 }
 
 async function removeUpload(env, key) {
@@ -257,6 +261,9 @@ async function siteListingsOf(env) {
 }
 // anything the dashboard created is already in D1; keep one copy, not two
 const baseListingsOf = async (env) => (await siteListingsOf(env)).filter((l) => !l.createdInDashboard);
+// the hand-authored listing with this slug; undefined for one made in the dashboard
+const baseOf = async (env, c, slug) => (c.added.some((l) => l.slug === slug) ? undefined
+  : (await baseListingsOf(env)).find((l) => l.slug === slug));
 
 /* ---------- http ---------- */
 const cookieOf = (req) => (/dash=([^;]+)/.exec(req.headers.get('cookie') || '') || [])[1];
@@ -316,77 +323,63 @@ export default {
           })),
           removed: c.removed,
           options: { shapes: SHAPES, locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
-          photos: Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({ key: k, base: man[k].base, uploaded: true, w: man[k].w, h: man[k].h, widths: man[k].widths })),
+          photos: photoList(man),
         });
       }
 
       if (path === '/api/listing' && req.method === 'POST') {
         if (req.headers.get('x-dash-form') !== FORM_VERSION) return json({ error: STALE_FORM }, 409);
         const patch = await req.json();
-        const c = await content(env);
-        const mine = c.added.find((l) => l.slug === patch.slug);
-        if (mine) {
-          for (const f of EDITABLE) {
-            if (OWNED_BY_APPLY.includes(f)) continue; // applyEdit cleans these
-            if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
-          }
-          applyEdit(mine, patch);
-        } else {
-          const base = (await baseListingsOf(env)).find((l) => l.slug === patch.slug);
-          if (!base) return json({ error: 'No listing with that reference.' }, 404);
-          const next = { ...(c.listings[patch.slug] || {}) };
-          for (const f of EDITABLE) {
-            if (f !== 'price' && OWNED_BY_APPLY.includes(f)) continue; // cleaned just below
-            if (patch[f] !== undefined) next[f] = patch[f];
-          }
-          Object.assign(next, overrideFields({ ...base, ...next }, patch));
-          c.listings[patch.slug] = next;
-        }
-        await saveContent(env.STATS, c);
-        return json({ ok: true, slug: patch.slug, draft: !!(mine && !(mine.images && mine.images.cover)) });
+        const saved = await changeContent(env.STATS, async (c) => saveEdit(c, patch, await baseOf(env, c, patch.slug)));
+        if (!saved) return json({ error: 'No listing with that reference.' }, 404);
+        return json({ ok: true, slug: patch.slug, draft: !!(saved.createdInDashboard && !(saved.images && saved.images.cover)) });
       }
 
       if (path === '/api/listing/create' && req.method === 'POST') {
         const form = await req.json();
-        const c = await content(env);
         const baseListings = await baseListingsOf(env);
-        const taken = [...baseListings.map((l) => l.slug), ...c.added.map((l) => l.slug), ...c.removed];
-        const l = buildListing(form, taken);
-        c.added.push(l);
-        await saveContent(env.STATS, c);
+        const l = await changeContent(env.STATS, (c) => {
+          const made = buildListing(form, [...baseListings.map((x) => x.slug), ...c.added.map((x) => x.slug), ...c.removed]);
+          c.added.push(made);
+          return made;
+        });
         return json({ ok: true, slug: l.slug, listing: l });
       }
 
       if (path === '/api/listing/revert' && req.method === 'POST') {
         const { slug } = await req.json();
-        const c = await content(env);
-        delete c.listings[slug];
-        await saveContent(env.STATS, c);
+        await changeContent(env.STATS, (c) => { delete c.listings[slug]; });
         return json({ ok: true });
       }
 
       if (path === '/api/listing/visibility' && req.method === 'POST') {
         const { slug, hidden } = await req.json();
-        const c = await content(env);
-        c.removed = c.removed.filter((s) => s !== slug);
-        if (hidden) c.removed.push(slug);
-        await saveContent(env.STATS, c);
-        return json({ ok: true, removed: c.removed });
+        const removed = await changeContent(env.STATS, (c) => {
+          c.removed = c.removed.filter((s) => s !== slug);
+          if (hidden) c.removed.push(slug);
+          return c.removed;
+        });
+        return json({ ok: true, removed });
       }
 
       if (path === '/api/listing/delete' && req.method === 'POST') {
         const { slug } = await req.json();
-        const c = await content(env);
-        const at = c.added.findIndex((l) => l.slug === slug);
-        if (at < 0) return json({ error: 'That listing was not created here, so it can only be hidden.' }, 400);
-        c.added.splice(at, 1);
-        delete c.listings[slug];
-        c.removed = c.removed.filter((s) => s !== slug);
-        await saveContent(env.STATS, c);
+        const gone = await changeContent(env.STATS, (c) => {
+          const at = c.added.findIndex((l) => l.slug === slug);
+          if (at < 0) return false;
+          c.added.splice(at, 1);
+          delete c.listings[slug];
+          c.removed = c.removed.filter((s) => s !== slug);
+          return true;
+        });
+        if (!gone) return json({ error: 'That listing was not created here, so it can only be hidden.' }, 400);
         return json({ ok: true });
       }
 
       if (path === '/api/photo' && req.method === 'POST') {
+        // an older copy of the page does not say which listing, so its photographs would be on none
+        if (req.headers.get('x-dash-form') !== FORM_VERSION || !url.searchParams.get('listing')) return json({ error: STALE_FORM }, 409);
+        const slug = url.searchParams.get('listing');
         const form = await req.formData();
         const file = form.get('file');
         if (!file || typeof file === 'string') return json({ error: 'No file came through.' }, 400);
@@ -397,9 +390,12 @@ export default {
         const key = form.get('overwrite') === 'yes' ? asked : await freeKey(asked, (k) => photoRecord(env.STATS, k));
         const bytes = await file.arrayBuffer();
         const crops = await cropsFrom(env, form);
-        return json({ ok: true, resizedBy: crops ? 'browser' : 'cloudflare', ...(crops
+        const done = crops
           ? await ingestCrops(env, key, bytes, file.type, crops, Number(form.get('w')), Number(form.get('h')))
-          : await ingest(env, key, bytes, file.type)) });
+          : await ingest(env, key, bytes, file.type);
+        const images = await changeContent(env.STATS, async (c) => attachPhoto(c, slug, key, await baseOf(env, c, slug)));
+        if (!images) return json({ error: 'That property is no longer here, so the photograph was not added.' }, 404);
+        return json({ ok: true, resizedBy: crops ? 'browser' : 'cloudflare', ...done, images });
       }
 
       if (path === '/api/photo/delete' && req.method === 'POST') {

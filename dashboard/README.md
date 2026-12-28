@@ -61,11 +61,16 @@ inputs and reruns the build.
 - Uploads are capped at 25MB and must actually decode as an image.
 - Photos are never upscaled: ladder steps wider than the source are dropped.
 - **Photographs go up in batches, one at a time.** The picker and the drop zone both take as
-  many files as you like. They are uploaded strictly in sequence, sorted by filename, and the
-  listing is saved once at the end naming only the photographs the server confirmed — so a
-  failed upload leaves nothing behind pointing at a file that was never written. The progress
-  line counts them off; a failure names the file and the rest of the batch still goes up.
-  **Sequential is a correctness requirement, not politeness** — see below.
+  many files as you like, in one queue for the whole page, sorted by filename. The server puts
+  each photograph on its listing as it arrives (`POST /api/photo?listing=<slug>`,
+  `attachPhoto()`), so a photograph is never in the library and on no listing, and nothing has
+  to be saved at the end. The progress line counts them off; a failure names the file, stays
+  written on the listing, and the rest of the batch still goes up.
+- **Nothing that finishes on its own may redraw the open form.** `refresh()` redraws the list
+  only. A form sends what was touched on it (`form.patch`) and nothing else.
+- **Two saves cannot wipe each other.** Every change goes through `changeContent()` in
+  `store.mjs`: a row changed since it was read is not overwritten, the change is made again on
+  top of it. A photograph that landed while a form was open is kept (`keepUnseen()`).
 - **One upload writes one record.** Each upload produces four manifest entries (cover, gallery
   crop, portrait crop, share card). Both runtimes used to read the entire manifest, spend
   several seconds resizing, and write the whole thing back, so two uploads that overlapped lost

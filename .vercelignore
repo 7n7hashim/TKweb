@@ -16,6 +16,9 @@ verify-pages.mjs
 optimize-images.mjs
 measure-load.mjs
 fetch-fonts.mjs
+screenshot.mjs
+shot.mjs
+skills-lock.json
 CLAUDE.md
 README.md
 .DS_Store

@@ -27,7 +27,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseMultipart } from './multipart.mjs';
-import { SHAPES, FORM_VERSION, STALE_FORM, WEBP, AVIF, LOCATION_KEYS, TYPES, EDITABLE, OWNED_BY_APPLY, CONTENT_NOTE, editorFields, overrideFields, applyEdit, slugify, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst, byPosition } from './core.mjs';
+import { SHAPES, FORM_VERSION, STALE_FORM, WEBP, AVIF, LOCATION_KEYS, TYPES, CONTENT_NOTE, editorFields, saveEdit, attachPhoto, photoKey, freeKey, buildListing, signSession, verifySession, sameSecret, stableJson, newestFirst, byPosition } from './core.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -174,6 +174,12 @@ const body = (req) => new Promise((resolve, reject) => {
   req.on('error', reject);
 });
 
+// photographs as the page is sent them; `up` holds the uploaded ones
+const SUFFIXES = Object.values(SHAPES).map((s) => s.suffix);
+const photoList = (man, up) => Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({
+  key: k, dir: up[k] ? 'uploads' : 'optimized', uploaded: !!up[k], w: man[k].w, h: man[k].h, widths: man[k].widths,
+}));
+
 const sessionOf = (req) => (/dash=([^;]+)/.exec(req.headers.cookie || '') || [])[1];
 
 createServer(async (req, res) => {
@@ -219,10 +225,7 @@ createServer(async (req, res) => {
         }))),
         removed: c.removed,
         options: { locations: LOCATION_KEYS, types: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
-        photos: Object.keys(man).filter((k) => !k.endsWith('-og')).map((k) => ({
-          key: k, dir: up[k] ? 'uploads' : 'optimized', uploaded: !!up[k], w: man[k].w, h: man[k].h,
-          widths: man[k].widths,
-        })),
+        photos: photoList(man, up),
       });
     }
 
@@ -232,34 +235,12 @@ createServer(async (req, res) => {
       const patch = JSON.parse((await body(req)).toString('utf8') || '{}');
       const { slug } = patch;
       if (!slug) return json(res, 400, { error: 'Which listing?' });
-      const c = content();
-      const mine = c.added.find((l) => l.slug === slug);
       const { LISTINGS } = await listings();
-      // a listing the dashboard created may be a draft, so it is not in LISTINGS yet
-      if (!mine && !LISTINGS.some((l) => l.slug === slug)) return json(res, 404, { error: 'No listing with that reference.' });
-
-      // only the fields the dashboard owns — never a blind merge of whatever was posted
-      const FIELDS = EDITABLE;
-      if (mine) {
-        // edit the created listing in place; an overrides layer on top of it would be a
-        // second copy of the same fields and they would drift
-        for (const f of FIELDS) {
-          if (OWNED_BY_APPLY.includes(f)) continue; // applyEdit cleans these
-          if (patch[f] !== undefined) mine[f] = f === 'alt' ? { ...mine.alt, ...patch.alt } : patch[f];
-        }
-        applyEdit(mine, patch);
-      } else {
-        const base = LISTINGS.find((l) => l.slug === slug);
-        const next = { ...(c.listings[slug] || {}) };
-        for (const f of FIELDS) {
-          if (f !== 'price' && OWNED_BY_APPLY.includes(f)) continue; // cleaned just below
-          if (patch[f] !== undefined) next[f] = patch[f];
-        }
-        Object.assign(next, overrideFields({ ...base, ...next }, patch));
-        c.listings[slug] = next;
-      }
+      const c = content();   // read after the last await, so nothing can land between this and the write
+      const saved = saveEdit(c, patch, LISTINGS.find((l) => l.slug === slug));
+      if (!saved) return json(res, 404, { error: 'No listing with that reference.' });
       writeJson(CONTENT, c);
-      return json(res, 200, { ok: true, slug, draft: !!(mine && !(mine.images && mine.images.cover)) });
+      return json(res, 200, { ok: true, slug, draft: !!(saved.createdInDashboard && !(saved.images && saved.images.cover)) });
     }
 
     /* --- create a brand-new listing --- */
@@ -308,6 +289,8 @@ createServer(async (req, res) => {
 
     /* --- upload a photo --- */
     if (path === '/api/photo' && req.method === 'POST') {
+      const slug = url.searchParams.get('listing');
+      if (req.headers['x-dash-form'] !== FORM_VERSION || !slug) return json(res, 409, { error: STALE_FORM });
       const raw = await body(req);
       const { fields, files } = parseMultipart(raw, req.headers['content-type']);
       // the browser also sends its own resized copies (crop:*), for the Worker; sharp does better here
@@ -320,7 +303,14 @@ createServer(async (req, res) => {
       const key = fields.overwrite === 'yes' ? asked : await freeKey(asked, (k) => Boolean(man[k]));
       writeFileSync(join(ORIGINALS, key + (extname(f.filename) || '.jpg')), f.data);
       const out = await ingest(key, f.data);
-      return json(res, 200, { ok: true, ...out });
+      const { LISTINGS } = await listings();
+      const c = content();
+      const images = attachPhoto(c, slug, key, LISTINGS.find((l) => l.slug === slug));
+      if (!images) return json(res, 404, { error: 'That property is no longer here, so the photograph was not added.' });
+      writeJson(CONTENT, c);
+      const up = upManifest();
+      const entries = Object.fromEntries(SUFFIXES.map((s) => key + s).filter((k) => up[k]).map((k) => [k, up[k]]));
+      return json(res, 200, { ok: true, ...out, images, photos: photoList(entries, up) });
     }
 
     /* --- delete a photo (uploads only; the originals in JOBS are ours, not theirs) --- */

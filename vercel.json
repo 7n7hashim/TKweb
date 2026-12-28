@@ -4,7 +4,8 @@
   "installCommand": "npm install --no-audit --no-fund",
   "outputDirectory": ".",
   "redirects": [
-    { "source": "/scripts/:path*", "destination": "/", "permanent": false }
+    { "source": "/scripts/:path*", "destination": "/", "permanent": false },
+    { "source": "/tailwind.config.js", "destination": "/", "permanent": false }
   ],
   "headers": [
     {

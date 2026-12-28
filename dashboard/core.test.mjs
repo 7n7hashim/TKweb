@@ -4,9 +4,9 @@
    exercised nowhere else). The bindings themselves — Images, R2, KV, the GitHub commit — need a
    Cloudflare account and are not covered here.
    Run:  node dashboard/core.test.mjs   */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
-import { FORM_VERSION, photoKey, freeKey, cleanAlso, cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
+import { FORM_VERSION, describe, saveEdit, attachPhoto, keepUnseen, photoKey, freeKey, cleanAlso, cleanStage, cleanFurnished, cleanLocation, cleanPosition, rankOf, byPosition, newestFirst, cleanTitle, EDITABLE, OWNED_BY_APPLY, cleanUnits, cleanAmenities, overrideFields, applyEdit, editorFields, buildListing, normalisePrice, slugify, signSession, verifySession, sameSecret, SHAPES, TYPES, LOCATION_KEYS, photoRecords, photoOf, stableJson} from './core.mjs';
 
 // The five buckets the properties-page filter offers — TYPE_FILTERS in scripts/build-pages.mjs.
 const FILTER_BUCKETS = ['apartment', 'house', 'penthouse', 'office', 'land'];
@@ -343,7 +343,7 @@ ok('the misconfiguration message does not name env vars to the client',
   for (const f of ['server.mjs', 'worker.mjs']) {
     const src = readFileSync(new URL(`./${f}`, import.meta.url), 'utf8');
     ok(`${f} sends the editor fields`, /\.\.\.editorFields\(/.test(src));
-    ok(`${f} cleans an override edit`, /overrideFields\(/.test(src));
+    ok(`${f} saves through the shared rules`, /saveEdit\(/.test(src));
   }
 }
 
@@ -476,6 +476,37 @@ ok('the misconfiguration message does not name env vars to the client',
   const on = [...w.matchAll(/\n    pane\.addEventListener\([\s\S]*?\n    \}(.*)\);\n/g)];
   ok('every handler wire() puts on the pane is removed when another listing opens', on.length === 2 && on.every((m) => m[1] === ', { signal }'), String(on.map((m) => m[1])));
   ok('the page and the server agree on the form version', new RegExp(`FORM_VERSION = '${FORM_VERSION}'`).test(a));
+
+  /* 2026-12-28: photographs finishing used to redraw whatever was open. These hold the shape of the
+     fix; the behaviour is tested in a browser, which this file cannot do. */
+  const body = (head) => { const i = a.indexOf(head); return a.slice(i, a.indexOf('\n  }\n', i)); };
+  ok('refreshing the list never touches the pane', body('async function refresh()').length > 100 && !/renderOne|data-pane|clearPane/.test(body('async function refresh()')));
+  ok('nor does a photograph landing, or a batch finishing', ['function photoLanded(', 'async function batchDone(', 'async function sendPhotos('].every((h) => a.includes(h) && !/renderOne|renderNew|innerHTML|clearPane/.test(body(h))));
+  ok('uploads live outside the form', !/uploadOne|let busy/.test(w.slice(0, w.indexOf('/* ---------- photographs going up'))));
+  ok('a photograph names its listing and the form version', /\/photo\?listing=\$\{encodeURIComponent\(slug\)\}/.test(a) && /'x-dash-form': FORM_VERSION \}, body: fd/.test(a));
+}
+
+/* ---------- one save, one photograph, both runtimes (2026-12-28) ---------- */
+{
+  console.log('\nsaves and photographs');
+  const c = { added: [{ slug: 'a', kind: 'property', status: 'x', images: { cover: 'k1', gallery: ['k2-g'] }, alt: { k1: 'one' }, price: {} }], listings: {}, removed: [] };
+  const base = { slug: 'b', kind: 'property', images: { cover: 'h1', gallery: ['h2-g'], hero: 'h1' }, alt: { h1: 'hand' } };
+  ok('no such listing is null, not a crash', saveEdit(c, { slug: 'zz' }) === null && attachPhoto(c, 'zz', 'k') === null);
+  saveEdit(c, { slug: 'a', status: 'y', nefarious: 1 });
+  ok('only what is sent changes, and only fields the form owns', c.added[0].status === 'y' && c.added[0].images.gallery.length === 1 && !('nefarious' in c.added[0]));
+  attachPhoto(c, 'b', 'n1', base);
+  ok('a hand-authored listing keeps its own photographs, and base is not altered', JSON.stringify(c.listings.b.images) === JSON.stringify({ cover: 'h1', gallery: ['h2-g', 'n1-g'], hero: 'h1' }) && base.images.gallery.length === 1);
+  attachPhoto(c, 'b', 'n1', base); attachPhoto(c, 'a', 'k1');
+  ok('a photograph already on a listing is not put on it twice', c.listings.b.images.gallery.join() === 'h2-g,n1-g' && c.added[0].images.gallery.join() === 'k2-g');
+  saveEdit(c, { slug: 'b', alt: { 'n1-g': 'new' } }, base); saveEdit(c, { slug: 'b', alt: { 'h2-g': 'two' } }, base);
+  const tidy = (slug, b) => { const t = { added: [{ slug: 'a', kind: 'property', images: {}, price: {} }], listings: {}, removed: [] }; return saveEdit(t, { slug, title: '  A  headline. ', intro: 'One\n\nTwo', amenities: '- Gym' }, b); };
+  ok('an edit is cleaned the same way on both kinds of listing', [tidy('a'), tidy('b', base)].every((l) => l.title === 'A headline' && l.intro === 'One' && l.about.join() === 'Two' && l.features.join() === 'Gym'));
+  ok('descriptions add up', JSON.stringify(c.listings.b.alt) === JSON.stringify({ 'n1-g': 'new', 'h2-g': 'two' }));
+  ok('a set the page has seen whole is taken as sent', keepUnseen({ cover: 'k1', gallery: ['k2-g'] }, { cover: 'k2-g', gallery: [] }, ['k1', 'k2-g']).gallery.length === 0);
+  ok('an older page, which sends no list, is taken at its word', keepUnseen({ cover: 'k1', gallery: ['k9-g'] }, { cover: 'k1', gallery: [] }, undefined).gallery.length === 0);
+  ok('a main photograph it never showed is kept', JSON.stringify(keepUnseen({ cover: 'k1', gallery: [] }, { cover: null, gallery: [] }, [])) === JSON.stringify({ cover: 'k1', gallery: [] }));
+  const both = ['./worker.mjs', './server.mjs'].map((x) => readFileSync(new URL(x, import.meta.url), 'utf8'));
+  ok('both runtimes go through the same two functions', both.every((t) => /saveEdit\(c, patch, /.test(t) && /attachPhoto\(c, slug, key, /.test(t) && !/OWNED_BY_APPLY/.test(t)));
 }
 
 /* ---------- renaming a listing (2026-12-27) ---------- */
@@ -562,6 +593,39 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('the numbers themselves need a sign-in', w.indexOf("'/api/stats'") > w.indexOf('verifySession(secret, cookieOf(req))'));
   const st = readFileSync(new URL('./stats.mjs', import.meta.url), 'utf8');
   ok('no IP address is written', !/bind\([^)]*\bip\b/.test(st));
+}
+
+/* ---------- what the website reads off a listing (2026-12-28) ---------- */
+{
+  console.log('\nthe website: filters, main photograph, summary');
+  // importing the generator does not run the build: that part only runs when it is the script itself
+  const { maxBeds, priceRange, coverOf, altOf, linesOf, summaryOf } = await import('../scripts/build-pages.mjs');
+  const { LISTINGS } = await import('../scripts/site-data.mjs');
+  const beds = (o) => maxBeds({ beds: '', ...o });
+  ok('bedrooms come from the unit table too', beds({ beds: '1', units: [{ name: 'Studio' }, { name: '2 Bedroom + DSQ' }, { name: '4beds plus dsq' }] }) === 4);
+  ok('and from "Also available", however it is written', beds({ beds: '3', alsoAvailable: '4 & 5 beds' }) === 5 && beds({ alsoAvailable: 'studio, 1beds and 2 beds' }) === 2
+    && beds({ alsoAvailable: '1, 2, 3, and 4 beds' }) === 4 && beds({ alsoAvailable: '1,2 & 3br' }) === 3 && beds({ alsoAvailable: '2 to 5 bedrooms' }) === 5);
+  ok('a price or a floor is not a bedroom', beds({ alsoAvailable: 'Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M' }) === 5 && beds({ alsoAvailable: '40 units on 12 floors' }) === 0);
+  const start = Date.now(); beds({ alsoAvailable: '1'.repeat(60) + '!' }); ok('a long row of digits does not hang the build', Date.now() - start < 100);
+  const span = (label, num, unit = 'M', units) => priceRange({ price: { label, num, unit }, units }).join('-');
+  ok('both ends of a price range count', span('19.7M KSH - 28M KSH', '19.7') === '19.7-28' && span('75M Ksh - 80M Kes', '80') === '75-80');
+  ok('a comma can be the decimal point, or not', span('7.5M Ksh - 16,7M Ksh', '7.5') === '7.5-16.7' && span('KES 1,500K', '1500', 'K') === '1.5-1.5');
+  ok('one price stays one price', span('KES 20.805M', '20.805') === '20.805-20.805' && span('From KES 120K a month', '120', 'K') === '0.12-0.12' && span('KES 18.2M (170 m²)', '18.2') === '18.2-18.2');
+  ok('the unit table still counts', span('From KES 7M', '7', 'M', [{ price: 'KES 40M' }]) === '7-40');
+
+  const has = Object.keys(JSON.parse(readFileSync(new URL('../brand_assets/uploads/manifest.json', import.meta.url), 'utf8')));
+  const crop = has.find((k) => k.endsWith('-g') && has.includes(k.slice(0, -2)));
+  ok('a main photograph kept as its gallery crop is shown in full', coverOf({ images: { cover: crop } }) === crop.slice(0, -2) && coverOf({ images: { cover: 'not-there-g' } }) === 'not-there-g');
+  ok('every live listing has a share card', LISTINGS.every((l) => existsSync(new URL(`../brand_assets/optimized/${coverOf(l)}-og.jpg`, import.meta.url)) || has.includes(`${coverOf(l)}-og`)),
+    LISTINGS.filter((l) => !has.includes(`${coverOf(l)}-og`)).map((l) => l.slug).join());
+  ok('a description follows the photograph, not the crop', altOf({ name: 'N', alt: { 'x-g': 'The pool' } }, 'x') === 'The pool' && altOf({ name: 'N', alt: { x: 'The pool' } }, 'x-g') === 'The pool' && altOf({ name: 'N', alt: {} }, 'x') === 'N');
+
+  const ad = { intro: 'www.evolvepearlestates.co.ke', about: ['📍Thigiri', 'Set within a leafy enclave along Peponi Road.', 'www.evolvepearlestates.co.ke'] };
+  ok('an advert that opens with the web address starts at its first real line', linesOf(ad).join('|') === ad.about.join('|'));
+  ok('and is summed up by the first line that says something', summaryOf(ad) === ad.about[1]);
+  ok('a write-up of one short line is its own summary', summaryOf({ intro: 'Four bedrooms', about: [] }) === 'Four bedrooms' && summaryOf({ intro: 'https://x.co', about: [] }) === 'https://x.co');
+  ok('a long first paragraph is stored whole and only shortened for the summary', describe('word '.repeat(120)).intro.length > 590 && summaryOf({ intro: 'word '.repeat(120) }).length <= 241);
+  ok('no live listing describes itself as a web address', !LISTINGS.some((l) => /^\s*(https?:|www\.)\S+\s*$/.test(summaryOf(l))));
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

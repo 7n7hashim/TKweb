@@ -31,12 +31,12 @@ export function cropPlan(W, H) {
   return out;
 }
 
-/* The edit form's version, sent with every save as `x-dash-form`. A tab opened before a fix goes on
-   running the old script until it is refreshed, and version 1 wrote one listing's edits into others
-   (wire() in public/app.js), so its saves are refused. Raise it here and in app.js together, and
-   only for a fault like that: it makes everyone refresh. */
+/* The edit form's version, sent with every save and every photograph as `x-dash-form`. A tab opened
+   before a fix goes on running the old script until it is refreshed, and version 1 wrote one
+   listing's edits into others (wire() in public/app.js), so its saves are refused. Raise it here
+   and in app.js together, and only for a fault like that: it makes everyone refresh. */
 export const FORM_VERSION = '2';
-export const STALE_FORM = 'Please refresh this page before saving. The dashboard has been updated.';
+export const STALE_FORM = 'Please refresh this page, then try again. The dashboard has been updated.';
 
 /* ---------- shared rules ---------- */
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -197,16 +197,18 @@ export function normalisePrice(numRaw, unitRaw) {
 /* Keep a lead line short enough to serve as a meta description and a card summary. */
 const clip = (s, max) => (s.length <= max ? s : `${s.slice(0, max).replace(/\s+\S*$/, '')}…`);
 
-/* One description box, two fields on the page: `intro` leads (and is the meta description and
-   the card summary), `about` is the body. The listing page prints both, so they must never be
-   the same text. Shared by create and edit — if only create knew this rule, editing a listing
-   would put the advert back the way it was. */
+/* One description box, two fields on the page: `intro` is the first line, `about` the rest. The
+   listing page prints both, so they must never be the same text. Both are kept WHOLE: a first
+   paragraph past 240 characters used to lose its end here, before it was ever saved. The
+   generator shortens it where a short line is wanted (summaryOf() in build-pages.mjs). Shared by
+   create and edit — if only create knew this rule, editing a listing would put the advert back
+   the way it was. */
 export function describe(text, fallback) {
   // a line needs a letter or a digit to be worth printing: a pasted advert leaves behind
   // stray bullets and separators ("-", "—", "***") that would otherwise become paragraphs
   const lines = String(text || '').split(/\r?\n/).map((x) => x.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x));
   if (!lines.length) return { intro: fallback, about: [] };
-  return { intro: clip(lines[0], 240), about: lines.slice(1) };
+  return { intro: lines[0], about: lines.slice(1) };
 }
 
 /* The page headline the client writes himself (2026-12-22: "Can we have a slot for a headline
@@ -477,6 +479,56 @@ export function applyEdit(listing, patch) {
     }
   }
   return listing;
+}
+
+/* ---------- one save from the edit form ----------
+   Written into content.json's shape (`c`), the same way in both runtimes. A listing made in the
+   dashboard is edited in place; a hand-authored one (`base`) gets an entry in the overrides layer.
+   Returns what it changed, or null when there is no such listing. */
+export function saveEdit(c, patch, base) {
+  const mine = c.added.find((l) => l.slug === patch.slug);
+  if (!mine && !base) return null;
+  const into = mine || { ...(c.listings[patch.slug] || {}) };
+  for (const f of EDITABLE) {
+    // the fields applyEdit / overrideFields clean are theirs; an override keeps `price` as sent
+    if (patch[f] === undefined || (OWNED_BY_APPLY.includes(f) && (mine || f !== 'price'))) continue;
+    into[f] = f === 'alt' ? { ...into.alt, ...patch.alt }
+      : f === 'images' ? keepUnseen(into.images || (base && base.images), patch.images, patch.seen)
+      : patch[f];
+  }
+  if (mine) return applyEdit(mine, patch);
+  c.listings[patch.slug] = Object.assign(into, overrideFields({ ...base, ...into }, patch));
+  return into;
+}
+
+/* ---------- photographs onto a listing (2026-12-28) ----------
+   The server puts each photograph on its listing as it arrives. The page used to upload a whole
+   batch and then name it in one save at the end, so when that save was refused, or the tab was
+   closed, every photograph was in the library and on no listing: he sent the same eleven three
+   times. The first becomes the main one; the rest join the gallery as their gallery crop.
+   Returns the listing's photographs, or null when there is no such listing. */
+export function attachPhoto(c, slug, key, base) {
+  const mine = c.added.find((l) => l.slug === slug);
+  if (!mine && !base) return null;
+  const was = (mine || c.listings[slug] || {}).images || (base && base.images) || {};
+  const gallery = [...(was.gallery || [])];
+  if ([was.cover, ...gallery].some((k) => k === key || k === `${key}-g`)) return was;   // already on it
+  if (was.cover) gallery.push(`${key}-g`);
+  const images = { ...was, cover: was.cover || key, gallery };
+  if (mine) mine.images = images; else c.listings[slug] = { ...(c.listings[slug] || {}), images };
+  return images;
+}
+
+/* The form sends the whole set of photographs, and `seen`: every one it has shown. A photograph
+   on the listing that the form never showed (still going up, or added from another phone) cannot
+   have been taken off in it, so it stays. */
+export function keepUnseen(was, sent, seen) {
+  if (!Array.isArray(seen)) return sent;
+  const known = new Set([...seen, sent.cover, ...(sent.gallery || [])]);
+  const late = [was && was.cover, ...((was && was.gallery) || [])].filter((k) => k && !known.has(k));
+  if (!late.length) return sent;
+  const cover = sent.cover || late.shift();
+  return { ...sent, cover, gallery: [...(sent.gallery || []), ...late] };
 }
 
 /* ---------- stateless sessions ----------

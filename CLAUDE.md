@@ -324,6 +324,43 @@ listing, so the site carries exactly that:
 - **Do not take a listing's write-up, units, amenities, cover or position from before that date
   as his own**: check it belongs to that property. History is in `scripts/content.json`'s commits.
 
+## The full sweep (2026-12-28)
+Ten dashboard faults with one cause: work that finished on its own redrew the open form.
+- **`refresh()` redraws the LIST, never the pane.** A photograph finishing, or a Save on another
+  listing, used to wipe a half-written property. Never call `renderOne()` from anything the
+  person did not just press.
+- **`form.patch` holds what was touched, and only that is sent.** `save(form)` puts it back if
+  the save fails.
+- **Uploads are one queue for the page** (`batches`, `sendPhotos()`), outside `wire()`.
+  `POST /api/photo?listing=<slug>` needs `x-dash-form` and puts the photograph on the listing
+  itself (`attachPhoto()` in core.mjs). It used to take a Save afterwards, and when that Save
+  was refused nothing was said: he sent the same 11 Kilimani photographs three times. 79
+  photographs from before this are in the library and on no listing. Harmless; left there.
+- **`changeContent()` in store.mjs is the only way to write content** on the Worker: a row that
+  changed since it was read is not overwritten, the change is made again on top. `saveEdit()`,
+  `attachPhoto()` and `keepUnseen()` in core.mjs are the rules, shared with server.mjs.
+- **"Main" keeps the old main photograph**, in the gallery. It used to drop it: eleven listings
+  lost the first photograph uploaded to them. Not put back; that is his to say.
+- A sign-in that runs out brings up the sign-in screen and repeats the request after. Leaving a
+  listing (or a half-filled new one) with typing on it asks first. Publish waits for uploads and
+  unsaved typing. A dropped connection after "Create it" no longer offers to create it again.
+- `describe()` kept 240 characters of the first paragraph and threw the rest away. It keeps all.
+
+On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouched by these):
+- `maxBeds()` reads the unit table and "Also available" as well as `beds`: the "3+" filter was
+  missing 12 listings. `priceRange()` reads both ends of a range typed into the price label.
+  The structured data still gives the listing's own bedroom count.
+- `coverOf()`: a main photograph chosen from the gallery is stored as its crop (`x-g`), which is
+  smaller and has no share card. Use `coverOf(l)`, never `l.images.cover`. `altOf()` finds the
+  description under any crop's name.
+- `summaryOf()` / `linesOf()`: his adverts open with the website's address, so 16 listings
+  described themselves to Google as "www.evolvepearlestates.co.ke". Use these, not `l.intro`.
+- The bedroom search pages still count a property by its own `beds` only, not its unit table.
+  Do not widen that until the two unit prices below are right, or they go into the page's range.
+- **His to confirm (nothing changed):** a wrong phone number in the write-ups of Golden Apple,
+  Gaia Brookside and Gemini; a studio at KES 39M (his text: 3.9M) and a Zen Gardens 1 bed at
+  KES 96.2M (9.62M); the dead address evolvepearlrealty.co.ke in three write-ups.
+
 ## "View on the site" went nowhere (2026-12-28)
 - The button linked to `/../listing-<slug>.html`, which on the live dashboard is the dashboard's own
   address: a 404 for every listing. Both runtimes now send `url` per listing (the website's address, or
@@ -755,7 +792,8 @@ listing, so the site carries exactly that:
   listing created in that window would have been filed in the wrong area, with no error.
 - **Photographs upload in batches, and one upload writes one record (client's ask + an incident,
   2026-12-17).** The picker and the drop zone take as many files as you like; they go up
-  sequentially, sorted by filename, and the listing is saved **once** at the end naming only
+  sequentially, sorted by filename (**since 2026-12-28 the server puts each one on the listing as
+  it lands**; see "The full sweep" below), and the listing was saved **once** at the end naming only
   what the server confirmed. **The sequence is a correctness requirement.** Each upload writes
   four manifest entries, and both runtimes used to read the whole manifest, resize for several
   seconds, then write it all back — so two overlapping uploads lost one of them entirely. That

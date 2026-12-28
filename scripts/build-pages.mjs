@@ -38,10 +38,21 @@ const MANIFEST = { ...tag(readManifest('optimized'), 'optimized'), ...tag(readMa
 const imgPath = (im, w) => (im.base
   ? `${String(im.base).replace(/\/$/, '')}/${im.slug}-${w}.webp`
   : `brand_assets/${im.dir || 'optimized'}/${im.slug}-${w}.webp`);
+/* ONE PHOTOGRAPH, SEVERAL CROPS: "x" is the full frame, "x-g" the gallery crop, "x-p" the tall
+   one. Choosing a gallery photograph as the main one in the dashboard stores the crop it was
+   shown as, so fourteen listings led with the small 1080px crop and shared a link with no
+   proper share card (2026-12-28). The main photograph is always read back in full, and a
+   description written against any crop belongs to them all. */
+const photoOf = (n) => String(n).replace(/-[gp]$/, '');
+export const coverOf = (l) => (MANIFEST[photoOf(l.images.cover)] ? photoOf(l.images.cover) : l.images.cover);
+export const altOf = (l, name) => {
+  const a = (l && l.alt) || {}, k = photoOf(name);
+  return a[name] || a[k] || a[`${k}-g`] || (l ? l.name : '');
+};
 const img = (l, name) => {
   const m = MANIFEST[name];
   if (!m) throw new Error(`${l ? l.slug : '?'}: image "${name}" is not in a manifest — run optimize-images.mjs, or re-upload it in the dashboard`);
-  return { slug: name, dir: m.dir, base: m.base, widths: m.widths, w: m.w, h: m.h, avif: m.avif, alt: (l && l.alt && l.alt[name]) || (l ? l.name : '') };
+  return { slug: name, dir: m.dir, base: m.base, widths: m.widths, w: m.w, h: m.h, avif: m.avif, alt: altOf(l, name) };
 };
 const srcset = (im) => im.widths.map((w) => `${imgPath(im, w)} ${w}w`).join(', ');
 const src = (im, prefer = 1080) => imgPath(im, im.widths.find((w) => w >= prefer) || im.widths[im.widths.length - 1]);
@@ -63,6 +74,21 @@ const withAvif = (html) => html
   .replace(/<link rel="preload" as="image"(?! type=)([^>]*\bimagesrcset="([^"]+)"[^>]*)>/g, (m, rest, set) =>
     hasAvif(set) ? `<link rel="preload" as="image" type="image/avif"${rest.replace(set, avifSet(set))}>` : m);
 const locLabel = (l) => LOCATIONS[l.location].label;
+/* HIS WRITE-UP, AS THE SITE PRINTS IT. His adverts open with the website's own address, and the
+   first line is what described a listing everywhere, so sixteen of them told Google, WhatsApp
+   and the developments page nothing but "www.evolvepearlestates.co.ke" (2026-12-28). The page
+   starts at the first line that is not just an address; the summary is the first that says
+   something, or failing that the first there is. What he pasted is stored untouched. */
+const isAddress = (s) => /^\s*(?:https?:\/\/|www\.)\S+\s*$/i.test(s);
+export const linesOf = (l) => {
+  const all = [l.intro, ...(l.about || [])];
+  return all.slice(Math.max(0, all.findIndex((x) => !isAddress(x))));
+};
+export const summaryOf = (l) => {
+  const says = (x) => !isAddress(x) && (String(x).match(/[\p{L}\p{N}][\p{L}\p{N}’'.,-]*/gu) || []).length >= 6;
+  const line = String(linesOf(l).find(says) || linesOf(l)[0]);
+  return line.length <= 240 ? line : `${line.slice(0, 240).replace(/\s+\S*$/, '')}…`;
+};
 const first = (name) => name.split(' ')[0];
 const initials = (name) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('');
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
@@ -97,8 +123,15 @@ const typeKey = (l) => {
   return 'apartment';
 };
 export const TYPE_FILTERS = [['apartment', 'Apartments'], ['house', 'Houses & villas'], ['penthouse', 'Penthouses'], ['office', 'Offices & commercial'], ['land', 'Land']];
-// `|| []` matters: land and commercial listings can carry a bed count with no digits in it
-const maxBeds = (l) => Math.max(0, ...(String(l.beds || '0').match(/\d+/g) || ['0']).map(Number));
+/* Bedroom counts in a line of his own: "1, 2, 3, and 4 beds" is four of them, and "Luxury
+   5-Bedroom Villa … KSh 115M" is one, not 115. Only numbers that lead up to the word count. */
+const bedsIn = (s) => (String(s || '').match(/\d+(?:(?:[\s,&/–-]|and|or|to)+\d+)*[\s–-]*(?=bed|b[dr]\b)/gi) || [])
+  .flatMap((run) => run.match(/\d+/g).map(Number));
+/* The most bedrooms a listing offers, for the "3+" filter: its own figure, its unit table and
+   its "Also available" line. The filter read the first of those alone, so a buyer asking for
+   three bedrooms was not shown twelve listings that have them (2026-12-28).
+   `|| []` matters: land and commercial listings can carry a bed count with no digits in it. */
+export const maxBeds = (l) => Math.max(0, ...(String(l.beds || '').match(/\d+/g) || []).map(Number), ...bedSizesOf(l), ...bedsIn(l.alsoAvailable));
 /* Cheapest and dearest price a listing actually offers, in millions of KES, for the budget
    filter. A development's headline price is its "from" figure, so a block whose units run
    7M to 40M would be invisible above 25M if we filtered on that alone — read the unit table
@@ -109,7 +142,12 @@ const maxBeds = (l) => Math.max(0, ...(String(l.beds || '0').match(/\d+/g) || ['
 // without it a 250K rental reads as 250M and lands in the top budget band.
 const inMillions = (n, unit) => (/^k$/i.test(unit || '') ? n / 1000 : n);
 const unitOf = (s) => (/\d\s*k\b/i.test(s) ? 'K' : 'M');
-const priceRange = (l) => {
+/* He types ranges into the price itself ("19.7M KSH - 28M KSH", "7.5M Ksh - 16,7M Ksh") and
+   `price.num` holds one end only, so both are read off the label too. A comma is a decimal
+   point unless exactly three digits follow it. */
+const labelPrices = (s) => [...String(s || '').matchAll(/(\d[\d.,]*)\s*(m(?:illion)?|k)\b(?!²)/gi)]
+  .map(([, n, u]) => inMillions(parseFloat(n.replace(/,(?=\d{3}(?!\d))/g, '').replace(',', '.')), u));
+export const priceRange = (l) => {
   const nums = (l.units || [])
     .map((u) => {
       const str = String(u.price || '');
@@ -119,6 +157,7 @@ const priceRange = (l) => {
     .filter((n) => Number.isFinite(n) && n > 0);
   const head = parseFloat(l.price.num);
   if (Number.isFinite(head)) nums.push(inMillions(head, l.price.unit));
+  nums.push(...labelPrices(l.price.label));
   return nums.length ? [Math.min(...nums), Math.max(...nums)] : [0, 0];
 };
 const ctaWord = (l) => (isDev(l) ? 'development' : l.category === 'land' ? 'plot' : l.category === 'commercial' ? 'space' : 'property');
@@ -239,7 +278,7 @@ function listingLd(l) {
     const p = imgPath({ slug: n, dir: m.dir, base: m.base }, m.widths[m.widths.length - 1]);
     return m.base ? p : abs(p);
   };
-  const images = [shareImg(l.images.cover), ...l.images.gallery.map(big)].filter(Boolean);
+  const images = [shareImg(coverOf(l)), ...l.images.gallery.map(big)].filter(Boolean);
   let offers;
   if (isDev(l)) {
     const prices = l.units.map((u) => unitPrice(u.price)).filter(Boolean);
@@ -261,12 +300,12 @@ function listingLd(l) {
         ...(typeKey(l) !== 'house' && unitSum(l.units, 'total') != null ? { numberOfAccommodationUnits: unitSum(l.units, 'total'), numberOfAvailableAccommodationUnits: unitSum(l.units, 'available') } : {}),
         amenityFeature: (l.amenities || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) }
     : { '@type': RESIDENCE[typeKey(l)], name: l.name, address,
-        ...(given(l.beds) ? { numberOfRooms: maxBeds(l), numberOfBedrooms: maxBeds(l) } : {}),
+        ...(given(l.beds) ? { numberOfRooms: Math.max(...bedsOf(l)), numberOfBedrooms: Math.max(...bedsOf(l)) } : {}),
         ...(given(l.baths) ? { numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
         ...(single ? { floorSize: { '@type': 'QuantitativeValue', value: parseFloat(String(l.area).replace(/,/g, '')), unitCode: l.areaUnit === 'acres' ? 'ACR' : 'FTK' } } : {}),
         amenityFeature: (l.features || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) };
   return [
-    { '@context': 'https://schema.org', '@type': 'RealEstateListing', name: l.name, description: l.intro, url: abs(`listing-${l.slug}.html`),
+    { '@context': 'https://schema.org', '@type': 'RealEstateListing', name: l.name, description: summaryOf(l), url: abs(`listing-${l.slug}.html`),
       image: images, offers, about, provider: { '@id': ORG_ID }, identifier: l.ref },
     crumbs(listingTrail(l)),
   ];
@@ -434,8 +473,8 @@ const headingOf = (l) => ownTitle(l) || searchPhrase(l);
 const MOSAIC_SHOWN = 5;
 function mosaic(l) {
   const seen = new Set();
-  const names = [l.images.cover, ...(l.images.gallery || [])].filter((n) => {
-    const k = n.replace(/-(g|p)$/, '');
+  const names = [coverOf(l), ...(l.images.gallery || [])].filter((n) => {
+    const k = photoOf(n);
     if (seen.has(k) || !MANIFEST[n]) return false;
     seen.add(k);
     return true;
@@ -734,7 +773,7 @@ function searchPage(s) {
      photographs only: several listings share reel stills. */
   const seenPic = new Set();
   const pics = s.items.filter((l) => {
-    const k = l.images.cover.replace(/-(g|p)$/, '');
+    const k = photoOf(l.images.cover);
     if (seenPic.has(k)) return false;
     seenPic.add(k);
     return true;
@@ -760,7 +799,7 @@ function searchPage(s) {
       </div>
       </div>
       <div class="shero-pics" data-count="${pics.length}">
-        ${pics.map((l) => { const im = img(l, l.images.cover); return `<a href="listing-${l.slug}.html" class="shero-pic">
+        ${pics.map((l) => { const im = img(l, coverOf(l)); return `<a href="listing-${l.slug}.html" class="shero-pic">
           <img src="${src(im, 800)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 34vw, 0px" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
           <span class="shero-pic-cap"><strong>${esc(l.name)}</strong>${esc(l.price.label)}</span>
         </a>`; }).join('\n        ')}
@@ -833,7 +872,7 @@ ${others ? `
     description,
     body,
     current: 'properties',
-    path: s.file, image: s.items[0].images.cover, type: 'website',
+    path: s.file, image: coverOf(s.items[0]), type: 'website',
     ld: [
       { '@context': 'https://schema.org', '@type': 'CollectionPage', name: cap(s.phrase), url: abs(s.file), description,
         isPartOf: { '@type': 'WebSite', name: BRAND.name, url: abs() }, provider: { '@id': ORG_ID },
@@ -1091,7 +1130,7 @@ export function footer() {
 /* ---------- cards ---------- */
 /* Featured developments: the tall image cards on the homepage's horizontal track. */
 export function projCard(l) {
-  const im = img(l, l.images.portrait || l.images.cover);
+  const im = img(l, l.images.portrait || coverOf(l));
   return `<a href="listing-${l.slug}.html" class="proj-card group" aria-label="${esc(l.name)}, ${esc(locLabel(l))} — ${esc(l.price.label)}">
             <div class="proj-media">
               <img class="proj-img" src="${src(im, 800)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 31vw, (min-width:640px) 48vw, 87vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
@@ -1137,7 +1176,7 @@ export function alsoLine(l) {
 
 export function propCard(l, i = 0, { reveal = true } = {}) {
   const also = alsoLine(l);
-  const im = img(l, l.images.cover);
+  const im = img(l, coverOf(l));
   const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
   return `<article class="dev-card" data-dev-card data-purpose="${purposesOf(l).join(' ')}"${l.purpose === 'rent' && l.term ? ` data-term="${l.term}"` : ''}${stageOf(l) ? ` data-stage="${stageOf(l)}"` : ''}${furnishOf(l) ? ` data-furnish="${furnishOf(l)}"` : ''} data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
           <div class="dev-media">
@@ -1165,7 +1204,7 @@ export function propCard(l, i = 0, { reveal = true } = {}) {
 
 /* Developments page: one wide showcase row per development, with its build progress. */
 export function devShowcase(l, i) {
-  const im = img(l, l.images.cover);
+  const im = img(l, coverOf(l));
   // a property shown here may have no unit table at all
   const units = l.units || [];
   const avail = unitSum(units, 'available');
@@ -1182,7 +1221,7 @@ export function devShowcase(l, i) {
             <p class="show-eyebrow">${esc(l.type)} &middot; ${esc(locLabel(l))}</p>
             <h2 class="show-name"><a href="listing-${l.slug}.html">${esc(l.name)}</a></h2>
             <p class="show-loc">${ICON.pin}${esc(l.address)}</p>
-            <p class="show-desc">${esc(l.intro)}</p>
+            <p class="show-desc">${esc(summaryOf(l))}</p>
             ${c ? `<div class="show-progress" role="img" aria-label="Construction ${c.percent}% complete">
               <div class="show-progress-top"><span>${esc(c.stage)}</span><b>${c.percent}%</b></div>
               <div class="cons-bar"><span style="--p:${c.percent}%"></span></div>
@@ -1241,7 +1280,7 @@ function gallery(l, names, start, label, { caption = '' } = {}) {
      gallery. On 2026-12-21 the client published exactly that and the throw below refused to
      build the whole site, so his listing never went live. An empty gallery is a real state,
      not a broken one: show the cover as the only frame. */
-  if (!names.length && l.images && l.images.cover) names = [l.images.cover];
+  if (!names.length && l.images && l.images.cover) names = [coverOf(l)];
   const seen = new Set();
   const usable = names.filter((n) => {
     if (seen.has(n)) { console.warn(`  ! ${l.slug}: gallery lists "${n}" twice — showing it once`); return false; }
@@ -1549,8 +1588,8 @@ export function listingPage(l) {
           <p class="wel-eyebrow">${esc(locLabel(l))} &middot; ${esc(l.status)}</p>
           <h2 class="wel-title">${esc(l.headline[0])}${l.headline[1] ? ` <span>${esc(l.headline[1])}</span>` : ''}</h2>
           <div class="wel-rule" aria-hidden="true"></div>
-          <p class="wel-lead">${esc(l.intro)}</p>
-          ${l.about.map((p) => `<p class="wel-lead">${esc(p)}</p>`).join('\n          ')}
+          <p class="wel-lead">${esc(linesOf(l)[0])}</p>
+          ${linesOf(l).slice(1).map((p) => `<p class="wel-lead">${esc(p)}</p>`).join('\n          ')}
           <div class="hl-tags">${(l.highlights || l.features.slice(0, 3)).map((h) => `<span class="hl-tag">${esc(h)}</span>`).join('')}</div>
           <a href="contact.html?listing=${l.slug}#enquire" class="wel-cta" data-enquire-open data-development="${esc(l.name)}">${ICON.chat}Ask about ${esc(l.name)}</a>
         </div>
@@ -1634,11 +1673,11 @@ ${dev ? plansSection(l) + (l.construction ? constructionSection(l) : '') : ''}${
 `;
   return pageShell({
     title: listingTitle(l),
-    description: `${phrase}, ${l.price.label.replace(/^From /, 'from ')}. ${l.intro}`,
+    description: `${phrase}, ${l.price.label.replace(/^From /, 'from ')}. ${summaryOf(l)}`,
     preload: `<link rel="preload" as="image" fetchpriority="high" imagesizes="(min-width:1024px) 50vw, 100vw" imagesrcset="${srcset(photos.lead)}" />`,
     body,
     current: dev ? 'developments' : 'properties',
-    path: `listing-${l.slug}.html`, image: l.images.cover, type: 'article', ld: listingLd(l),
+    path: `listing-${l.slug}.html`, image: coverOf(l), type: 'article', ld: listingLd(l),
   });
 }
 

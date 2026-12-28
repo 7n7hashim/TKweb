@@ -53,26 +53,44 @@ export async function loadContent(db) {
   return c;
 }
 
-/** Save an object loadContent() returned: only the rows that changed, all or nothing. */
+/** Save an object loadContent() returned: only the rows that changed. False when someone else
+    saved one of those rows since it was loaded; theirs is left alone. */
 export async function saveContent(db, c) {
   const before = SNAPSHOT.get(c);
   if (!before) throw new Error('saveContent() needs the object loadContent() returned');
   let pos = Math.max(0, ...[...before.values()].map((r) => r.pos));
   const now = new Set();
   const todo = [];
+  const edits = [];   // the statements someone else may have got in ahead of, by their place in `todo`
   for (const { part, slug, body } of itemsOf(c)) {
     now.add(id(part, slug));
     const old = before.get(id(part, slug));
     if (old && old.body === body) continue;
-    if (old) todo.push(db.prepare('UPDATE content SET body = ?3 WHERE part = ?1 AND slug = ?2').bind(part, slug, body));
+    if (old || part === 'listings') edits.push(todo.length);
+    // `body = ?4`: only over what this change was made from
+    if (old) todo.push(db.prepare('UPDATE content SET body = ?3 WHERE part = ?1 AND slug = ?2 AND body = ?4').bind(part, slug, body, old.body));
     /* A new listing is a plain INSERT: if someone else took the same slug a moment ago this
        fails, where an upsert would silently replace their listing. */
     else todo.push(db.prepare(`INSERT INTO content (part, slug, pos, body) VALUES (?1, ?2, ?3, ?4)${
-      part === 'added' ? '' : ' ON CONFLICT (part, slug) DO UPDATE SET body = excluded.body'}`).bind(part, slug, ++pos, body));
+      part === 'added' ? '' : ' ON CONFLICT (part, slug) DO NOTHING'}`).bind(part, slug, ++pos, body));
   }
   for (const [k, r] of before) {
     if (!now.has(k)) todo.push(db.prepare('DELETE FROM content WHERE part = ?1 AND slug = ?2').bind(r.part, r.slug));
   }
-  if (todo.length) await db.batch(todo);
-  return todo.length;
+  if (!todo.length) return true;
+  const done = await db.batch(todo);
+  return !edits.some((i) => done[i].meta && done[i].meta.changes === 0);
+}
+
+/** Read, change, save. If someone else saved the same listing in between, read again and make the
+    change on top of theirs. Two things do this to one listing at the same moment: a photograph
+    landing on it and a Save (2026-12-28). `change` may run more than once, so running it on what
+    it has already changed must change nothing (attachPhoto() looks for its photograph first). */
+export async function changeContent(db, change) {
+  for (let tries = 0; tries < 5; tries++) {
+    const c = await loadContent(db);
+    const out = await change(c);
+    if (await saveContent(db, c)) return out;
+  }
+  throw new Error('Someone else is saving this property right now. Try again in a moment.');
 }
