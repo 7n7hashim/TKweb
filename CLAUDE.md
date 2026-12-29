@@ -68,8 +68,9 @@ listing, so the site carries exactly that:
 - Photographs are **the firm's own** (8 interior shots of the LuckInn Ivy apartments, pulled from
   their Facebook photos at 1440px) in `brand_assets/stock-source/ivy-*.jpg`. The Unsplash files
   beside them are the universal demo's and are no longer referenced by `JOBS`.
-- Still a placeholder: `BRAND.siteUrl` (set the real domain before launch) and `BRAND.hours`
-  (an assumption — confirm with the client).
+- **`BRAND.hours` is his own since 2026-12-29** ("9 am to 5:30 pm, Daily", on WhatsApp). It is printed
+  on the contact page and every enquiry card; `BRAND.openingHours` beside it says the same to
+  Google. Change both together (core.test.mjs compares them).
 - **The rest of their stock is now on the site** (10 listings, 4 developments): LuckInn Ivy plus
   Syokimau (7 layouts, from KES 4M), Diamond Ivy Apartments (8 layouts, Mandera Rd), the Mandera
   Rd ready-to-occupy homes (6 layouts) and four individually-priced ready units. Unit tables,
@@ -357,10 +358,11 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
 - `summaryOf()` / `linesOf()`: his adverts open with the website's address, so 16 listings
   described themselves to Google as "www.evolvepearlestates.co.ke". Use these, not `l.intro`.
 - The bedroom search pages still count a property by its own `beds` only, not its unit table.
-  Do not widen that until the two unit prices below are right, or they go into the page's range.
-- **His to confirm (nothing changed):** a wrong phone number in the write-ups of Golden Apple,
-  Gaia Brookside and Gemini; a studio at KES 39M (his text: 3.9M) and a Zen Gardens 1 bed at
-  KES 96.2M (9.62M); the dead address evolvepearlrealty.co.ke in three write-ups.
+- **Corrected 2026-12-29, on the user's word, in D1 and here:** a wrong phone number in the write-ups of
+  Golden Apple, Gaia Brookside and Gemini; the dead address evolvepearlrealty.co.ke in three
+  write-ups; a studio at KES 39M (his text: 3.9M), a Zen Gardens 1 bed at KES 96.2M (9.62M) and a
+  4 bed at KES 39K (39M, confirmed by him). **One unit price typed wrong reaches other pages:** the
+  39K had properties.html saying homes start at "KES 0.039M".
 
 ## "View on the site" went nowhere (2026-12-28)
 - The button linked to `/../listing-<slug>.html`, which on the live dashboard is the dashboard's own
@@ -378,8 +380,8 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   message written out. What it says first is `data-lead-opening`, written by the generator, so it
   always names its own listing with area and ref. The button says "Send on WhatsApp" because that is
   what happens; the reference said "Send message", which would promise an inbox there is not.
-- **Opening hours were on the reference and are left off**: `BRAND.hours` is our assumption and he has
-  never confirmed it. Add them to the card once he does.
+- **Opening hours** (`.ask-hours`) sit in the space beside "Book a viewing", so they add no height on a
+  laptop. Below 1280px they take a line of their own.
 - The page order is `.lhero` (name, place) → `.ldetail` (photographs, `.sheet` with the figures and
   facts, write-up; the card beside all three) → unit types → the rest → `leadForm()`. `.sheet`
   replaced both the full-width spec band and the "At a glance" box. `deskBlock()` is gone.

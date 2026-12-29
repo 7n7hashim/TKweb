@@ -634,6 +634,12 @@ ok('the misconfiguration message does not name env vars to the client',
   const cards = LISTINGS.map((l) => [l, [...listingPage(l).matchAll(/<form class="ask-form"[^>]*data-lead-opening="([^"]*)"/g)].map((m) => plain(m[1]))]);
   const wrong = cards.filter(([l, c]) => c.length !== 1 || !c[0].startsWith(`I'm interested in ${l.name} (`) || !c[0].endsWith(`, ref ${l.ref}).`)).map(([l]) => l.slug);
   ok(`every listing has one enquiry card, about itself (${cards.length})`, cards.length > 0 && !wrong.length, wrong.join());
+  // the opening hours: on every card, and the same to a buyer as to Google
+  const { BRAND } = await import('../scripts/site-data.mjs');
+  const clock = (h, m, half) => `${String((+h % 12) + (half === 'pm' ? 12 : 0)).padStart(2, '0')}:${m || '00'}`;
+  const said = /^Open daily (\d+)(?::(\d+))? (am|pm)–(\d+)(?::(\d+))? (am|pm)$/.exec(BRAND.hours.join());
+  ok('the hours printed are the hours Google is given', !!said && BRAND.openingHours.join() === `Mo-Su ${clock(said[1], said[2], said[3])}-${clock(said[4], said[5], said[6])}`, [BRAND.hours, BRAND.openingHours]);
+  ok('every enquiry card gives the opening hours', LISTINGS.every((l) => listingPage(l).includes(`<li class="ask-hours">${BRAND.hours.join(', ')}</li>`)));
   // the figures strip: two figures and the price, never the price twice
   const strips = LISTINGS.map((l) => [l.slug, bandCells(l)]);
   const doubled = strips.filter(([, c]) => c.length !== 3 || c.some((x) => !x) || c.filter(([, u]) => u === 'M' || u === 'K').length > 1).map(([s]) => s);

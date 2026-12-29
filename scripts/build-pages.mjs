@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep20'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep21'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -257,7 +257,7 @@ function orgLd() {
     telephone: BRAND.phoneTel, email: BRAND.email,
     address: [{ '@type': 'PostalAddress', ...BRAND.postal, addressCountry: 'KE' }],
     areaServed: Object.values(LOCATIONS).map((a) => ({ '@type': 'Place', name: `${a.label}, ${a.city}` })),
-    openingHours: ['Mo-Fr 08:30-17:30', 'Sa 09:00-13:00'],
+    openingHours: BRAND.openingHours,
     sameAs: Object.values(BRAND.social).filter(Boolean),
   };
 }
@@ -1257,8 +1257,8 @@ export function devShowcase(l, i) {
    quick way there. It took over from the contact block that stood in this column.
 
    It asks for four things and insists on none: WhatsApp already tells the firm who is writing.
-   The hand-off is the lead form's, in site.js. The opening hours their page prints are left out
-   because this firm has never confirmed its own (see BRAND.hours). */
+   The hand-off is the lead form's, in site.js. The opening hours are the firm's own
+   (BRAND.hours). */
 const askWord = (l) => (ctaWord(l) === 'property' ? 'home' : ctaWord(l));
 const called = (l) => `${l.name} (${locLabel(l)}, ref ${l.ref})`;
 function askCard(l) {
@@ -1278,6 +1278,7 @@ function askCard(l) {
             <li><a href="tel:${BRAND.phoneTel}" aria-label="Call ${esc(BRAND.name)} on ${esc(BRAND.phone)}">${ICON.phone}${esc(BRAND.phone)}</a></li>
             <li><a href="mailto:${BRAND.email}" aria-label="Email ${esc(BRAND.name)}">${ICON.mail}Email</a></li>
             <li><a href="contact.html?intent=viewing&amp;listing=${l.slug}#enquire" data-enquire-open data-mode="viewing" data-development="${esc(l.name)}">${ICON.calendar}Book a ${isDev(l) ? 'site visit' : 'viewing'}</a></li>
+            <li class="ask-hours">${BRAND.hours.map(esc).join(', ')}</li>
           </ul>
         </div>`;
 }

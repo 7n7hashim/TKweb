@@ -15,8 +15,8 @@ import { readFileSync } from 'node:fs';
    Every detail below — the name, the phone number, the email, the positioning line, the
    LuckInn Ivy Residence listing and its prices, areas and amenities — is taken from the firm's
    own Facebook page and evolvepearl.merlin.site. Nothing here is invented. Where the firm has
-   not published something (office address, opening hours, a payment plan, construction
-   milestones), this file leaves it out rather than filling it in.
+   not published something (a payment plan, construction milestones), this file leaves it out
+   rather than filling it in.
    ============================================================================================ */
 
 /* ---------- 1. BRAND ---------- */
@@ -51,7 +51,11 @@ export const BRAND = {
   // line on commas guesses the parts wrong.
   office: ['Next Gen Mall, Mombasa Road', 'Nairobi, Kenya'],
   postal: { streetAddress: 'Next Gen Mall, Mombasa Road', addressLocality: 'Nairobi', addressRegion: 'Nairobi County' },
-  hours: ['Monday to Friday, 8:30 to 17:30', 'Saturday, 9:00 to 13:00'],
+  // His own, given on WhatsApp on 2026-12-29: "9 am to 5:30 pm, Daily". `hours` is what the contact
+  // page and every listing's enquiry card print; `openingHours` is the same thing for schema.org.
+  // Change both together.
+  hours: ['Open daily 9 am–5:30 pm'],
+  openingHours: ['Mo-Su 09:00-17:30'],
   social: {
     facebook: 'https://www.facebook.com/people/Evolve-Pearl-Estates/61594471690172/',
     // Supplied by the client on 2026-12-09 (screenshots of both profiles). Neither was findable
