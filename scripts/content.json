@@ -6586,6 +6586,151 @@
      "size": "106 sqm"
     }
    ]
+  },
+  {
+   "about": [
+    "Offering spacious 3, 4 and 5-bedroom apartments with DSQ, starting from KES 29 million, Onlyou Elgeyo combines contemporary architecture, smart-home technology and five-star lifestyle amenities.",
+    "Scheduled for completion in December 2026, this development is ideal for homeowners, investors and buyers seeking premium residences in one of Nairobi's sought-after neighbourhoods.",
+    "Apartment Features",
+    "• Spacious living and dining areas.",
+    "• Open and closed kitchens with premium European appliances.",
+    "• Master bedrooms with walk-in closets and private balconies.",
+    "• Private lift access directly into residences.",
+    "• Smart-home-ready lighting and climate control.",
+    "• Multipurpose rooms suitable for a study, cinema or lounge.",
+    "• Premium bespoke finishes.",
+    "Lifestyle Amenities",
+    "• Heated rooftop infinity swimming pool.",
+    "• Fully equipped gym with yoga and boxing zones.",
+    "• Rooftop residents' lounge and entertainment deck.",
+    "• Landscaped gardens and children's play area.",
+    "• 24-hour concierge and butler services.",
+    "• Biometric access and smart security systems.",
+    "• CCTV surveillance and 24-hour security.",
+    "Available Apartments & Prices",
+    "Apartment Type Size Price",
+    "3 Bedroom + DSQ 205 sqm KES 29M",
+    "3 Bedroom + DSQ 217 sqm KES 31M",
+    "4 Bedroom + DSQ 276 sqm KES 39M",
+    "4 Bedroom Duplex Penthouse 389 sqm KES 68M",
+    "5 Bedroom Duplex Penthouse 486 sqm KES 84M",
+    "6 Bedroom Duplex Penthouse 521 sqm KES 92M",
+    "Prime Kilimani Location",
+    "Conveniently located along Elgeyo Road, with easy access to:",
+    "• Yaya Centre",
+    "• Nairobi Hospital",
+    "• Shopping malls and restaurants",
+    "• International schools",
+    "• Major business and lifestyle destinations.",
+    "Flexible payment plans available during construction.",
+    "Whether you are looking for an exclusive family residence, a premium investment property or a spacious penthouse, Onlyou Elgeyo offers an exceptional opportunity to own luxury real estate in Kilimani.",
+    "For prices, availability, payment plans and private viewings:",
+    "Call/WhatsApp: 0725 880133",
+    "Evolve Pearl Estates – Your Partner in Exceptional Property Investments."
+   ],
+   "address": "elgeyo marakwet road",
+   "alsoAvailable": "4, 5 and 6 bedrooms",
+   "alt": {},
+   "area": "205",
+   "areaUnit": "m²",
+   "baths": "4",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "4",
+     "",
+     "bathrooms"
+    ],
+    [
+     "205",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": false,
+   "features": [
+    "Heated rooftop infinity swimming pool.",
+    "Fully equipped gym with yoga and boxing zones.",
+    "Rooftop residents' lounge and entertainment deck.",
+    "Landscaped gardens and children's play area.",
+    "24-hour concierge and butler services.",
+    "Biometric access and smart security systems.",
+    "CCTV surveillance and 24-hour security."
+   ],
+   "headline": [
+    "3",
+    "in Kilimani."
+   ],
+   "images": {
+    "cover": "3-4-5-and-6-bedrooms-plus-dsq-what-ge-2026-12-29-at-06-34-35",
+    "gallery": [
+     "3-4-5-and-6-bedrooms-plus-dsq-what-2026-12-29-at-06-37-57-1-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-ge-2026-12-29-at-06-37-57-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-2026-12-29-at-06-38-00-1-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-2026-12-29-at-06-38-00-2-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-ge-2026-12-29-at-06-38-00-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-2026-12-29-at-06-38-01-1-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-2026-12-29-at-06-38-01-2-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-2026-12-29-at-06-38-01-3-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-ge-2026-12-29-at-06-38-01-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-ge-2026-12-29-at-06-38-02-g",
+     "3-4-5-and-6-bedrooms-plus-dsq-what-ge-2026-12-29-at-06-38-04-g"
+    ]
+   },
+   "intro": "Discover exceptional luxury living in an ultra-modern 22-storey residential development along Elgeyo Road, Kilimani, Nairobi.",
+   "kind": "property",
+   "location": "kilimani",
+   "name": "3, 4, 5 and 6 bedrooms plus dsq",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "29M Ksh - 92M Ksh",
+    "note": "asking price",
+    "num": "29",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-83171",
+   "slug": "3-4-5-and-6-bedrooms-plus-dsq",
+   "stage": "ready",
+   "status": "ready",
+   "tenure": "Sale",
+   "title": "3bedrooms plus dsq",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "3 Bedroom + DSQ",
+     "price": "KES 31M",
+     "size": "217 sqm"
+    },
+    {
+     "name": "4 Bedroom + DSQ",
+     "price": "KES 39K",
+     "size": "276 sqm"
+    },
+    {
+     "name": "4 bedroom duplex penthouse",
+     "price": "KES 68M",
+     "size": "389 sqm"
+    },
+    {
+     "name": "5 Bedroom Duplex Penthouse",
+     "price": "KES 84M",
+     "size": "486 sqm"
+    },
+    {
+     "name": "6 Bedroom Duplex Penthouse",
+     "price": "KES 92M",
+     "size": "521 sqm"
+    }
+   ]
   }
  ],
  "listings": {},
