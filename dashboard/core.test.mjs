@@ -599,7 +599,7 @@ ok('the misconfiguration message does not name env vars to the client',
 {
   console.log('\nthe website: filters, main photograph, summary');
   // importing the generator does not run the build: that part only runs when it is the script itself
-  const { maxBeds, priceRange, coverOf, altOf, linesOf, summaryOf } = await import('../scripts/build-pages.mjs');
+  const { maxBeds, priceRange, coverOf, altOf, linesOf, summaryOf, overviewHeading, bandCells, listingPage } = await import('../scripts/build-pages.mjs');
   const { LISTINGS } = await import('../scripts/site-data.mjs');
   const beds = (o) => maxBeds({ beds: '', ...o });
   ok('bedrooms come from the unit table too', beds({ beds: '1', units: [{ name: 'Studio' }, { name: '2 Bedroom + DSQ' }, { name: '4beds plus dsq' }] }) === 4);
@@ -625,6 +625,19 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('and is summed up by the first line that says something', summaryOf(ad) === ad.about[1]);
   ok('a write-up of one short line is its own summary', summaryOf({ intro: 'Four bedrooms', about: [] }) === 'Four bedrooms' && summaryOf({ intro: 'https://x.co', about: [] }) === 'https://x.co');
   ok('a long first paragraph is stored whole and only shortened for the summary', describe('word '.repeat(120)).intro.length > 590 && summaryOf({ intro: 'word '.repeat(120) }).length <= 241);
+  const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+  const head = (name, headline, more) => plain(overviewHeading({ name, headline, location: 'kilimani', category: 'residential', ...more }));
+  ok('a name with commas is not cut down to its first number', head('3, 4 & 5 beds plus dsq', ['3', 'in Kilimani.']) === '3, 4 & 5 beds plus dsq in Kilimani.' && head('3', ['3', 'in Kilimani.']) === 'About this home in Kilimani.');
+  ok('the heading names the area once', head('Loftel Kilimani', ['Loftel Kilimani', 'in Kilimani.']) === 'Loftel Kilimani' && head('3, 4 & 5 beds for sale in Kilimani', ['3', 'in Kilimani.']) === '3, 4 & 5 beds for sale in Kilimani');
+  ok('and is otherwise left as it was', head('PineCrest', ['PineCrest', 'in Kilimani.']) === 'PineCrest in Kilimani.' && head('X', ['Three layouts,', 'one rooftop.']) === 'Three layouts, one rooftop.');
+  // the enquiry card: one on every listing, and it asks about that listing and no other
+  const cards = LISTINGS.map((l) => [l, [...listingPage(l).matchAll(/<form class="ask-form"[^>]*data-lead-opening="([^"]*)"/g)].map((m) => plain(m[1]))]);
+  const wrong = cards.filter(([l, c]) => c.length !== 1 || !c[0].startsWith(`I'm interested in ${l.name} (`) || !c[0].endsWith(`, ref ${l.ref}).`)).map(([l]) => l.slug);
+  ok(`every listing has one enquiry card, about itself (${cards.length})`, cards.length > 0 && !wrong.length, wrong.join());
+  // the figures strip: two figures and the price, never the price twice
+  const strips = LISTINGS.map((l) => [l.slug, bandCells(l)]);
+  const doubled = strips.filter(([, c]) => c.length !== 3 || c.some((x) => !x) || c.filter(([, u]) => u === 'M' || u === 'K').length > 1).map(([s]) => s);
+  ok(`no figures strip gives the price twice (${strips.length})`, strips.length > 0 && !doubled.length, doubled.join());
   ok('no live listing describes itself as a web address', !LISTINGS.some((l) => /^\s*(https?:|www\.)\S+\s*$/.test(summaryOf(l))));
 }
 

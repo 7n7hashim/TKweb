@@ -84,7 +84,6 @@ const DARK_GROUND_OK = [
   ['.res-arrow:hover',           'gallery arrow hover (deep icon on gold)'],
   ['.res-row.is-dark .res-plan-link','floor-plan link hover on a dark unit row (light gold on deep, 9.5:1)'],
   ['.cons-step.is-now',          'current construction stage in the navy progress section (light gold on deep)'],
-  ['.agent-mini-label',          'label on the navy consultant panel (light gold on forest, 7.9:1)'],
   ['.brand-desc',                'descriptor under the wordmark, on the navy brand plate / footer'],
   ['.agent-mono span::first-letter', 'monogram initial on the navy portrait tile (light gold on forest)'],
   ['.res-expand:hover',          'gallery expand hover (deep icon on gold)'],

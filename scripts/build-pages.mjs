@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep19'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep20'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -353,7 +353,13 @@ export function spec(cells, { variant = 'dark', compact = false, lead = '' } = {
 }
 /* sum a unit field, but only when every unit states it — a development may not publish counts */
 const unitSum = (units, k) => units.length && units.every((u) => typeof u[k] === 'number') ? units.reduce((n, u) => n + u[k], 0) : null;
-const bandCells = (l) => [...(l.spec || [l.facts[0], l.facts[2]]).map(onRequest), priceCell(l)];
+/* Two figures and the price. The price has a cell of its own, so a fact that is a price is passed
+   over: three developments read "4M from KES" beside "KES 4M from" and never said how big the
+   homes are, though they publish it (2026-12-29). */
+export const bandCells = (l) => {
+  const facts = l.facts.filter(([, unit]) => unit !== 'M' && unit !== 'K');
+  return [...(l.spec || [facts[0], facts[facts.length - 1]]).map(onRequest), priceCell(l)];
+};
 
 /* ---------- header ---------- */
 const NAV = [
@@ -471,6 +477,9 @@ const headingOf = (l) => ownTitle(l) || searchPhrase(l);
    those are never fetched there), which is what the lightbox opens — one source of truth.
    A photograph and its crops count once: the cover and its gallery crop are the same picture. */
 const MOSAIC_SHOWN = 5;
+/* How wide the lead photograph is on the page, which is how the browser picks a file. The preload
+   in <head> must say the same thing, or the photograph is fetched twice. */
+const LEAD_SIZES = '(min-width:1280px) 788px, (min-width:1024px) 56vw, 100vw';
 function mosaic(l) {
   const seen = new Set();
   const names = [coverOf(l), ...(l.images.gallery || [])].filter((n) => {
@@ -486,7 +495,7 @@ function mosaic(l) {
     const more = i === MOSAIC_SHOWN - 1 && n > MOSAIC_SHOWN
       ? `<span class="lmosaic-more" aria-hidden="true">+${n - MOSAIC_SHOWN}</span>` : '';
     return `<button type="button" class="lmosaic-tile${lead ? ' is-lead' : ''}" data-mosaic-open="${i}" data-full="${imgPath(im, im.widths[im.widths.length - 1])}" aria-label="Open photograph ${i + 1} of ${n}">
-          <img src="${src(im, lead ? 1080 : 640)}" srcset="${srcset(im)}" sizes="${lead ? '(min-width:1024px) 50vw, 100vw' : '(min-width:1024px) 22vw, 100vw'}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}"${lead ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" />${more}
+          <img src="${src(im, lead ? 1080 : 640)}" srcset="${srcset(im)}" sizes="${lead ? LEAD_SIZES : '(min-width:1024px) 22vw, 100vw'}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}"${lead ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" />${more}
         </button>`;
   }).join('\n        ');
   return {
@@ -1241,21 +1250,36 @@ export function devShowcase(l, i) {
         </article>`;
 }
 
-/* The contact block on a listing page — the firm itself answers, so there is no agent card. */
-function deskBlock(l) {
-  const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
-  return `<div class="agent-mini">
-            <p class="agent-mini-label">Speak to us</p>
-            <div class="agent-mini-who">
-              <img src="${BRAND.mark}?v=${V}" width="40" height="40" alt="" class="agent-mono agent-mono--sm agent-mono--mark" />
-              <span><span class="agent-mini-name">${esc(BRAND.name)}</span><span class="agent-mini-title">${esc(BRAND.descriptor)}</span></span>
-            </div>
-            <div class="agent-mini-actions">
-              <a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(BRAND.name)}">${ICON.chat}WhatsApp</a>
-              <a href="tel:${BRAND.phoneTel}" aria-label="Call ${esc(BRAND.name)}">${ICON.phone}Call</a>
-              <a href="mailto:${BRAND.email}" aria-label="Email ${esc(BRAND.name)}">${ICON.mail}Email</a>
-            </div>
-          </div>`;
+/* ---------- the enquiry card beside every listing (client's ask, 2026-12-29) ----------
+   "Is it possible to have something like this next to each listing", with another agency's page:
+   a short form level with the photographs, staying in view while the page is read. On a phone
+   there is no beside, so it follows the write-up; the two buttons under the photographs are the
+   quick way there. It took over from the contact block that stood in this column.
+
+   It asks for four things and insists on none: WhatsApp already tells the firm who is writing.
+   The hand-off is the lead form's, in site.js. The opening hours their page prints are left out
+   because this firm has never confirmed its own (see BRAND.hours). */
+const askWord = (l) => (ctaWord(l) === 'property' ? 'home' : ctaWord(l));
+const called = (l) => `${l.name} (${locLabel(l)}, ref ${l.ref})`;
+function askCard(l) {
+  const field = (label, input, more = '') => `<label class="ask-field${more}">${input}<span>${label}</span></label>`;
+  return `<div class="ask">
+          <h2 class="ask-title" id="ask-title">Enquire about <strong>this ${askWord(l)}</strong></h2>
+          <p class="ask-what"><b>${esc(l.price.label)}</b> <span>${esc(locLabel(l))}</span></p>
+          <form class="ask-form" data-lead-form data-lead-opening="${esc(`I'm interested in ${called(l)}.`)}" aria-labelledby="ask-title" novalidate>
+            ${field('Your name', '<input type="text" name="name" autocomplete="name" placeholder=" " />')}
+            ${field('Phone or WhatsApp', '<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder=" " />')}
+            ${field('Email (optional)', '<input type="email" name="email" autocomplete="email" inputmode="email" placeholder=" " />')}
+            ${field('Anything you want to ask', '<textarea name="message" rows="3" placeholder=" "></textarea>', ' ask-field--area')}
+            <button type="submit" class="lead-submit">${ICON.chat}Send on WhatsApp</button>
+          </form>
+          <p class="ask-note">WhatsApp opens with your message written out.</p>
+          <ul class="ask-more" role="list">
+            <li><a href="tel:${BRAND.phoneTel}" aria-label="Call ${esc(BRAND.name)} on ${esc(BRAND.phone)}">${ICON.phone}${esc(BRAND.phone)}</a></li>
+            <li><a href="mailto:${BRAND.email}" aria-label="Email ${esc(BRAND.name)}">${ICON.mail}Email</a></li>
+            <li><a href="contact.html?intent=viewing&amp;listing=${l.slug}#enquire" data-enquire-open data-mode="viewing" data-development="${esc(l.name)}">${ICON.calendar}Book a ${isDev(l) ? 'site visit' : 'viewing'}</a></li>
+          </ul>
+        </div>`;
 }
 
 /* ---------- listing page parts ---------- */
@@ -1486,25 +1510,37 @@ ${body}
 }
 
 /* ---------- a listing page ---------- */
+/* The heading over the write-up. buildListing() in dashboard/core.mjs writes it from the name: what
+   comes before the first comma, then "in" and the area. On 20 of 64 live pages (2026-12-29) that
+   read "3 in Kilimani.", from "3, 4 & 5 beds for sale in Kilimani", or "Loftel Ruaka in Ruaka."
+   So a heading has a word in it, and says where only once. */
+export function overviewHeading(l) {
+  const worded = (t) => /\p{L}{2}/u.test(t || '');
+  const [first, where = ''] = l.headline;
+  const said = worded(first) ? first : worded(l.name) ? l.name : `About this ${askWord(l)}`;
+  if (/^in /.test(where) && said.toLowerCase().includes(locLabel(l).toLowerCase())) return phraseHeading(said, locLabel(l));
+  return `${esc(said)}${where ? ` <strong>${esc(where)}</strong>` : ''}`;
+}
+
 export function listingPage(l) {
   const dev = isDev(l);
-  const wa = waLink(`Hello, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
-  const glance = dev ? [
-    [ICON.pin, 'Location', l.address],
-    [ICON.layers, 'Homes', l.units.map((u) => u.name).join(' · ')],
-    [ICON.tag, 'Prices', l.price.label],
-    ...(l.construction ? [[ICON.crane, 'Completion', `${l.construction.completion} · ${l.construction.percent}% built`]]
-      : l.completion ? [[ICON.crane, 'Completion', l.completion]] : []),
-    ...(l.payment ? [[ICON.calendar, 'Payment plan', l.payment.map(([p]) => p).join(' · ')]] : []),
+  const wa = waLink(`Hello, I'm interested in ${called(l)}. `);
+  // the price is not repeated here: it is in the strip just above and on the card alongside
+  const facts = (dev ? [
+    ['Location', l.address],
+    ['Completion', l.construction ? `${l.construction.completion} · ${l.construction.percent}% built` : l.completion],
+    ['Payment plan', l.payment && l.payment.map(([p]) => p).join(' · ')],
+    ['Homes', l.units.map((u) => u.name).join(' · ')],
   ] : [
-    [ICON.home, 'Type', l.type],
-    [ICON.pin, 'Location', l.address],
-    [ICON.tag, l.purpose === 'rent' ? 'Rent' : 'Price', l.price.label],
-    ...(l.tenure ? [[ICON.key, l.purpose === 'rent' ? 'Lease' : 'Tenure', l.tenure]] : []),
-    ...(l.plot && l.category !== 'land' ? [[ICON.area, 'Plot', l.plot]] : []),
-    [ICON.calendar, 'Availability', [l.year, l.furnished].filter(Boolean).join(' · ')],
-    [ICON.hash, 'Reference', l.ref],
-  ];
+    ['Type', l.type],
+    ['Location', l.address],
+    // the dashboard writes "Sale" or "Rental" here, which the strip above has already said
+    [l.purpose === 'rent' ? 'Lease' : 'Tenure', /^(sale|rental)$/i.test(l.tenure || '') ? '' : l.tenure],
+    ['Plot', l.category === 'land' ? '' : l.plot],
+    ['Availability', l.year],
+    ['Furnishing', l.furnished],
+    ['Reference', l.ref],
+  ]).filter(([, v]) => String(v || '').trim());
   const list = dev ? l.amenities : l.features;
   const amen = list ? `
   <!-- ============ ${dev ? 'AMENITIES' : 'FEATURES'} ============ -->
@@ -1565,54 +1601,41 @@ export function listingPage(l) {
         </div>
         <p class="lhero-price"><span>${dev ? 'Prices' : l.purpose === 'rent' ? 'Rent' : 'Price'}</span>${esc(l.price.label)}</p>
       </div>
-      ${photos.html}
     </div>
   </section>
 
-  <!-- ============ SPEC BAND ============ -->
-  <section class="spec-band" aria-label="Key figures">
-    <div class="spec-band-inner">
-      ${spec(bandCells(l), { variant: 'dark', lead: leadText(l) })}
-      <div class="spec-band-actions">
-        <a href="contact.html?intent=viewing&amp;listing=${l.slug}#enquire" class="btn-gold" data-enquire-open data-mode="viewing" data-development="${esc(l.name)}">${ICON.calendar}${dev ? 'Book a site visit' : 'Book a viewing'}</a>
-        <a href="${wa}" target="_blank" rel="noopener" class="btn-ghost">${ICON.chat}WhatsApp</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ OVERVIEW ============ -->
-  <section class="bg-limestone">
-    <div class="mx-auto max-w-[1280px] px-6 py-20 lg:px-10 lg:py-24">
-      <div class="welcome-grid">
-        <div data-reveal>
-          <p class="wel-eyebrow">${esc(locLabel(l))} &middot; ${esc(l.status)}</p>
-          <h2 class="wel-title">${esc(l.headline[0])}${l.headline[1] ? ` <span>${esc(l.headline[1])}</span>` : ''}</h2>
-          <div class="wel-rule" aria-hidden="true"></div>
-          <p class="wel-lead">${esc(linesOf(l)[0])}</p>
-          ${linesOf(l).slice(1).map((p) => `<p class="wel-lead">${esc(p)}</p>`).join('\n          ')}
-          <div class="hl-tags">${(l.highlights || l.features.slice(0, 3)).map((h) => `<span class="hl-tag">${esc(h)}</span>`).join('')}</div>
-          <a href="contact.html?listing=${l.slug}#enquire" class="wel-cta" data-enquire-open data-development="${esc(l.name)}">${ICON.chat}Ask about ${esc(l.name)}</a>
-        </div>
-        <aside data-reveal style="--reveal-delay:120ms">
-          <div class="highlights">
-            <h3 class="hl-title">At a <span>glance</span></h3>
-            <ul class="hl-list">
-              ${glance.filter(([, , v]) => String(v || '').trim()).map(([ico, k, v]) => `<li class="hl-item"><span class="hl-ico">${ico}</span><span class="hl-text"><span class="hl-label">${k}</span><span class="hl-value">${esc(v)}</span></span></li>`).join('\n              ')}
-            </ul>
+  <!-- ============ THE LISTING, WITH THE ENQUIRY CARD BESIDE IT ============ -->
+  <section class="ldetail" aria-label="About this ${askWord(l)}">
+    <div class="ldetail-inner">
+      <div class="ldetail-media">
+        ${photos.html}
+        <div class="sheet">
+          <div class="sheet-figures">
+            ${spec(bandCells(l), { variant: 'dark', lead: leadText(l) })}
+            <div class="sheet-actions">
+              <a href="contact.html?intent=viewing&amp;listing=${l.slug}#enquire" class="btn-gold" data-enquire-open data-mode="viewing" data-development="${esc(l.name)}">${ICON.calendar}Book a ${dev ? 'site visit' : 'viewing'}</a>
+              <a href="${wa}" target="_blank" rel="noopener" class="btn-ghost sheet-wa">${ICON.chat}WhatsApp</a>
+            </div>
           </div>
-          ${deskBlock(l)}
-        </aside>
+          <dl class="sheet-facts">
+            ${facts.map(([k, v]) => `<div${String(v).length > 60 ? ' class="is-wide"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('\n            ')}
+          </dl>
+        </div>
       </div>
+      <div class="ldetail-text" data-reveal>
+        <p class="wel-eyebrow">${esc(locLabel(l))} &middot; ${esc(l.status)}</p>
+        <h2 class="wel-title">${overviewHeading(l)}</h2>
+        <div class="wel-rule" aria-hidden="true"></div>
+        ${linesOf(l).map((p) => `<p class="wel-lead">${esc(p)}</p>`).join('\n        ')}
+        <div class="hl-tags">${(l.highlights || l.features.slice(0, 3)).map((h) => `<span class="hl-tag">${esc(h)}</span>`).join('')}</div>
+      </div>
+      <aside class="ldetail-ask">
+        ${askCard(l)}
+      </aside>
     </div>
   </section>
 
 ${unitTypes(l)}
-  ${leadForm({
-    listing: l,
-    heading: `Interested in <strong>${esc(l.name)}</strong>?`,
-    lead: 'Tell us what you are after and we will come back with what fits, including anything similar that is not on the site yet.',
-  })}
-
 ${dev ? `
   <!-- ============ AVAILABILITY ============ -->
   <section id="homes" class="bg-paper">
@@ -1670,11 +1693,17 @@ ${dev ? plansSection(l) + (l.construction ? constructionSection(l) : '') : ''}${
       <p class="ref-note">${ICON.info}<span>${esc(BRAND.disclaimer)} Reference ${esc(l.ref)}.</span></p>
     </div>
   </section>
+
+  ${leadForm({
+    opening: `I was looking at ${called(l)} and I'd like to see what else you have.`,
+    heading: 'Not the <strong>right one</strong>?',
+    lead: 'Tell us what you are after and we will come back with what fits, including anything that is not on the site yet.',
+  })}
 `;
   return pageShell({
     title: listingTitle(l),
     description: `${phrase}, ${l.price.label.replace(/^From /, 'from ')}. ${summaryOf(l)}`,
-    preload: `<link rel="preload" as="image" fetchpriority="high" imagesizes="(min-width:1024px) 50vw, 100vw" imagesrcset="${srcset(photos.lead)}" />`,
+    preload: `<link rel="preload" as="image" fetchpriority="high" imagesizes="${LEAD_SIZES}" imagesrcset="${srcset(photos.lead)}" />`,
     body,
     current: dev ? 'developments' : 'properties',
     path: `listing-${l.slug}.html`, image: coverOf(l), type: 'article', ld: listingLd(l),
@@ -1838,15 +1867,17 @@ const locationOptions = ({ all = false } = {}) => Object.entries(REGIONS).map(([
 const budgetOptions = (indent = '                  ') => BUDGETS.map((b) => `<option value="${b.value}">${esc(b.label)}</option>`).join('\n' + indent);
 
 /* ---------- the inline enquiry form ----------
-   The client asked for a form beside the listings, like the one on the site they sent over, so
-   a buyer can say what they want without opening anything. It is generated rather than written
-   into the pages because its location and budget lists are the same ones the search filters
-   use — written by hand in two places they would drift apart within a week.
+   For a buyer who has not found it yet: under the grid on properties.html, and at the foot of
+   every listing page (it stood in the middle of those until 2026-12-29, when askCard() above
+   became the form for the listing itself). It is generated rather than written into the pages
+   because its location and budget lists are the same ones the search filters use — written by
+   hand in two places they would drift apart within a week. `opening` is the sentence the message
+   starts with; without one it is site.js's "I'm looking for a property."
 
    It hands off to WhatsApp like every other form here. Nothing is stored: there is no server
    and no database, so there is no lead list. That is the line between this site and the paid
    dashboard, and the form says so rather than implying a message has been filed somewhere. */
-function leadForm({ listing = null, heading, lead } = {}) {
+function leadForm({ opening = '', heading, lead } = {}) {
   return `<section class="lead" aria-labelledby="lead-heading">
         <div class="lead-inner">
           <div class="lead-copy">
@@ -1855,7 +1886,7 @@ function leadForm({ listing = null, heading, lead } = {}) {
             <p class="lead-sub">${lead}</p>
             <p class="lead-note">WhatsApp opens with your message written out. Nothing is sent until you press send there.</p>
           </div>
-          <form class="lead-form" data-lead-form${listing ? ` data-lead-listing="${esc(listing.name)}"` : ''} novalidate>
+          <form class="lead-form" data-lead-form${opening ? ` data-lead-opening="${esc(opening)}"` : ''} novalidate>
             <label class="lead-field">
               <span>Preferred location</span>
               <select name="location">

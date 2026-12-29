@@ -1126,33 +1126,33 @@
     });
   }
 
-  /* ---------- the inline enquiry form ----------
-     The same hand-off as the modal above, on a form that is always visible: the client asked
-     for one beside the listings so a buyer can say what they want without opening anything.
-     Shares openWhatsApp and BUDGET_BANDS with the modal, so the two cannot describe a budget
-     band differently. Blank fields are left out rather than sent as "not specified". */
+  /* ---------- the inline enquiry forms ----------
+     The same hand-off as the modal above, on forms that are always visible: the card beside each
+     listing, and the wider "what are you looking for" form. The page writes each one's opening
+     sentence. Shares openWhatsApp and BUDGET_BANDS with the modal, so the two cannot describe a
+     budget band differently. Blank fields are left out rather than sent as "not specified". */
   document.querySelectorAll('[data-lead-form]').forEach((lf) => {
     lf.addEventListener('submit', (e) => {
       e.preventDefault();
       const d = new FormData(lf);
       const val = (k) => String(d.get(k) || '').trim();
       const name = val('name');
-      const about = lf.dataset.leadListing;
       const budgetLabel = (v) => (BUDGET_BANDS.find(([bv]) => bv === v) || [, ''])[1];
       // the location select carries filter keys ("upper-hill"); send the label the buyer read
       const locSel = lf.querySelector('select[name="location"]');
       const locText = locSel && locSel.selectedIndex > 0 ? locSel.options[locSel.selectedIndex].text : '';
 
-      const text = `Hello${name ? `, this is ${name}` : ''}. `
-        + (about ? `I'm interested in ${about}.` : "I'm looking for a property.");
+      const text = `Hello${name ? `, this is ${name}` : ''}. ${lf.dataset.leadOpening || "I'm looking for a property."}`;
+      const msg = val('message');
       const details = [
         ['Area', locText],
         ['Bedrooms', val('beds')],
         ['Budget', budgetLabel(val('budget'))],
         ['Paying by', val('payment')],
         ['Phone', val('phone')],
+        ['Email', val('email')],
       ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-      openWhatsApp(text + (details.length ? `\n\n${details.join('\n')}` : ''));
+      openWhatsApp(text + (details.length ? `\n\n${details.join('\n')}` : '') + (msg ? `\n\n${msg}` : ''));
     });
   });
 

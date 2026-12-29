@@ -44,7 +44,7 @@ listing, so the site carries exactly that:
   with two balconies. Amenities as they listed them.
 - The two layouts are also the site's two `property` listings, so search has something to filter.
 - **No team pages.** They name no staff, so `AGENTS` is gone: the nav has no Agents tab, listing
-  pages carry a firm contact block (`deskBlock`), and the homepage has a "Speak to us" band.
+  pages carry an enquiry card in the firm's name (`askCard`), and the homepage has a "Speak to us" band.
   **One face is LIVE** (2026-12-10): `AGENT` in site-data.mjs is
   `{ name: 'William Akumu', title: 'Real Estate Agent & Investment Advisor',
   photo: 'agent-portrait-p' }`, and `agentCard()` renders his card in that band — portrait,
@@ -171,8 +171,9 @@ listing, so the site carries exactly that:
   on the footer's deep green, where the `white/45` it started at was 3.96:1 and under AA. Both
   the band and the footer read `AREAS`, so they cannot disagree. CBD was added the same day.
 - **The inline enquiry form** (`leadForm()` in build-pages.mjs) sits below the grid on
-  properties.html (`GEN:lead-form`) and below the content on every listing page, where it names
-  that listing. Generated, because its location and budget lists are the same ones the filters
+  properties.html (`GEN:lead-form`) and, since 2026-12-29, is the last thing on every listing page
+  ("Not the right one?"), where it asks for something else and says which listing they came from.
+  Asking about the listing itself is the card's job (`askCard()`, see "The enquiry card"). Generated, because its location and budget lists are the same ones the filters
   use. It hands off to WhatsApp through the same `openWhatsApp` and `BUDGET_BANDS` as the
   enquiry modal, so the two cannot describe a band differently; blank fields are left out.
   **Still nothing is stored** — no server, no database, no lead list. The form says so.
@@ -202,7 +203,7 @@ listing, so the site carries exactly that:
   Publish. Heading set in sentence case; his phone line left out (the page has the buttons);
   beds "2–3", area "1,335–1,940 sqft" (his figures). Baths left at his "2".
 - The spec strip sets a figure longer than six characters smaller (`.spec-cell--long`): his
-  "1,335–1,940" pushed a 360px phone to 419px. The "At a glance" box drops empty rows.
+  "1,335–1,940" pushed a 360px phone to 419px. The facts under it (`.sheet-facts`, once the "At a glance" box) drop empty rows.
 
 ## A headline of his own (client's ask, 2026-12-22)
 - "Can we have a slot for a headline when creating listings", e.g. "Syokimau studio, 1beds,
@@ -366,6 +367,31 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   address: a 404 for every listing. Both runtimes now send `url` per listing (the website's address, or
   `null` until its page is live, read off listings.json). With `null` the button says "Not on the
   site yet", and pressing it checks again.
+
+## The enquiry card beside every listing (client's ask, 2026-12-29)
+- "Is it possible to have something like this next to each listings", with a photo of another
+  agency's card and a Ravi Homes page. Every listing page now has **`askCard(l)`** to the right of
+  the photographs: name, phone, email, a question, "Send on WhatsApp", then the firm's number,
+  email and "Book a viewing". From 1024px it is level with the photographs and stays in view
+  (`position: sticky`) until the write-up ends; below that it follows the write-up.
+- **It stores nothing.** It is a `[data-lead-form]` like the other two and opens WhatsApp with the
+  message written out. What it says first is `data-lead-opening`, written by the generator, so it
+  always names its own listing with area and ref. The button says "Send on WhatsApp" because that is
+  what happens; the reference said "Send message", which would promise an inbox there is not.
+- **Opening hours were on the reference and are left off**: `BRAND.hours` is our assumption and he has
+  never confirmed it. Add them to the card once he does.
+- The page order is `.lhero` (name, place) → `.ldetail` (photographs, `.sheet` with the figures and
+  facts, write-up; the card beside all three) → unit types → the rest → `leadForm()`. `.sheet`
+  replaced both the full-width spec band and the "At a glance" box. `deskBlock()` is gone.
+- **The whole card must fit a laptop screen while it follows**: 585px at 1366×641, and a tighter one
+  under 640px of height (a laptop set to 150%). Measure again before adding a row to it.
+- The message box draws its border on the label (`.ask-field--area`), so a long question scrolls
+  under its name instead of behind it. Inputs stay 16px or an iPhone zooms in on a tap.
+- **Found on the way, on live pages:** 20 of 64 headings over the write-up were wrong ("3 in
+  Kilimani." cut at the first comma of the name; "Loftel Ruaka in Ruaka."): `overviewHeading()` needs
+  a word in it and names the area once. Three developments' figures strips gave the price twice and
+  no size: `bandCells()` skips a fact that is a price. core.test.mjs holds the card, the headings and
+  the strip.
 
 ## Renaming a listing (client's ask, 2026-12-27)
 - The edit form has a **Name** box for listings created in the dashboard (`cleanName()`, applied in
@@ -609,7 +635,8 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   (`isNamed()`). PineCrest has no bedroom count, so it reads "Apartment for rent in Kilimani":
   `beds` is not in the dashboard's `EDITABLE`, so the client cannot fix it there.
   Titles are checked unique at build. **Listing URLs did not change** — they are indexed.
-- **`mosaic()`** is the listing head's photographs: lead + four on a desktop (past five are
+- **`mosaic()`** is the listing head's photographs: lead + four on a desktop (since 2026-12-29 the
+  four sit in a row under the lead, because the enquiry card has the right-hand side) (past five are
   `display:none`, so never fetched), a swipe strip with a counter on a phone; every tile and
   "View all" opens the shared lightbox, which now swipes. A photograph and its `-g` crop
   count once. `imagery` (renders) labels the mosaic AND the lightbox counter. The property
@@ -734,7 +761,7 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep19` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep20` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

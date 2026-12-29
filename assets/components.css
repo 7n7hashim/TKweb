@@ -426,11 +426,6 @@ picture { display: contents; }
 .agent-more .arrow { transition: transform 0.45s cubic-bezier(0.22,1,0.36,1); }
 .agent-card:hover .agent-more .arrow { transform: translateX(6px); }
 
-/* the mark standing in for a headshot in the listing-page contact block */
-.agent-mono--mark { display: block; padding: 9px; object-fit: contain; aspect-ratio: 1 / 1;
-  background: linear-gradient(160deg, #24433B 0%, #1B352E 70%); }
-.agent-mono--mark::before { content: none; }
-
 /* ============================================================
    THE DESK — the homepage contact card (one number, one desk)
    ============================================================ */
