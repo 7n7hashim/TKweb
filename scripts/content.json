@@ -7376,6 +7376,142 @@
      "size": "301 sqm"
     }
    ]
+  },
+  {
+   "about": [
+    "Own a spacious 3-bedroom apartment in the heart of Westlands, offering approximately **129–133 sqm** of thoughtfully designed living space.",
+    "**Price: KSh 18.72 Million**",
+    "Enjoy modern family living with generous interiors and exceptional lifestyle amenities.",
+    "**Apartment Features:**",
+    "- 3 spacious bedrooms",
+    "- Large living and dining areas",
+    "- Contemporary kitchen",
+    "- Modern bathrooms and finishes",
+    "- Large windows",
+    "- Private balconies in selected units",
+    "- Elevated views",
+    "**Premium Amenities:**",
+    "- Temperature-controlled indoor swimming pool",
+    "- Fully equipped gym",
+    "- Sauna and Jacuzzi",
+    "- Sky restaurant and lounge",
+    "- Private cinema",
+    "- Children's play area",
+    "- Reading and recreational lounges",
+    "- Landscaped courtyard",
+    "- Hotel-style reception",
+    "- Retail shops and 600 sqm supermarket",
+    "- Dedicated security control room",
+    "- Resident parking",
+    "- High-speed elevators",
+    "**Prime Westlands Location:**",
+    "Convenient access to Sarit Centre, Westgate Mall, MP Shah Hospital, Riverside, Rhapta Road, Waiyaki Way and Westlands CBD.",
+    "**Property Details:**",
+    "- Location: Lantana Road, Westlands",
+    "- Size: 129–133 sqm",
+    "- Bedrooms: 3",
+    "- Available units: 32",
+    "- Status: Off-plan santorini",
+    "📞 **Call/WhatsApp: 0725 880133**",
+    "**Evolve Pearl Estates**",
+    "Your Trusted Partner in Property Investment.",
+    "*Book your site visit today and discover modern living in Westlands.*"
+   ],
+   "address": "lantana road",
+   "alt": {},
+   "area": "129 - 133 sqm",
+   "areaUnit": "m²",
+   "baths": "3",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "3",
+     "",
+     "bathrooms"
+    ],
+    [
+     "129 - 133 sqm",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [
+    "🏊 Temperature-controlled indoor swimming pool",
+    "🏋️ Fully equipped fitness centre",
+    "🧖 Sauna",
+    "💦 Jacuzzi",
+    "🍽️ Sky restaurant",
+    "🌇 Sky lounge",
+    "🎬 Private cinema",
+    "🧸 Children’s play area",
+    "📚 Reading lounge",
+    "🎮 Recreational lounge",
+    "🌳 Landscaped courtyard",
+    "🛎️ Hotel-style reception",
+    "📦 Mail and parcel room",
+    "🛡️ Dedicated security control room",
+    "🛍️ Retail shops",
+    "🛒 600 sqm supermarket",
+    "🅿️ Resident parking",
+    "🛗 High-speed elevators"
+   ],
+   "headline": [
+    "3 bedrooms in westlands",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "3-bedrooms-in-westlands-santorini-residences-1-1024x730",
+    "gallery": [
+     "3-bedrooms-in-westlands-santorini-residences-3-1024x680-g",
+     "3-bedrooms-in-westlands-santorini-residences-4-1024x768-g",
+     "3-bedrooms-in-westlands-santorini-residences-5-1024x656-g",
+     "3-bedrooms-in-westlands-santorini-residences-6-1024x656-g",
+     "3-bedrooms-in-westlands-santorini-residences-7-1024x654-g",
+     "3-bedrooms-in-westlands-santorini-residences-8-1024x626-g",
+     "3-bedrooms-in-westlands-santorini-residences-9-1024x632-g",
+     "3-bedrooms-in-westlands-santorini-residences-10-1024x768-g",
+     "3-bedrooms-in-westlands-santorini-residences-11-1024x576-g",
+     "3-bedrooms-in-westlands-santorini-residences-31-1024x656-g",
+     "3-bedrooms-in-westlands-santorini-residences-32-1024x575-g",
+     "3-bedrooms-in-westlands-santorini-residences-33-1024x556-g",
+     "3-bedrooms-in-westlands-santorini-residences-34-1024x683-g"
+    ]
+   },
+   "intro": "🏡 **3 BEDROOM APARTMENTS FOR SALE – LANTANA ROAD, WESTLANDS**",
+   "kind": "property",
+   "location": "westlands",
+   "name": "3 bedrooms in westlands",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "18.72M",
+    "note": "asking price",
+    "num": "187.2",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-43216",
+   "slug": "3-bedrooms-in-westlands",
+   "stage": "offplan",
+   "status": "Off plan",
+   "tenure": "Sale",
+   "title": "3 Bedroom Apartments for Sale on Lantana Road, Westlands | From KSh 18.72M",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "2 bedrooms Apartment",
+     "price": "KES 12.3M",
+     "size": "126"
+    }
+   ]
   }
  ],
  "listings": {},
