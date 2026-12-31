@@ -71,7 +71,7 @@ export const BRAND = {
   /* Google Tag Manager's container for this website ("GTM-…"). null = nothing of Google's on the
      site, and no notice asking about it. Google Analytics is set up INSIDE Tag Manager: never put
      its own "G-…" tag on the pages as well, or every visit is counted twice. */
-  tagManager: null,
+  tagManager: 'GTM-NC4867LS',
 
   // Their own claim about their track record, given by the client on WhatsApp 2026-12-05.
   // It is their figure, not ours, and it is not verifiable from any channel they publish —

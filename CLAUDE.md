@@ -372,6 +372,15 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
 - **Analytics lives only INSIDE Tag Manager.** `BRAND.tagManager` holds the container's ID ("GTM-…");
   `null` means nothing from Google, no notice, and no Google section on the privacy page. Never add a
   `G-…` tag to the pages as well: every visit would be counted twice.
+- **Live since 2026-12-31:** container `GTM-NC4867LS` (Google made it with the web stream), Analytics
+  property "evolvepearlestates.co.ke", `G-W4QDKDXS30`. Both are under the developer's Google account, which
+  also holds other businesses: touch only the ones named Evolve Pearl.
+- **Google's defaults had to be turned off**, and must stay off or `privacy.html` stops being true: "Allow
+  user-provided data capabilities" (it reads emails, phone numbers and addresses off the page by itself),
+  automatic form, outbound click and history events, Google Signals, and the account's data sharing boxes.
+  To check, read the `"tags"` list in `https://www.googletagmanager.com/gtm.js?id=GTM-NC4867LS`:
+  `__ogt_1p_data_v2` must say `vtp_isEnabled:false`. A change in Tag Manager is live the moment it is
+  published there, with no build and no test here.
 - **Nothing from Google loads until the visitor taps "Allow"** (site.js, under "Google Tag Manager").
   Google's Analytics terms ask for a privacy policy and for consent where the law requires it, and
   Kenya's data commissioner asks websites to tell people about cookies and give them a choice. It also
