@@ -68,6 +68,11 @@ export const BRAND = {
     tiktok: 'https://www.tiktok.com/@evolvepearlrealty',
   },
 
+  /* Google Tag Manager's container for this website ("GTM-…"). null = nothing of Google's on the
+     site, and no notice asking about it. Google Analytics is set up INSIDE Tag Manager: never put
+     its own "G-…" tag on the pages as well, or every visit is counted twice. */
+  tagManager: null,
+
   // Their own claim about their track record, given by the client on WhatsApp 2026-12-05.
   // It is their figure, not ours, and it is not verifiable from any channel they publish —
   // if it is wrong, change the number here and rebuild. Set to null to drop the band.
@@ -843,6 +848,24 @@ const EDITS = (() => {
    it joins the site the moment a cover photo is set. */
 const ready = (l) => !l.createdInDashboard || !!(l.images && l.images.cover);
 
+/* He sometimes types the unit into the size box ("129 - 133 sqm"), and the page adds its own after
+   it: five listings read "129 - 133 sqm m²", which was also too wide for a small phone (2026-12-31).
+   The unit comes out of the figure, and the one he typed is the one believed. Only what is shown
+   changes; what he typed stays in the dashboard. */
+const SIZE_UNITS = [
+  ['m²', /\s*(?:sq(?:uare)?\.?\s*m(?:et(?:er|re)s?|trs?)?|m2|m²)\.?(?![a-z])/gi],
+  ['sqft', /\s*sq(?:uare)?\.?\s*(?:ft|feet|foot)\.?(?![a-z])/gi],
+  ['acres', /\s*acres?(?![a-z])/gi],
+];
+export const bareSize = (l) => {
+  const typed = String(l.area || '');
+  const found = SIZE_UNITS.filter(([, re]) => typed.replace(re, '') !== typed);
+  if (found.length !== 1) return l; // no unit, or two of them: his words stand
+  const [areaUnit, re] = found[0];
+  const area = typed.replace(re, '').replace(/\s*[-–]\s*/g, '–').trim();
+  return { ...l, area, areaUnit, facts: (l.facts || []).map((f) => (f[0] === l.area ? [area, f[1], areaUnit] : f)) };
+};
+
 /* NEWEST FIRST (client's ask, 2026-12-23: "the latest listing appear 1st"). `added` is in the
    order he created them — both dashboards append — and everything created there is newer than
    every hand-authored listing, so newest-first is `added` reversed, then BASE_LISTINGS as they
@@ -863,7 +886,8 @@ export const LISTINGS = [...[...(EDITS.added || [])].reverse(), ...BASE_LISTINGS
   .sort((a, b) => {
     const r = (l) => (Number.isInteger(l.position) && l.position > 0 ? l.position : Infinity);
     return r(a) === r(b) ? 0 : r(a) - r(b);
-  });
+  })
+  .map(bareSize);
 
 /* ---------- helpers ---------- */
 export const count = (loc) => LISTINGS.filter((l) => l.location === loc).length;

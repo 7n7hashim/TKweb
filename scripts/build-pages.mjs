@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep21'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep22'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -239,7 +239,8 @@ export function headMeta(title, description, { path = '', image = '', type = 'we
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
   <meta name="whatsapp" content="${BRAND.whatsapp}" />
-  <meta name="budgets" content="${esc(BUDGETS.map((b) => `${b.value}|${b.label}`).join(','))}" />
+  <meta name="budgets" content="${esc(BUDGETS.map((b) => `${b.value}|${b.label}`).join(','))}" />${BRAND.tagManager ? `
+  <meta name="tag-manager" content="${BRAND.tagManager}" />` : ''}
   <link rel="icon" type="image/svg+xml" href="brand_assets/favicon.svg?v=${V}" />
   <link rel="icon" type="image/png" sizes="32x32" href="brand_assets/favicon-32.png?v=${V}" />
   <link rel="apple-touch-icon" href="brand_assets/favicon-180.png?v=${V}" />
@@ -302,7 +303,7 @@ function listingLd(l) {
     : { '@type': RESIDENCE[typeKey(l)], name: l.name, address,
         ...(given(l.beds) ? { numberOfRooms: Math.max(...bedsOf(l)), numberOfBedrooms: Math.max(...bedsOf(l)) } : {}),
         ...(given(l.baths) ? { numberOfBathroomsTotal: parseInt(l.baths, 10) } : {}),
-        ...(single ? { floorSize: { '@type': 'QuantitativeValue', value: parseFloat(String(l.area).replace(/,/g, '')), unitCode: l.areaUnit === 'acres' ? 'ACR' : 'FTK' } } : {}),
+        ...(single ? { floorSize: { '@type': 'QuantitativeValue', value: parseFloat(String(l.area).replace(/,/g, '')), unitCode: { 'm²': 'MTK', acres: 'ACR' }[l.areaUnit] || 'FTK' } } : {}),
         amenityFeature: (l.features || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })) };
   return [
     { '@context': 'https://schema.org', '@type': 'RealEstateListing', name: l.name, description: summaryOf(l), url: abs(`listing-${l.slug}.html`),
@@ -1129,7 +1130,7 @@ export function footer() {
         </ul>
       </nav>` : ''}
       <div class="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-7 text-center text-xs text-white/60 sm:flex-row sm:text-left">
-        <p>&copy; <span id="year">2026</span> ${esc(BRAND.name)}. All rights reserved.</p>
+        <p>&copy; <span id="year">2026</span> ${esc(BRAND.name)}. All rights reserved. <a href="privacy.html" class="whitespace-nowrap underline decoration-white/30 underline-offset-4 transition-colors duration-300 hover:text-white">Privacy and cookies</a></p>
         <p>${esc(BRAND.disclaimer)}</p>
       </div>
     </div>
@@ -1266,7 +1267,7 @@ function askCard(l) {
   return `<div class="ask">
           <h2 class="ask-title" id="ask-title">Enquire about <strong>this ${askWord(l)}</strong></h2>
           <p class="ask-what"><b>${esc(l.price.label)}</b> <span>${esc(locLabel(l))}</span></p>
-          <form class="ask-form" data-lead-form data-lead-opening="${esc(`I'm interested in ${called(l)}.`)}" aria-labelledby="ask-title" novalidate>
+          <form class="ask-form" data-lead-form data-listing="${esc(l.name)}" data-lead-opening="${esc(`I'm interested in ${called(l)}.`)}" aria-labelledby="ask-title" novalidate>
             ${field('Your name', '<input type="text" name="name" autocomplete="name" placeholder=" " />')}
             ${field('Phone or WhatsApp', '<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder=" " />')}
             ${field('Email (optional)', '<input type="email" name="email" autocomplete="email" inputmode="email" placeholder=" " />')}
@@ -1500,7 +1501,9 @@ function pageShell({ title, description, preload = '', body, current, path, imag
 
   <!-- ============ NAV ============ -->
   ${header(current, 'light')}
+  <main>
 ${body}
+  </main>
   <!-- ============ FOOTER ============ -->
   ${footer()}
 
@@ -1708,6 +1711,60 @@ ${dev ? plansSection(l) + (l.construction ? constructionSection(l) : '') : ''}${
     body,
     current: dev ? 'developments' : 'properties',
     path: `listing-${l.slug}.html`, image: coverOf(l), type: 'article', ld: listingLd(l),
+  });
+}
+
+/* ---------- privacy and cookies (2026-12-31) ----------
+   Google's Analytics terms (section 7) ask for this page, and so does section 29 of Kenya's Data
+   Protection Act. It says what the code does and nothing more, so when the code changes it has to
+   change too: the forms (openWhatsApp in site.js), the visit count (dashboard/stats.mjs) and, only
+   once BRAND.tagManager is set, Google Analytics (the block at the top of site.js). */
+const PRIVACY_UPDATED = '31 December 2026';
+export function privacyPage() {
+  const out = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+  const reach = `<a href="tel:${BRAND.phoneTel}">${BRAND.phone}</a> or <a href="mailto:${BRAND.email}">${BRAND.email}</a>`;
+  const parts = [
+    ['When you send an enquiry', `
+          <p>The forms on this website do not save what you type. Pressing the button opens WhatsApp with your message written out, and it reaches us only when you press send there.</p>
+          <p>We use what you send, such as your name, phone number and question, to answer you and arrange viewings. Leave out anything you would rather not share. WhatsApp is run by Meta and has ${out('https://www.whatsapp.com/legal/privacy-policy', 'its own privacy policy')}.</p>`],
+    ['How we count visits', `
+          <p>We keep a daily count of the people who visit each page. It uses no cookies. So that nobody is counted twice in a day, your internet address and browser type are turned into a code that is different every day. We keep the code, not the address.</p>`],
+    BRAND.tagManager && ['Google Analytics, only if you allow it', `
+          <p>If you choose Allow, Google Analytics puts cookies in your browser, named _ga or starting with _ga_, which last up to two years. They tell us which pages are viewed, how people found the website, what kind of device they use, roughly where they are, and when someone taps to call, email or message us about a listing. They never include what you type into a form.</p>
+          <p>Google handles this information for us, on servers that may be outside Kenya, and explains ${out('https://policies.google.com/technologies/partner-sites', 'how it uses information from websites like this one')}. Its advertising features are switched off here. If you choose No thanks, nothing from Google is loaded.</p>
+          <div class="privacy-choice" data-analytics-panel hidden>
+            <p data-analytics-state role="status"></p>
+            <div class="consent-actions">
+              <button type="button" class="consent-btn" data-analytics="no">No thanks</button>
+              <button type="button" class="consent-btn" data-analytics="yes">Allow</button>
+            </div>
+          </div>`],
+    ['Who else is involved', `
+          <p>Vercel and Cloudflare deliver this website and its photographs. Like any company that hosts a website, they see your internet address in order to send you the page.</p>`],
+    ['Your rights', `
+          <p>Under Kenya's Data Protection Act, 2019, you can ask what we hold about you, see it, object to how we use it, and have anything wrong or misleading corrected or deleted. Contact us on ${reach}.</p>
+          <p>If you are not satisfied with our answer, you can complain to the ${out('https://www.odpc.go.ke/', 'Office of the Data Protection Commissioner')}.</p>`],
+  ].filter(Boolean);
+  const trail = [['Home', 'index.html'], ['Privacy and cookies', 'privacy.html']];
+  return pageShell({
+    title: `Privacy and Cookies | ${BRAND.name}`,
+    description: `What the ${BRAND.name} website collects about you, what it does not, and how to change your mind.`,
+    body: `
+  <section class="privacy" aria-labelledby="privacy-title">
+    <div class="privacy-inner">
+      ${crumbNav(trail)}
+      <h1 class="shero-title" id="privacy-title">Privacy and <strong>cookies</strong></h1>
+      <p class="privacy-lead">What this website collects about you, what it does not, and how to change your mind. It is run by ${esc(BRAND.name)}, ${BRAND.office.map(esc).join(', ')}.</p>
+      ${parts.map(([h, html]) => `<div class="privacy-row">
+        <h2>${h}</h2>
+        <div class="privacy-text">${html}
+        </div>
+      </div>`).join('\n      ')}
+      <p class="privacy-date">Last updated ${PRIVACY_UPDATED}</p>
+    </div>
+  </section>
+`,
+    current: '', path: 'privacy.html', image: 'cove-aerial', type: 'website', ld: [crumbs(trail)],
   });
 }
 
@@ -2059,6 +2116,8 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
   for (const x of LIVE_SEARCHES) writeFileSync(x.file, withAvif(searchPage(x)));
   console.log(`wrote ${LIVE_SEARCHES.length} search pages; not written (too few listings): ${SEARCHES.filter((x) => !x.live).map((x) => `${x.file} (${x.items.length})`).join(', ')}`);
 
+  writeFileSync('privacy.html', withAvif(privacyPage()));
+
   const hero = LISTINGS.find((l) => l.images.hero) || DEVELOPMENTS[0];
   const pageKey = { 'index.html': 'home', 'properties.html': 'properties', 'developments.html': 'developments', 'contact.html': 'contact' };
   for (const [file, key] of Object.entries(pageKey)) {
@@ -2119,6 +2178,7 @@ if (process.argv[1] && process.argv[1].endsWith('build-pages.mjs')) {
     ['contact.html', '0.6', 'monthly'],
     ...LIVE_SEARCHES.map((x) => [x.file, '0.8', 'weekly']),
     ...LISTINGS.map((l) => [`listing-${l.slug}.html`, '0.8', 'weekly']),
+    ['privacy.html', '0.2', 'yearly'],
   ];
   writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

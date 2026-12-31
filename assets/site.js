@@ -9,8 +9,91 @@
      Worker, which keeps a daily count and nothing else — no cookie, nothing stored here, and
      only the page's own address is sent. The live domain only: the .vercel.app build and a
      laptop are not visitors. See dashboard/stats.mjs. */
-  if (/^(www\.)?evolvepearlestates\.co\.ke$/.test(location.hostname) && navigator.sendBeacon && !navigator.webdriver) {
+  const LIVE = /^(www\.)?evolvepearlestates\.co\.ke$/.test(location.hostname) && !navigator.webdriver;
+  if (LIVE && navigator.sendBeacon) {
     try { navigator.sendBeacon('https://dashboard.evolvepearlestates.co.ke/hit', location.origin + location.pathname); } catch (e) {}
+  }
+
+  /* Google Analytics, through Tag Manager (2026-12-31). Nothing of Google's is fetched until the
+     visitor taps "Allow": Google's own terms and Kenya's Data Protection Act both want people told
+     about the cookies first, and it keeps a first visit as quick as it was. The answer is kept in
+     this browser, and the privacy page can change it. It runs on the live domain only, and only
+     when the page's head names a container (BRAND.tagManager in site-data.mjs).
+     What is reported besides the page itself is one event, generate_lead: how someone got in touch
+     and which listing it was about. It counts the tap, not a message sent. Nothing typed into a
+     form is ever passed on; Google's terms forbid it and so does the privacy page. */
+  const tagMeta = document.querySelector('meta[name="tag-manager"]');
+  const TAG_ID = LIVE && tagMeta ? tagMeta.content : '';
+  let tagsOn = false;
+  const reportLead = (how, listing) => {
+    if (tagsOn) window.dataLayer.push({ event: 'generate_lead', lead_method: how, lead_listing: listing || '(none)' });
+  };
+  if (TAG_ID) {
+    const answer = () => { try { return localStorage.getItem('analytics-choice'); } catch (e) { return null; } };
+    // Google reads the arguments object itself: an array here is ignored without a word
+    const gtag = function () { window.dataLayer.push(arguments); };
+    const startTags = () => {
+      if (tagsOn) return;
+      tagsOn = true;
+      window.dataLayer = window.dataLayer || [];
+      gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtm.js?id=${TAG_ID}`;
+      document.head.appendChild(s);
+    };
+    const forgetCookies = () => document.cookie.split('; ').map((c) => c.split('=')[0]).filter((n) => /^_ga/.test(n)).forEach((n) => {
+      const gone = `${n}=; Max-Age=0; path=/`;
+      document.cookie = gone;
+      document.cookie = `${gone}; domain=.${location.hostname.replace(/^www\./, '')}`;
+    });
+    const panel = document.querySelector('[data-analytics-panel]'); // on the privacy page
+    const showState = () => {
+      if (!panel) return;
+      const now = answer();
+      panel.querySelector('[data-analytics-state]').textContent = `Google Analytics is ${now === 'yes' ? 'on' : 'off'} in this browser.`;
+      panel.querySelectorAll('[data-analytics]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.analytics === now)));
+      panel.hidden = false;
+    };
+    let notice = null;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest && e.target.closest('[data-analytics]');
+      if (btn) {
+        const before = answer();
+        try { localStorage.setItem('analytics-choice', btn.dataset.analytics); } catch (err) {}
+        if (notice) { notice.remove(); notice = null; }
+        showState();
+        if (btn.dataset.analytics === 'yes') startTags();
+        else if (before === 'yes') {
+          // Google's script is already running in this page: stop it writing, clear up, start clean
+          if (tagsOn) gtag('consent', 'update', { analytics_storage: 'denied' });
+          forgetCookies();
+          location.reload();
+        }
+        return;
+      }
+      const a = e.target.closest && e.target.closest('a[href^="https://wa.me/"], a[href^="tel:"], a[href^="mailto:"]');
+      if (!a) return;
+      const card = a.closest('.dev-card, .show-row');
+      const name = card && card.querySelector('.dev-link, .show-name');
+      const own = document.querySelector('[data-lead-form][data-listing]');
+      reportLead(a.protocol === 'tel:' ? 'call' : a.protocol === 'mailto:' ? 'email' : 'whatsapp',
+        name ? name.textContent.trim() : own ? own.dataset.listing : '');
+    });
+    if (answer() === 'yes') startTags();
+    else if (answer() === 'no') forgetCookies();
+    else if (!panel) {
+      notice = document.createElement('section');
+      notice.className = 'consent';
+      notice.setAttribute('aria-label', 'Cookies');
+      notice.innerHTML = '<p>May we use Google Analytics cookies to see which homes people look at? <a href="privacy.html">Privacy</a></p>' +
+        '<div class="consent-actions"><button type="button" class="consent-btn" data-analytics="no">No thanks</button>' +
+        '<button type="button" class="consent-btn" data-analytics="yes">Allow</button></div>';
+      // it waits for the first scroll, so the opening screen and its buttons are never covered
+      window.addEventListener('scroll', () => { if (notice) document.body.append(notice); }, { once: true, passive: true });
+    }
+    showState();
   }
 
   /* Keep the photographs and the write-ups from being lifted (client's ask, 2026-12-24): no
@@ -1121,6 +1204,7 @@
         ['Paying by', String(d.get('payment') || '').trim()],
         [mode === 'viewing' ? '' : 'Preferred viewing date', mode === 'viewing' ? '' : when],
       ].filter(([k, v]) => k && v).map(([k, v]) => `${k}: ${v}`);
+      reportLead(mode === 'viewing' ? 'viewing form' : 'enquiry form', String(d.get('development') || ''));
       openWhatsApp(text + (details.length ? `\n\n${details.join('\n')}` : '') + (msg ? `\n\n${msg}` : ''));
       close();
     });
@@ -1152,6 +1236,7 @@
         ['Phone', val('phone')],
         ['Email', val('email')],
       ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+      reportLead('enquiry form', lf.dataset.listing);
       openWhatsApp(text + (details.length ? `\n\n${details.join('\n')}` : '') + (msg ? `\n\n${msg}` : ''));
     });
   });
@@ -1547,6 +1632,7 @@
         ['Budget', budgetSel && budgetSel.value ? budgetSel.options[budgetSel.selectedIndex].text : ''],
         ['Paying by', String(data.get('payment') || '').trim()],
       ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+      reportLead(intentSel.value === 'viewing' ? 'viewing form' : 'contact form', listing);
       openWhatsApp(parts.join(' ') + (details.length ? `\n\n${details.join('\n')}` : '') + (msg ? `\n\n${msg}` : ''));
     });
   }

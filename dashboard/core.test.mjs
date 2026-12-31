@@ -647,5 +647,40 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('no live listing describes itself as a web address', !LISTINGS.some((l) => /^\s*(https?:|www\.)\S+\s*$/.test(summaryOf(l))));
 }
 
+/* ---------- Google Analytics, the notice that asks first, and the privacy page (2026-12-31) ---------- */
+{
+  console.log('\nGoogle Analytics and privacy');
+  const root = new URL('../', import.meta.url);
+  const text = (f) => readFileSync(new URL(f, root), 'utf8');
+  const { BRAND, LISTINGS } = await import('../scripts/site-data.mjs');
+  const gen = await import('../scripts/build-pages.mjs');
+  const src = text('assets/site.js');
+  ok('the container is a Tag Manager one, or none at all', BRAND.tagManager === null || /^GTM-[A-Z0-9]{4,10}$/.test(BRAND.tagManager), String(BRAND.tagManager));
+  const head = gen.headMeta('T', 'D');
+  ok('the pages carry it only once there is one', head.includes('name="tag-manager"') === !!BRAND.tagManager);
+  ok('Analytics is never added beside Tag Manager, which would count every visit twice',
+    !['assets/site.js', 'scripts/build-pages.mjs', 'scripts/site-data.mjs', 'index.html', 'properties.html', 'developments.html', 'contact.html'].some((f) => /gtag\/js|["'`]G-[A-Z0-9]{6,}["'`]/.test(text(f))));
+  ok('and the minified script is the one that was written', ['analytics-choice', 'generate_lead'].every((w) => src.includes(w) && text('assets/site.min.js').includes(w)));
+  // the privacy page
+  const page = typeof gen.privacyPage === 'function' ? gen.privacyPage() : '';
+  ok('there is a privacy page, with his own contact details', page.includes(BRAND.phone) && page.includes(BRAND.email) && page.includes(BRAND.name));
+  ok('it mentions Google Analytics only while the site can use it', page !== '' && /Google Analytics/.test(page) === !!BRAND.tagManager);
+  ok('every page links to it', page !== '' && gen.footer().includes('href="privacy.html"'));
+  ok('it is a page of ours like any other', /<h1[ >]/.test(page) && (page.match(/<h1[ >]/g) || []).length === 1 && page.includes('<link rel="canonical" href="https://evolvepearlestates.co.ke/privacy.html"'));
+  // sizes: he types "129 - 133 sqm" and the page adds "m²" after it
+  const { bareSize } = await import('../scripts/site-data.mjs');
+  const size = (area, areaUnit = 'm²') => { const l = bareSize ? bareSize({ area, areaUnit, facts: [['3', 'BR', 'bedrooms'], [area, '', areaUnit]] }) : { facts: [[], []] }; return [l.area, l.areaUnit, ...l.facts[1]].join('|'); };
+  ok('a size typed with its unit gives the unit once', size('129 - 133 sqm') === '129–133|m²|129–133||m²' && size('234 sqm - 320 sqm') === '234–320|m²|234–320||m²' && size('84.66- 126 sq. m') === '84.66–126|m²|84.66–126||m²');
+  ok('and the unit he typed is the one believed', size('1,335 sqft') === '1,335|sqft|1,335||sqft' && size('0.25 acres') === '0.25|acres|0.25||acres' && size('1,500 sq ft') === '1,500|sqft|1,500||sqft');
+  ok('a plain size, no size, or two units are left as they are', size('170') === '170|m²|170||m²' && size('—') === '—|m²|—||m²' && size('100 sqm (1,076 sqft)') === '100 sqm (1,076 sqft)|m²|100 sqm (1,076 sqft)||m²');
+  ok('no live listing gives its unit twice', !LISTINGS.some((l) => /sq|m²|m2|acre/i.test(String(l.area || ''))), LISTINGS.filter((l) => /sq|m²|m2|acre/i.test(String(l.area || ''))).map((l) => l.slug).join());
+  const floors = LISTINGS.map((l) => [l, /"floorSize":\{"@type":"QuantitativeValue","value":[\d.]+,"unitCode":"(\w+)"/.exec(gen.listingPage(l))]).filter(([, m]) => m);
+  ok(`Google is given floor sizes in the unit the page shows (${floors.length})`, floors.length > 0 && floors.every(([l, m]) => m[1] === { 'm²': 'MTK', sqft: 'FTK', acres: 'ACR' }[l.areaUnit]), floors.filter(([l, m]) => l.areaUnit === 'm²' && m[1] !== 'MTK').length + ' wrong');
+  // what Google's own checker asked for
+  const mains = (html) => (html.match(/<main[ >]/g) || []).length === 1 && (html.match(/<\/main>/g) || []).length === 1;
+  ok('every page marks its main part, once', LISTINGS.every((l) => mains(gen.listingPage(l))) && mains(page) && ['index.html', 'properties.html', 'developments.html', 'contact.html'].every((f) => mains(text(f))));
+  ok('the note beside the enquiry form is not faded below a readable shade', !/\.lead-note\s*\{[^}]*opacity/.test(text('assets/components.css')));
+}
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

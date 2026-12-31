@@ -710,7 +710,7 @@ picture { display: contents; }
 }
 .lead-title strong { font-weight: 800; color: #6F5A1C; }
 .lead-sub { margin-top: 14px; font-size: 15px; line-height: 1.7; color: #566B63; }
-.lead-note { margin-top: 14px; font-size: 13px; line-height: 1.6; color: #566B63; opacity: 0.85; }
+.lead-note { margin-top: 14px; font-size: 13px; line-height: 1.6; color: #566B63; }
 
 .lead-form { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 640px) { .lead-form { grid-template-columns: 1fr 1fr; } }
@@ -872,3 +872,24 @@ img { -webkit-user-drag: none; }
 .nav-pop.nav-pop--end { left: auto; right: -12px; transform: translate(0, 6px); }
 .nav-menu:hover .nav-pop.nav-pop--end, .nav-menu:focus-within .nav-pop.nav-pop--end { transform: translate(0, 0); }
 @media (prefers-reduced-motion: reduce) { .nav-pop.nav-pop--end { transform: translate(0, 0); } }
+
+/* ---------- the notice that asks about Google Analytics (2026-12-31) ----------
+   Small, in the corner, and it holds nothing up: the site works the same whatever is answered, or
+   if nothing is. It comes in on the first scroll, so it never covers the opening screen, and on the
+   left from 640px, because the enquiry card is on the right. Both answers are the same size.
+   site.js builds it, and only while BRAND.tagManager is set. */
+.consent { position: fixed; z-index: 90; left: 12px; right: 12px; bottom: 12px; padding: 18px 18px 16px;
+  border: 1px solid #DBE4D9; border-radius: 14px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(16,35,32,0.06), 0 26px 50px -20px rgba(16,35,32,0.45); }
+.consent p { font-size: 14.5px; line-height: 1.55; color: #1B2A26; }
+.consent a { color: #24433B; font-weight: 600; text-decoration: underline; text-decoration-color: #C3A456; text-underline-offset: 3px; }
+.consent a:hover { color: #6F5A1C; }
+.consent-actions { display: flex; gap: 10px; margin-top: 14px; }
+.consent-btn { flex: 1; min-height: 44px; padding: 0 16px; border: 1px solid #24433B; border-radius: 10px; background: #FFFFFF;
+  font: inherit; font-size: 14px; font-weight: 600; color: #24433B; cursor: pointer; transition: background-color .25s ease, transform .2s ease; }
+.consent-btn:hover { background: #EAF0E9; }
+.consent-btn[data-analytics="yes"] { background: #24433B; color: #F8FBF8; }
+.consent-btn[data-analytics="yes"]:hover { background: #1B352E; }
+.consent-btn:active { transform: scale(0.98); }
+.consent a:focus-visible, .consent-btn:focus-visible { outline: 2px solid #24433B; outline-offset: 3px; border-radius: 10px; }
+@media (min-width: 640px) { .consent { left: 24px; right: auto; bottom: 24px; width: 372px; } }

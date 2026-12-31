@@ -85,7 +85,8 @@ listing, so the site carries exactly that:
 ## The generator — edit data, not pages
 - Pages: `index.html` (anchors `#about`, `#properties`, `#why`, `#services`, `#team` — now the
   "Speak to us" band — `#overview`, `#sell`), `properties.html` (search), `developments.html`,
-  `contact.html`, plus generated `listing-<slug>.html`. There is no `agents.html`.
+  `contact.html`, plus generated `listing-<slug>.html`, the search pages and `privacy.html`. There is
+  no `agents.html`.
   Nav: Properties · Developments · Services · Contact on desktop (the brand plate links home;
   "Home" is in the mobile panel and footer); header CTA "Book a viewing" from `xl`.
 - **`scripts/site-data.mjs`** is the single place for: `BRAND` (name, descriptor, logo, mark,
@@ -363,6 +364,34 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   write-ups; a studio at KES 39M (his text: 3.9M), a Zen Gardens 1 bed at KES 96.2M (9.62M) and a
   4 bed at KES 39K (39M, confirmed by him). **One unit price typed wrong reaches other pages:** the
   39K had properties.html saying homes start at "KES 0.039M".
+
+## Google's four tools: Search Console, Analytics 4, Tag Manager, PageSpeed (2026-12-31)
+- **Search Console** has been connected since 2026-12-19: a Domain property, proved by a DNS TXT record
+  at Cloudflare (delete that record and the connection goes). **PageSpeed Insights** is a test, not
+  something to connect.
+- **Analytics lives only INSIDE Tag Manager.** `BRAND.tagManager` holds the container's ID ("GTM-…");
+  `null` means nothing from Google, no notice, and no Google section on the privacy page. Never add a
+  `G-…` tag to the pages as well: every visit would be counted twice.
+- **Nothing from Google loads until the visitor taps "Allow"** (site.js, under "Google Tag Manager").
+  Google's Analytics terms ask for a privacy policy and for consent where the law requires it, and
+  Kenya's data commissioner asks websites to tell people about cookies and give them a choice. It also
+  keeps the pages as fast as they were. The answer is kept in `localStorage` (`analytics-choice`) and
+  can be changed on `privacy.html`; "No thanks" also deletes the `_ga` cookies. Advertising storage is
+  always denied. Live domain only, and never for automated browsers.
+- **So Google's figures count only people who tapped Allow.** The dashboard's own count (no cookies)
+  still counts everyone. The two will never agree; that is not a fault.
+- The notice (`.consent`) comes in on the **first scroll**: on arrival it covered the home page's two
+  buttons on a small laptop and a small phone. Both answers are the same size. Keep it so.
+- One event, `generate_lead`, with `lead_method` (whatsapp, call, email, enquiry form, viewing form,
+  contact form) and `lead_listing`. **Nothing typed into a form is ever reported.**
+- `privacyPage()` writes `privacy.html`. It describes what the site really does (forms save nothing, a
+  daily count without cookies, who delivers the pages). **Change what the site collects and you must
+  change that page** and its `PRIVACY_UPDATED` date. core.test.mjs holds the pieces together.
+- From PageSpeed: every page now has one `<main>`, and three pale texts were darkened to pass AA.
+- **`bareSize()` in site-data.mjs**: he types "129 - 133 sqm" and the page adds "m²", so five listings
+  gave the unit twice and ran off a 360px phone. The unit he typed is taken out of the figure and
+  believed. The dashboard still shows him what he typed. Found with it: all 51 floor sizes told Google
+  square feet for square metres (`floorSize` in the JSON-LD); they now carry the listing's own unit.
 
 ## "View on the site" went nowhere (2026-12-28)
 - The button linked to `/../listing-<slug>.html`, which on the live dashboard is the dashboard's own
@@ -763,7 +792,7 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep20` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep22` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster
