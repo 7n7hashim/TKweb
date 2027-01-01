@@ -402,6 +402,16 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   believed. The dashboard still shows him what he typed. Found with it: all 51 floor sizes told Google
   square feet for square metres (`floorSize` in the JSON-LD); they now carry the listing's own unit.
 
+## Long write-ups never appeared (2027-01-01)
+- "The latest listing doesn't capture the write up": it was saved, published and in the page, but at
+  opacity 0. `[data-reveal]` waited for 12% of the element to be on screen, and a write-up over about
+  eight screens tall can never show 12% of itself. 18 of 64 listings on a 360x560 phone, 4 on a 1366x640
+  laptop. The threshold is now **0**; never make it a share of the element again (core.test.mjs).
+- **No check of ours could see it**: site.js turns motion off when `navigator.webdriver` is true, so
+  verify-pages.mjs and every Puppeteer screenshot get the finished page. To test what a visitor sees,
+  launch with `--disable-blink-features=AutomationControlled`, make `navigator.webdriver` false, and
+  confirm `<html>` has no `no-anim` class.
+
 ## "View on the site" went nowhere (2026-12-28)
 - The button linked to `/../listing-<slug>.html`, which on the live dashboard is the dashboard's own
   address: a 404 for every listing. Both runtimes now send `url` per listing (the website's address, or
@@ -801,7 +811,7 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep22` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep23` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

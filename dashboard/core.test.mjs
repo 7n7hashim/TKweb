@@ -682,5 +682,13 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('the note beside the enquiry form is not faded below a readable shade', !/\.lead-note\s*\{[^}]*opacity/.test(text('assets/components.css')));
 }
 
+// a write-up of any length appears (2027-01-01): a reveal that waits for a share of the element never
+// fires on one taller than the screen divided by that share
+{
+  const text = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const reveal = (f) => /\[data-reveal\][\s\S]{0,700}?threshold:\s*([\d.]+)\s*,\s*rootMargin/.exec(text(f));
+  ok('a long write-up is not kept hidden for being long', ['assets/site.js', 'assets/site.min.js'].every((f) => { const m = reveal(f); return m && Number(m[1]) === 0; }));
+}
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

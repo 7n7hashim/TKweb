@@ -132,7 +132,8 @@
     }
   });
 
-  /* Scroll reveals */
+  /* Scroll reveals. The threshold is 0 on purpose: a share of the element (it was 0.12) can never be
+     reached by one much taller than the screen, so the longest write-ups stayed invisible for good. */
   const revealEls = document.querySelectorAll('[data-reveal]');
   if (reduceMotion || !('IntersectionObserver' in window)) {
     revealEls.forEach((el) => el.classList.add('is-revealed'));
@@ -146,7 +147,7 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0, rootMargin: '0px 0px -40px 0px' }
     );
     revealEls.forEach((el) => io.observe(el));
   }
