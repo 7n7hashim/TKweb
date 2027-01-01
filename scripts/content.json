@@ -9118,6 +9118,102 @@
      "size": "223 sqm"
     }
    ]
+  },
+  {
+   "about": [
+    "📌Kileleshwa",
+    "🔸️Price ksh 24M",
+    "📞/Whatsapp +254725880133",
+    "✅️4-Bedroom + DSQ",
+    "✅️Swimming pool",
+    "✅️Fully equipped gym",
+    "✅️Children’s play area",
+    "✅️ Landscaped gardens",
+    "✅️2 parking slots per unit + visitors’ parking",
+    "✅️Borehole & backup generator",
+    "✅️Intercom, CCTV, access control & electric fencing",
+    "✅️DSTV connectivity",
+    "0725880133"
+   ],
+   "address": "Othaya road",
+   "alt": {
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468280": "4beds with dsq facade",
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468282-g": "Dining area",
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468284-g": "Lounge",
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468287-g": "Bathroom",
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468288-g": "Another bedroo.",
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468289-g": "Bedroom",
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468290-g": "Masterbedroom",
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468291-g": "4bedrooms kitchen",
+    "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468292-g": "Swimming pool area"
+   },
+   "area": "252",
+   "areaUnit": "m²",
+   "baths": "5",
+   "beds": "4",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "4",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "5",
+     "",
+     "bathrooms"
+    ],
+    [
+     "252",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Ready 4 bedrooms plus dsq for sale in Kileleshwa",
+    "in Westlands."
+   ],
+   "images": {
+    "cover": "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468280",
+    "gallery": [
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468281-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468282-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468283-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468284-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468285-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468286-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468287-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468288-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468289-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468290-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468291-g",
+     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468292-g"
+    ]
+   },
+   "inDevelopments": true,
+   "intro": "🔹️Ready to Occupy",
+   "kind": "property",
+   "location": "westlands",
+   "name": "Ready 4 bedrooms plus dsq for sale in Kileleshwa",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "24M",
+    "note": "asking price",
+    "num": "24",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-27089",
+   "slug": "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa",
+   "stage": "ready",
+   "status": "Ready",
+   "tenure": "Sale",
+   "title": "4 bedrooms plus dsq",
+   "type": "Apartment"
   }
  ],
  "listings": {},
