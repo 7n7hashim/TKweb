@@ -164,12 +164,13 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .ldetail { background: #EAF0E9; }
 .ldetail-inner { max-width: 1280px; margin: 0 auto; padding-bottom: 72px; }
 .ldetail-text { padding: 52px 24px 0; }
-.ldetail-ask { padding: 48px 16px 0; }
+.ldetail-ask { padding: 28px 16px 0; }
 @media (min-width: 640px) { .ldetail-ask { padding-inline: 24px; } }
 @media (min-width: 1024px) {
   .ldetail-inner { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 32px; padding: 30px 40px 96px; }
   .ldetail-media, .ldetail-text { grid-column: 1; min-width: 0; }
-  .ldetail-text { padding: 60px 0 0; }
+  .ldetail-media { grid-row: 1; }
+  .ldetail-text { grid-row: 2; padding: 60px 0 0; }
   .ldetail-text .wel-title { font-size: clamp(28px, 2.8vw, 38px); }
   .ldetail-ask { grid-column: 2; grid-row: 1 / span 2; padding: 0; }
   .ask { position: sticky; top: 24px; }

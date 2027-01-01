@@ -1068,6 +1068,9 @@
     if (win) win.opener = null;
     else window.location.href = url; // pop-up blocked: go in this tab
   };
+  // The listing's own page goes on a line under the opening sentence of every enquiry about one.
+  const canonical = document.querySelector('link[rel="canonical"]');
+  const listingLink = (slug) => (slug ? `\n${new URL(`listing-${slug}.html`, canonical ? canonical.href : window.location.href).href}` : '');
   const enquireOpeners = document.querySelectorAll('[data-enquire-open]');
   if (enquireOpeners.length) {
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1127,15 +1130,18 @@
     const resField = wrap.querySelector('#enq-res');
     let lastFocus = null;
 
-    const setDev = (name) => {
+    let devLink = '';
+    const setDev = (name, opener) => {
+      const slug = name && opener.href ? new URL(opener.href).searchParams.get('listing') : '';
+      devLink = listingLink(slug);
       devNames.forEach((el) => (el.textContent = name || 'a listing'));
       if (devField) devField.value = name || '';
     };
-    setDev(enquireOpeners[0].getAttribute('data-development') || '');
+    setDev(enquireOpeners[0].getAttribute('data-development') || '', enquireOpeners[0]);
 
     const finishClose = () => { wrap.hidden = true; dialog.removeEventListener('transitionend', finishClose); };
     const open = (opener) => {
-      if (opener && opener.dataset.development) setDev(opener.dataset.development);
+      if (opener && opener.dataset.development) setDev(opener.dataset.development, opener);
       mode = (opener && opener.dataset.mode) || 'enquiry';
       const viewing = mode === 'viewing';
       viewingFields.forEach((f) => (f.hidden = !viewing));
@@ -1196,6 +1202,7 @@
       } else {
         text += `I'm interested in ${what}.`;
       }
+      text += devLink;
       /* The details she asked to see on every enquiry, one per line so they are scannable in
          WhatsApp. Anything left blank is simply left out rather than sent as "not specified". */
       const budgetLabel = (v) => (BUDGET_BANDS.find(([bv]) => bv === v) || [, ''])[1];
@@ -1227,7 +1234,7 @@
       const locSel = lf.querySelector('select[name="location"]');
       const locText = locSel && locSel.selectedIndex > 0 ? locSel.options[locSel.selectedIndex].text : '';
 
-      const text = `Hello${name ? `, this is ${name}` : ''}. ${lf.dataset.leadOpening || "I'm looking for a property."}`;
+      const text = `Hello${name ? `, this is ${name}` : ''}. ${lf.dataset.leadOpening || "I'm looking for a property."}${lf.dataset.leadLink ? `\n${lf.dataset.leadLink}` : ''}`;
       const msg = val('message');
       const details = [
         ['Area', locText],
@@ -1634,7 +1641,7 @@
         ['Paying by', String(data.get('payment') || '').trim()],
       ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
       reportLead(intentSel.value === 'viewing' ? 'viewing form' : 'contact form', listing);
-      openWhatsApp(parts.join(' ') + (details.length ? `\n\n${details.join('\n')}` : '') + (msg ? `\n\n${msg}` : ''));
+      openWhatsApp(parts.join(' ') + listingLink(listingSel.value) + (details.length ? `\n\n${details.join('\n')}` : '') + (msg ? `\n\n${msg}` : ''));
     });
   }
 

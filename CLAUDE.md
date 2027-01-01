@@ -423,11 +423,16 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   agency's card and a Ravi Homes page. Every listing page now has **`askCard(l)`** to the right of
   the photographs: name, phone, email, a question, "Send on WhatsApp", then the firm's number,
   email and "Book a viewing". From 1024px it is level with the photographs and stays in view
-  (`position: sticky`) until the write-up ends; below that it follows the write-up.
+  (`position: sticky`) until the write-up ends; below that it comes **before the write-up**, straight
+  after the photographs and figures (2027-01-01: it used to follow the write-up, up to eleven screens
+  down on a phone, and the client took it for not opening).
 - **It stores nothing.** It is a `[data-lead-form]` like the other two and opens WhatsApp with the
   message written out. What it says first is `data-lead-opening`, written by the generator, so it
   always names its own listing with area and ref. The button says "Send on WhatsApp" because that is
   what happens; the reference said "Send message", which would promise an inbox there is not.
+- **Every enquiry about a listing carries the link to its page** (client's ask, 2027-01-01), on its own line
+  under the opening sentence: `waListing()` in the generator for the WhatsApp buttons, `data-lead-link` on the
+  card, `listingLink()` in site.js for the viewing form and the contact form.
 - **Opening hours** (`.ask-hours`) sit in the space beside "Book a viewing", so they add no height on a
   laptop. Below 1280px they take a line of their own.
 - The page order is `.lhero` (name, place) → `.ldetail` (photographs, `.sheet` with the figures and
@@ -811,7 +816,7 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep23` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep24` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

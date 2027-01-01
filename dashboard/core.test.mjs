@@ -634,6 +634,16 @@ ok('the misconfiguration message does not name env vars to the client',
   const cards = LISTINGS.map((l) => [l, [...listingPage(l).matchAll(/<form class="ask-form"[^>]*data-lead-opening="([^"]*)"/g)].map((m) => plain(m[1]))]);
   const wrong = cards.filter(([l, c]) => c.length !== 1 || !c[0].startsWith(`I'm interested in ${l.name} (`) || !c[0].endsWith(`, ref ${l.ref}).`)).map(([l]) => l.slug);
   ok(`every listing has one enquiry card, about itself (${cards.length})`, cards.length > 0 && !wrong.length, wrong.join());
+  // every enquiry about a listing carries the link to its own page (client's ask, 2027-01-01)
+  const site = (await import('../scripts/site-data.mjs')).BRAND.siteUrl;
+  const unlinked = LISTINGS.filter((l) => {
+    const url = `${site}/listing-${l.slug}.html`;
+    const html = listingPage(l);
+    const asks = [...html.matchAll(/https:\/\/wa\.me\/\d+\?text=([^"&]+)/g)].map((m) => decodeURIComponent(m[1])).filter((t) => t.includes(`ref ${l.ref})`));
+    return !html.includes(`data-lead-link="${url}"`) || !asks.length || asks.some((t) => !t.includes(`\n${url}\n`));
+  }).map((l) => l.slug);
+  ok('every enquiry about a listing carries the link to it', !unlinked.length, unlinked.join());
+  ok('on a phone the enquiry card comes before the write-up', LISTINGS.every((l) => { const h = listingPage(l); return h.indexOf('class="ldetail-ask"') > 0 && h.indexOf('class="ldetail-ask"') < h.indexOf('class="ldetail-text"'); }));
   // the opening hours: on every card, and the same to a buyer as to Google
   const { BRAND } = await import('../scripts/site-data.mjs');
   const clock = (h, m, half) => `${String((+h % 12) + (half === 'pm' ? 12 : 0)).padStart(2, '0')}:${m || '00'}`;

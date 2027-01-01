@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep23'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep24'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1184,10 +1184,15 @@ export function alsoLine(l) {
   return `${words.slice(0, -1).join(', ')} & ${words.at(-1)} bedrooms`;
 }
 
+/* What every WhatsApp button about a listing says: the listing, then its page on a line of its own
+   (client's ask, 2027-01-01), so the firm can open it and WhatsApp shows its photograph. */
+const listingUrl = (l) => abs(`listing-${l.slug}.html`);
+const waListing = (l, opening) => waLink(`${opening}\n${listingUrl(l)}\n\n`);
+
 export function propCard(l, i = 0, { reveal = true } = {}) {
   const also = alsoLine(l);
   const im = img(l, coverOf(l));
-  const wa = waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `);
+  const wa = waListing(l, `Hello ${BRAND.name}, I'm interested in ${called(l)}.`);
   return `<article class="dev-card" data-dev-card data-purpose="${purposesOf(l).join(' ')}"${l.purpose === 'rent' && l.term ? ` data-term="${l.term}"` : ''}${stageOf(l) ? ` data-stage="${stageOf(l)}"` : ''}${furnishOf(l) ? ` data-furnish="${furnishOf(l)}"` : ''} data-location="${l.location}" data-type="${typeKey(l)}" data-beds="${maxBeds(l)}" data-pmin="${priceRange(l)[0]}" data-pmax="${priceRange(l)[1]}"${reveal ? ` data-reveal style="--reveal-delay:${(i % 3) * 80}ms"` : ''}>
           <div class="dev-media">
             <img class="dev-img" src="${src(im, 640)}" srcset="${srcset(im)}" sizes="(min-width:1024px) 31vw, (min-width:640px) 46vw, 92vw" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy" decoding="async" />
@@ -1244,7 +1249,7 @@ export function devShowcase(l, i) {
             </dl>
             <div class="show-actions">
               <a href="listing-${l.slug}.html" class="btn-navy">View development ${ICON.arrow}</a>
-              <a href="${waLink(`Hello ${BRAND.name}, I'm interested in ${l.name} (${locLabel(l)}, ref ${l.ref}). `)}" target="_blank" rel="noopener" class="btn-line" aria-label="Ask about ${esc(l.name)} on WhatsApp">${ICON.chat}WhatsApp</a>
+              <a href="${waListing(l, `Hello ${BRAND.name}, I'm interested in ${called(l)}.`)}" target="_blank" rel="noopener" class="btn-line" aria-label="Ask about ${esc(l.name)} on WhatsApp">${ICON.chat}WhatsApp</a>
               <a href="contact.html?intent=development&amp;listing=${l.slug}#enquire" class="rule-link inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-forest" data-enquire-open data-development="${esc(l.name)}">Register interest <span class="arrow" aria-hidden="true">&#10230;</span></a>
             </div>
           </div>
@@ -1254,8 +1259,8 @@ export function devShowcase(l, i) {
 /* ---------- the enquiry card beside every listing (client's ask, 2026-12-29) ----------
    "Is it possible to have something like this next to each listing", with another agency's page:
    a short form level with the photographs, staying in view while the page is read. On a phone
-   there is no beside, so it follows the write-up; the two buttons under the photographs are the
-   quick way there. It took over from the contact block that stood in this column.
+   there is no beside, so it comes straight after the photographs and figures: it used to follow the
+   write-up, up to eleven screens down, and the client took it for missing (2027-01-01). It took over from the contact block that stood in this column.
 
    It asks for four things and insists on none: WhatsApp already tells the firm who is writing.
    The hand-off is the lead form's, in site.js. The opening hours are the firm's own
@@ -1267,7 +1272,7 @@ function askCard(l) {
   return `<div class="ask">
           <h2 class="ask-title" id="ask-title">Enquire about <strong>this ${askWord(l)}</strong></h2>
           <p class="ask-what"><b>${esc(l.price.label)}</b> <span>${esc(locLabel(l))}</span></p>
-          <form class="ask-form" data-lead-form data-listing="${esc(l.name)}" data-lead-opening="${esc(`I'm interested in ${called(l)}.`)}" aria-labelledby="ask-title" novalidate>
+          <form class="ask-form" data-lead-form data-listing="${esc(l.name)}" data-lead-opening="${esc(`I'm interested in ${called(l)}.`)}" data-lead-link="${listingUrl(l)}" aria-labelledby="ask-title" novalidate>
             ${field('Your name', '<input type="text" name="name" autocomplete="name" placeholder=" " />')}
             ${field('Phone or WhatsApp', '<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder=" " />')}
             ${field('Email (optional)', '<input type="email" name="email" autocomplete="email" inputmode="email" placeholder=" " />')}
@@ -1384,7 +1389,7 @@ function unitTypes(l) {
         <tbody>
           ${units.map((u) => `<tr>
             <th scope="row">${esc(u.name)}</th>${hasSize ? `<td data-label="Size">${esc(u.size || '—')}</td>` : ''}${hasPrice ? `<td data-label="${priceHead}" class="utable-price">${esc(u.price || 'On request')}</td>` : ''}
-            <td class="utable-act"><a href="${waLink(`Hello, I'm interested in the ${u.name} at ${l.name} (${locLabel(l)}, ref ${l.ref}).`)}" target="_blank" rel="noopener" class="utable-wa">${ICON.chat}Ask about this</a></td>
+            <td class="utable-act"><a href="${waListing(l, `Hello, I'm interested in the ${u.name} at ${called(l)}.`)}" target="_blank" rel="noopener" class="utable-wa">${ICON.chat}Ask about this</a></td>
           </tr>`).join('\n          ')}
         </tbody>
       </table>
@@ -1528,7 +1533,7 @@ export function overviewHeading(l) {
 
 export function listingPage(l) {
   const dev = isDev(l);
-  const wa = waLink(`Hello, I'm interested in ${called(l)}. `);
+  const wa = waListing(l, `Hello, I'm interested in ${called(l)}.`);
   // the price is not repeated here: it is in the strip just above and on the card alongside
   const facts = (dev ? [
     ['Location', l.address],
@@ -1626,6 +1631,9 @@ export function listingPage(l) {
           </dl>
         </div>
       </div>
+      <aside class="ldetail-ask">
+        ${askCard(l)}
+      </aside>
       <div class="ldetail-text" data-reveal>
         <p class="wel-eyebrow">${esc(locLabel(l))} &middot; ${esc(l.status)}</p>
         <h2 class="wel-title">${overviewHeading(l)}</h2>
@@ -1633,9 +1641,6 @@ export function listingPage(l) {
         ${linesOf(l).map((p) => `<p class="wel-lead">${esc(p)}</p>`).join('\n        ')}
         <div class="hl-tags">${(l.highlights || l.features.slice(0, 3)).map((h) => `<span class="hl-tag">${esc(h)}</span>`).join('')}</div>
       </div>
-      <aside class="ldetail-ask">
-        ${askCard(l)}
-      </aside>
     </div>
   </section>
 
