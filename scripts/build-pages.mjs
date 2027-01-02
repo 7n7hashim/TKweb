@@ -17,7 +17,7 @@ import {
 } from './site-data.mjs';
 import { planSvg } from './floor-plans.mjs';
 
-const V = 'ep24'; // cache-buster on every asset ref — bump when assets change
+const V = 'ep25'; // cache-buster on every asset ref — bump when assets change
 
 /* ---------- small helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -84,9 +84,45 @@ export const linesOf = (l) => {
   const all = [l.intro, ...(l.about || [])];
   return all.slice(Math.max(0, all.findIndex((x) => !isAddress(x))));
 };
+/* THE MARKS IN WHAT HE PASTES (2027-01-02). His write-ups come out of a chat assistant with its
+   marks still in: **bold**, "## " headings, "- " lists and | tables |. The page turns each into the
+   real thing; the words are his and are never changed, and what he saved keeps its marks. `plain()`
+   is the same line with no marks, for anywhere that is not the write-up itself. */
+const unmark = (s) => s.replace(/\*\*/g, '').replace(/(^|[^\w*])\*(?=\S)|(?<=[^\s\d*])\*(?![\w*])/g, '$1');
+const plain = (s) => unmark(String(s).replace(/^\s*#{1,6}\s+/, '').replace(/^\s*[-•●▪]\s+/, '')).trim();
+const inline = (s) => String(s).split(/\*\*(?=\S)(.+?)(?<=\S)\*\*/).map((t, i) => (i % 2 ? `<strong>${esc(unmark(t))}</strong>` : esc(unmark(t)))).join('');
+const cellsOf = (s) => s.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+export function writeUp(lines) {
+  const kindOf = (s) => (/^\s*\|.*\|/.test(s) ? 'table' : /^\s*[-•●▪]\s+\S/.test(s) ? 'ul' : /^\s*([-*_]\s*){3,}$/.test(s) ? 'rule' : 'p');
+  const out = [];
+  for (let i = 0; i < lines.length;) {
+    const kind = kindOf(lines[i]);
+    let j = i + 1;
+    if (kind === 'table' || kind === 'ul') while (j < lines.length && kindOf(lines[j]) === kind) j += 1;
+    const run = lines.slice(i, j);
+    i = j;
+    if (kind === 'rule') continue;
+    if (kind === 'ul') {
+      out.push(`<ul class="wu-list">${run.map((s) => `<li>${inline(s.replace(/^\s*[-•●▪]\s+/, ''))}</li>`).join('')}</ul>`);
+    } else if (kind === 'table') {
+      const rows = run.map(cellsOf).filter((r) => !r.every((c) => /^:?-*:?$/.test(c)));
+      if (!rows.length) continue;
+      const wide = Math.max(...rows.map((r) => r.length));
+      const full = rows.map((r) => [...r, ...Array(wide - r.length).fill('')]);
+      // the first row names the columns, as it does in every table he has pasted
+      const [head, ...body] = full.length > 1 ? full : [null, ...full];
+      out.push(`<table class="wu-table">${head ? `<thead><tr>${head.map((c) => `<th scope="col">${inline(c)}</th>`).join('')}</tr></thead>` : ''}<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+    } else {
+      const s = run[0].trim();
+      const mark = /^#{1,6}\s+(.+)$/.exec(s) || /^\*\*([^*]{1,90})\*\*:?$/.exec(s);
+      out.push(mark ? `<h3 class="wu-head">${esc(unmark(mark[1]))}</h3>` : `<p class="wel-lead">${inline(s)}</p>`);
+    }
+  }
+  return out;
+}
 export const summaryOf = (l) => {
   const says = (x) => !isAddress(x) && (String(x).match(/[\p{L}\p{N}][\p{L}\p{N}’'.,-]*/gu) || []).length >= 6;
-  const line = String(linesOf(l).find(says) || linesOf(l)[0]);
+  const line = plain(linesOf(l).find((x) => says(x) && !/^\s*\|/.test(x)) || linesOf(l)[0]);
   return line.length <= 240 ? line : `${line.slice(0, 240).replace(/\s+\S*$/, '')}…`;
 };
 const first = (name) => name.split(' ')[0];
@@ -1644,7 +1680,7 @@ export function listingPage(l) {
         <p class="wel-eyebrow">${esc(locLabel(l))} &middot; ${esc(l.status)}</p>
         <h2 class="wel-title">${overviewHeading(l)}</h2>
         <div class="wel-rule" aria-hidden="true"></div>
-        ${linesOf(l).map((p) => `<p class="wel-lead">${esc(p)}</p>`).join('\n        ')}
+        ${writeUp(linesOf(l)).join('\n        ')}
         <div class="hl-tags">${(l.highlights || l.features.slice(0, 3)).map((h) => `<span class="hl-tag">${esc(h)}</span>`).join('')}</div>
       </div>
     </div>

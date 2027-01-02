@@ -402,6 +402,12 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   believed. The dashboard still shows him what he typed. Found with it: all 51 floor sizes told Google
   square feet for square metres (`floorSize` in the JSON-LD); they now carry the listing's own unit.
 
+## The marks in what he pastes (the user's yes, 2027-01-02)
+- His write-ups come out of a chat assistant with `**bold**`, `## headings`, `- lists` and `| tables |` still
+  marked. `writeUp()` in build-pages.mjs turns them into the real thing (`.wu-head`, `.wu-list`, `.wu-table`).
+  **What he saved is never changed**, and core.test.mjs checks every word of every write-up is still printed.
+  A `|` inside a sentence and a `5*` are his and stay. `summaryOf()` uses `plain()`.
+
 ## The price boxes garbled ranges and decimal commas (found 2027-01-02)
 - `normalisePrice()` threw away everything but digits and dots before reading the number, so two prices ran
   together: "8.8M – 9.7M" was saved as 8.89M, "12M – 12.9M" as **KES 1.213K**, "12,5M" as 125M. Nothing was
@@ -411,6 +417,7 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   three digits, and `cleanUnits()` **keeps a range**: "KES 8.8M – 9.7M". `priceRange()` reads both ends.
 - `checkSale()` refuses a sale price under KES 50,000 and says what it came out as. `priceRange()` ignores one.
 - **A unit price saved before this date may be two figures run together.** His write-up has the real ones.
+  Eight were corrected on 2027-01-02, in D1 and here, on the user's word.
 
 ## Long write-ups never appeared (2027-01-01)
 - "The latest listing doesn't capture the write up": it was saved, published and in the page, but at
@@ -826,7 +833,7 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
 - **Opacity modifiers must be on Tailwind's scale** (`/5` steps) or bracketed (`/[0.62]`).
 - Tailwind **arbitrary values cannot contain spaces**: `rgba(0,27,69,0.6)`.
 - **site.js is minified:** `npx terser assets/site.js -c -m -o assets/site.min.js`.
-- **Bump `?v=` on changed asset refs.** Currently `?v=ep24` (in the four hand-written pages, and
+- **Bump `?v=` on changed asset refs.** Currently `?v=ep25` (in the four hand-written pages, and
   `V` in the generator).
 - After changing the build-scrub frames: re-cut them from the source clip (crop 1182×665 at
   60,0 → resize 960×540 → WebP q70), then bump the frame `?v=` in `assets/site.js`, the poster

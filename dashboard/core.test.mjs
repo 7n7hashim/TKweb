@@ -638,6 +638,21 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('and is summed up by the first line that says something', summaryOf(ad) === ad.about[1]);
   ok('a write-up of one short line is its own summary', summaryOf({ intro: 'Four bedrooms', about: [] }) === 'Four bedrooms' && summaryOf({ intro: 'https://x.co', about: [] }) === 'https://x.co');
   ok('a long first paragraph is stored whole and only shortened for the summary', describe('word '.repeat(120)).intro.length > 590 && summaryOf({ intro: 'word '.repeat(120) }).length <= 241);
+  // the marks in what he pastes become the real thing, and his words are all still there (2027-01-02)
+  const { writeUp } = await import('../scripts/build-pages.mjs');
+  const wu = (...a) => writeUp(a).join('');
+  ok('bold, and a mark left open, show no asterisks', wu('Opposite **The Junction Mall**, near town') === '<p class="wel-lead">Opposite <strong>The Junction Mall</strong>, near town</p>' && wu('Call: 0725 880133**') === '<p class="wel-lead">Call: 0725 880133</p>' && wu('*Prices vary. Ask us.*') === '<p class="wel-lead">Prices vary. Ask us.</p>', wu('*Prices vary. Ask us.*'));
+  ok('a star that means something stays', wu('A 5* hotel nearby, 3 * 4 m') === '<p class="wel-lead">A 5* hotel nearby, 3 * 4 m</p>', wu('A 5* hotel nearby, 3 * 4 m'));
+  ok('headings', wu('### Payment & terms') === '<h3 class="wu-head">Payment &amp; terms</h3>' && wu('**Amenities:**') === '<h3 class="wu-head">Amenities:</h3>');
+  ok('lines with dashes become one list', wu('- Lift', '- **Gym**', 'Near town') === '<ul class="wu-list"><li>Lift</li><li><strong>Gym</strong></li></ul><p class="wel-lead">Near town</p>', wu('- Lift', '- **Gym**', 'Near town'));
+  ok('lines with bars become a table', wu('| Size | Price |', '| --- | --- |', '| 64 sqm | KSh 8.8M |') === '<table class="wu-table"><thead><tr><th scope="col">Size</th><th scope="col">Price</th></tr></thead><tbody><tr><td>64 sqm</td><td>KSh 8.8M</td></tr></tbody></table>', wu('| Size | Price |', '| --- | --- |', '| 64 sqm | KSh 8.8M |'));
+  ok('a bar inside a sentence is his and stays', wu('Studio | KSh 2.83M') === '<p class="wel-lead">Studio | KSh 2.83M</p>');
+  ok('nothing he pastes can run as code', !/<script|<img/.test(wu('**<script>x</script>**', '- <img src=x>', '| <script> | a |', '# <img>')));
+  const words = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").match(/[\p{L}\p{N}]+/gu) || [];
+  const lost = LISTINGS.filter((l) => { const src = linesOf(l).filter((x) => !/^\s*\|[\s:|-]+$/.test(x)); return words(writeUp(linesOf(l)).join(' ')).join() !== words(src.join(' ')).join(); }).map((l) => l.slug);
+  ok(`every word of every write-up is still on its page, in order (${LISTINGS.length})`, !lost.length, lost.join());
+  const marked = LISTINGS.filter((l) => /\*\*|(^|>)\s*(\||#{1,6} |- )/.test(writeUp(linesOf(l)).join('\n')) || /\*\*|^\s*[|#]/.test(summaryOf(l))).map((l) => l.slug);
+  ok('no stray marks on any live listing', !marked.length, marked.join());
   const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
   const head = (name, headline, more) => plain(overviewHeading({ name, headline, location: 'kilimani', category: 'residential', ...more }));
   ok('a name with commas is not cut down to its first number', head('3, 4 & 5 beds plus dsq', ['3', 'in Kilimani.']) === '3, 4 & 5 beds plus dsq in Kilimani.' && head('3', ['3', 'in Kilimani.']) === 'About this home in Kilimani.');
