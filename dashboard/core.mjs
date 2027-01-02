@@ -186,8 +186,16 @@ export const TYPES = {
    value. A rental typed as 250000 lands on 250K the same way. */
 const tidy = (v) => String(Number(v.toFixed(3)));
 
+/* The figures in what was typed, one by one. They used to be run together: every character that was
+   not a digit or a dot was thrown away first, so "8.8M – 9.7M" was read as 8.89.7 and "12M – 12.9M"
+   as 1212.9, which went live as KES 1.213K (2027-01-02); "12,5M" became 125M. A comma or a space is a
+   thousands mark only when exactly three digits follow it; any other comma is his decimal point. */
+const closeUp = (s) => String(s ?? '').replace(/(\d)[ \u00a0](?=\d{3}(?!\d))/g, '$1');
+const figure = (s) => parseFloat(s.replace(/,(?=\d{3}(?!\d))/g, '').replace(',', '.'));
+const firstFigure = (s) => { const m = closeUp(s).match(/\d[\d.,]*|\.\d+/); return m ? figure(m[0]) : NaN; };
+
 export function normalisePrice(numRaw, unitRaw) {
-  const n = parseFloat(String(numRaw ?? '').replace(/[^\d.]/g, ''));
+  const n = firstFigure(numRaw);
   if (!(n > 0)) return null;
   const asked = ['M', 'K', ''].includes(unitRaw) ? unitRaw : 'M';
   if (n >= 1000) return n >= 1e6 ? { num: tidy(n / 1e6), unit: 'M' } : { num: tidy(n / 1e3), unit: 'K' };
@@ -286,16 +294,34 @@ export function cleanUnits(v, purpose) {
     const rawPrice = String((r && r.price) || '').trim();
     let price = '';
     if (/\d/.test(rawPrice)) {
-      const unit = /\d\s*(k|thousand)\b/i.test(rawPrice) ? 'K' : /\d\s*(m|mn|million)\b/i.test(rawPrice) ? 'M' : (rent ? 'K' : 'M');
-      const p = normalisePrice(rawPrice.replace(/(k|m|mn|thousand|million)\b/gi, ''), unit);
-      if (!p) throw new Error(`Give the price for "${name}" as a number, for example ${rent ? '120,000' : '8.6M'}.`);
-      price = `KES ${p.num}${p.unit}${rent ? ' a month' : ''}`;
+      // one price, or a range ("8.8M – 9.7M"), which is kept as a range
+      const FIG = String.raw`(\d[\d.,]*|\.\d+)(?:\s*(k|thousand|mn|million|m)\b)?`;
+      const [, a, ua, b, ub] = new RegExp(`${FIG}(?:\\s*(?:/=|(?:kshs?|kes|shs?)\\b\\.?))?(?:\\s*(?:-|–|—|to\\b)\\s*(?:(?:kshs?|kes|shs?)\\b\\.?\\s*)?${FIG})?`, 'i').exec(closeUp(rawPrice)) || [];
+      const unitOf = (u) => (!u ? '' : /^(k|t)/i.test(u) ? 'K' : 'M');
+      const usual = rent ? 'K' : 'M';
+      const read = (n, u) => { const p = n && normalisePrice(n, u || usual); return p && checkSale(p, purpose, `"${name}"`); };
+      const low = read(a, unitOf(ua) || unitOf(ub));
+      if (!low) throw new Error(`Give the price for "${name}" as a number, for example ${rent ? '120,000' : '8.6M'}.`);
+      const high = read(b, unitOf(ub) || unitOf(ua));
+      const range = high && shillings(high) > shillings(low);
+      price = `KES ${low.num}${low.unit}${range ? ` – ${high.num}${high.unit}` : ''}${rent ? ' a month' : ''}`;
     } else if (rawPrice) {
       throw new Error(`Give the price for "${name}" as a number, for example ${rent ? '120,000' : '8.6M'}.`);
     }
     out.push({ name, ...(size ? { size } : {}), ...(price ? { price } : {}) });
   }
   return out;
+}
+
+/* Nothing is sold for less than this, so a smaller figure is a slip (a K for an M, usually). It is
+   refused while he can still see it: one such price puts "homes from KES 0.001M" on other pages. */
+const LEAST_SALE = 50000;
+const shillings = (p) => Number(p.num) * ({ M: 1e6, K: 1e3 }[p.unit] || 1);
+export function checkSale(p, purpose, what) {
+  if (purpose !== 'rent' && p.unit && shillings(p) < LEAST_SALE) {
+    throw new Error(`The price for ${what} comes out as KES ${Math.round(shillings(p)).toLocaleString('en-US')}. Check it: millions are typed like 12.5M.`);
+  }
+  return p;
 }
 
 /* What the edit form needs to show a listing's write-up, amenities and unit types. Both
@@ -362,7 +388,7 @@ export function buildListing(form, existingSlugs) {
 
   const priced = normalisePrice(form.priceNum, form.priceUnit);
   if (!priced) throw new Error('Give the price as a number, for example 18.2.');
-  const { num, unit } = priced;
+  const { num, unit } = checkSale(priced, purpose, 'this property');
   // A label that is only digits is the price typed again, not a label — "13800000" is not
   // something to print on a page. Build the real one instead.
   const given = String(form.priceLabel || '').trim();
@@ -463,6 +489,7 @@ export function applyEdit(listing, patch) {
   if (patch.price) {
     const priced = normalisePrice(patch.price.num ?? listing.price.num, patch.price.unit ?? listing.price.unit);
     if (priced) {
+      checkSale(priced, listing.purpose, 'this property');
       const given = String(patch.price.label ?? '').trim();
       listing.price = {
         ...listing.price,

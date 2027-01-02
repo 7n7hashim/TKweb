@@ -316,6 +316,19 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('a sale price reads in millions', cleanUnits([{ name: 'x', price: '8.6' }], 'sale')[0].price === 'KES 8.6M');
   ok('a sale price in full shillings becomes M', cleanUnits([{ name: 'x', price: '8,600,000' }], 'sale')[0].price === 'KES 8.6M');
   ok('a saved price survives a second save unchanged', cleanUnits(u, 'rent').map((r) => r.price).join() === u.map((r) => r.price).join());
+  // a range, and a decimal comma (2027-01-02): "12M – 12.9M" went live as KES 1.213K
+  const one = (price, purpose = 'sale') => { try { return cleanUnits([{ name: 'x', price }], purpose)[0].price; } catch (e) { return `refused: ${e.message}`; } };
+  const typed = { '8.8M – 9.7M': 'KES 8.8M – 9.7M', '12M – 12.9M': 'KES 12M – 12.9M', '12 - 12.9M': 'KES 12M – 12.9M', 'KSh 5.17M–5.5M': 'KES 5.17M – 5.5M', 'From 8.8M to 9.7M': 'KES 8.8M – 9.7M',
+    '19.7M KSH - 28M KSH': 'KES 19.7M – 28M', '8,800,000 - 9,700,000': 'KES 8.8M – 9.7M', '800K - 1.2M': 'KES 800K – 1.2M', '12,13M': 'KES 12.13M', '12,5M': 'KES 12.5M', '9,666,294': 'KES 9.666M', '18 500 000': 'KES 18.5M',
+    '8.6M': 'KES 8.6M', '8,600,000ksh': 'KES 8.6M', '8.6M (50% deposit)': 'KES 8.6M', '8.6 - 8.6M': 'KES 8.6M', 'KES 8.8M – 9.7M': 'KES 8.8M – 9.7M' };
+  const wrong = Object.entries(typed).filter(([a, b]) => one(a) !== b).map(([a]) => `${a} -> ${one(a)}`);
+  ok(`a price is read as it was typed, ranges included (${Object.keys(typed).length})`, !wrong.length, wrong.join('; '));
+  ok('a rent range too, and it survives a second save', one('45,000 - 60,000', 'rent') === 'KES 45K – 60K a month' && one('KES 45K – 60K a month', 'rent') === 'KES 45K – 60K a month' && one('120,000ksh', 'rent') === 'KES 120K a month', one('45,000 - 60,000', 'rent'));
+  ok('a sale price under KES 50,000 is refused, in plain words', /^refused: The price for "x" comes out as KES 1,213\. Check it/.test(one('1.213K')) && /^refused/.test(one('39K')) && one('1.5K', 'rent') === 'KES 1.5K a month', one('1.213K'));
+  ok('the main price box reads the same way', P('12,5', 'M').num === '12.5' && P('8.8 - 28.6', 'M').num === '8.8' && P('18 500 000', 'M').num === '18.5' && P('1,335', 'K').num === '1.335');
+  const { priceRange: span } = await import('../scripts/build-pages.mjs');
+  const spanOf = (units, purpose = 'sale') => span({ purpose, units: units.map((price) => ({ price })), price: { num: '9', unit: 'M', label: 'KES 9M' } }).join();
+  ok('the website reads both ends of a range and ignores a slip', spanOf(['KES 8.8M – 9.7M', 'KES 12M – 12.9M']) === '8.8,12.9' && spanOf(['KES 1.213K', 'KES 12M']) === '9,12' && spanOf(['KES 45K – 60K a month'], 'rent') === '0.045,9', spanOf(['KES 1.213K', 'KES 12M']));
   let threw = false; try { cleanUnits([{ name: 'x', price: 'call us' }], 'rent'); } catch { threw = true; }
   ok('a price that is not a number is refused, not guessed', threw);
   // the generator's budget filter must read these as thousands, not millions

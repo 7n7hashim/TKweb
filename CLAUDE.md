@@ -402,6 +402,16 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   believed. The dashboard still shows him what he typed. Found with it: all 51 floor sizes told Google
   square feet for square metres (`floorSize` in the JSON-LD); they now carry the listing's own unit.
 
+## The price boxes garbled ranges and decimal commas (found 2027-01-02)
+- `normalisePrice()` threw away everything but digits and dots before reading the number, so two prices ran
+  together: "8.8M – 9.7M" was saved as 8.89M, "12M – 12.9M" as **KES 1.213K**, "12,5M" as 125M. Nothing was
+  refused. It reached the live Riverside duplexes (all seven rows) and South B (the 1 bedroom), and the
+  1.213K had properties.html saying homes start at "KES 0.001213M".
+- Now figures are read one at a time (`figure()`), a comma or space is a thousands mark only before exactly
+  three digits, and `cleanUnits()` **keeps a range**: "KES 8.8M – 9.7M". `priceRange()` reads both ends.
+- `checkSale()` refuses a sale price under KES 50,000 and says what it came out as. `priceRange()` ignores one.
+- **A unit price saved before this date may be two figures run together.** His write-up has the real ones.
+
 ## Long write-ups never appeared (2027-01-01)
 - "The latest listing doesn't capture the write up": it was saved, published and in the page, but at
   opacity 0. `[data-reveal]` waited for 12% of the element to be on screen, and a write-up over about

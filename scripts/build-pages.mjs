@@ -147,10 +147,15 @@ const unitOf = (s) => (/\d\s*k\b/i.test(s) ? 'K' : 'M');
    point unless exactly three digits follow it. */
 const labelPrices = (s) => [...String(s || '').matchAll(/(\d[\d.,]*)\s*(m(?:illion)?|k)\b(?!²)/gi)]
   .map(([, n, u]) => inMillions(parseFloat(n.replace(/,(?=\d{3}(?!\d))/g, '').replace(',', '.')), u));
+/* No home is sold for under KES 50,000: a figure that small is a slip, and one of them had the
+   properties page saying homes start at KES 0.001213M. The dashboard refuses it now too. */
+const LEAST_SALE = 0.05;
 export const priceRange = (l) => {
-  const nums = (l.units || [])
-    .map((u) => {
+  let nums = (l.units || [])
+    .flatMap((u) => {
       const str = String(u.price || '');
+      const said = labelPrices(str);   // both ends, where a unit type has a range
+      if (said.length) return said;
       const n = parseFloat(str.replace(/[^\d.]/g, ''));
       return Number.isFinite(n) && n > 0 ? inMillions(n, unitOf(str)) : NaN;
     })
@@ -158,6 +163,7 @@ export const priceRange = (l) => {
   const head = parseFloat(l.price.num);
   if (Number.isFinite(head)) nums.push(inMillions(head, l.price.unit));
   nums.push(...labelPrices(l.price.label));
+  if (l.purpose !== 'rent') nums = nums.filter((n) => n >= LEAST_SALE);
   return nums.length ? [Math.min(...nums), Math.max(...nums)] : [0, 0];
 };
 const ctaWord = (l) => (isDev(l) ? 'development' : l.category === 'land' ? 'plot' : l.category === 'commercial' ? 'space' : 'property');
