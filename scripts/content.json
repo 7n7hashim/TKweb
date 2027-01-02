@@ -9386,6 +9386,146 @@
      "size": "163 sqm"
     }
    ]
+  },
+  {
+   "about": [
+    "*Syokimau*",
+    "Modern luxury apartments in Syokimau Nairobi Kenya adjacent to the Nairobi National Park.",
+    "🏠 Units & Prices : Cash & installment*",
+    "- 1 Bedroom (56 sqm) from KSh 4.8M - 5.6M",
+    "- 2 Bedrooms (95 sqm) from KSh 7.8M - 8.5M",
+    "- 3 Bedrooms + DSQ (136 sqm) from KSh 11.3M - 12M",
+    "- 3 Bedrooms + DSQ (145 sqm) from KSh 11.7M - 12.7M",
+    "- 3 Bedrooms + DSQ (166 sqm) from KSh 13.5M - 14.4M",
+    "💳 Payment Plan: Upto 24 months",
+    "🦒National Park View Analysis",
+    "- Full Park View: All floors above the 7th floor in Block C",
+    "- Partial Park View: Parts of Block D and Block B",
+    "- No Park View: Blocks F and E.",
+    "🏛️Apartment Block & Unit",
+    "- Block A: One-Bedroom units only",
+    "- Block B: Two-Bedroom units only",
+    "- Block C and F: Three-Bedroom + DSQ units (136 sqm) only",
+    "- Block D and E: Three-Bedroom + DSQ units (145 sqm & 166 sqm)",
+    "💎crafted to embody elegance, space, and serenity complemented by modern amenities including:",
+    "✅Landscaped leisure area",
+    "✅Swimming Pool",
+    "✅Fully Equipped Gym",
+    "✅Elegant Clubhouse",
+    "✅Safe & Fun Kids’ Play  Area",
+    "✅High speed lifts",
+    "✅Backup generator",
+    "✅Basement parking",
+    "✅Solar panels",
+    "✅Underground water tanks",
+    "✅Rooftop water tanks",
+    "✅Modern fitness center",
+    "✅Customized modern shops",
+    "Call / Text / Whatsapp : 0725880133",
+    "https://evolvepearlestates.co.ke",
+    "#syokimau #home #own #property #realestate"
+   ],
+   "address": "Muthama road",
+   "alsoAvailable": "1 & 2 bedrooms",
+   "alt": {
+    "syokimau-1-2-and-3-bedrooms-468937": "Living room",
+    "syokimau-1-2-and-3-bedrooms-468938-g": "Dining area",
+    "syokimau-1-2-and-3-bedrooms-468939-g": "Dining space",
+    "syokimau-1-2-and-3-bedrooms-468940-g": "Balcony",
+    "syokimau-1-2-and-3-bedrooms-468941-g": "Entry lobby",
+    "syokimau-1-2-and-3-bedrooms-468942-g": "Enry lobby",
+    "syokimau-1-2-and-3-bedrooms-468943-g": "Kitchen",
+    "syokimau-1-2-and-3-bedrooms-468944-g": "Laundry",
+    "syokimau-1-2-and-3-bedrooms-468945-g": "Bedroom",
+    "syokimau-1-2-and-3-bedrooms-468946-g": "Bedroom 2"
+   },
+   "area": "166",
+   "areaUnit": "m²",
+   "baths": "3",
+   "beds": "3",
+   "category": "residential",
+   "createdInDashboard": true,
+   "facts": [
+    [
+     "3",
+     "BR",
+     "bedrooms"
+    ],
+    [
+     "3",
+     "",
+     "bathrooms"
+    ],
+    [
+     "166",
+     "",
+     "m²"
+    ]
+   ],
+   "featured": true,
+   "features": [],
+   "headline": [
+    "Syokimau 1",
+    "in Syokimau."
+   ],
+   "images": {
+    "cover": "syokimau-1-2-and-3-bedrooms-468937",
+    "gallery": [
+     "syokimau-1-2-and-3-bedrooms-468938-g",
+     "syokimau-1-2-and-3-bedrooms-468939-g",
+     "syokimau-1-2-and-3-bedrooms-468940-g",
+     "syokimau-1-2-and-3-bedrooms-468941-g",
+     "syokimau-1-2-and-3-bedrooms-468942-g",
+     "syokimau-1-2-and-3-bedrooms-468943-g",
+     "syokimau-1-2-and-3-bedrooms-468944-g",
+     "syokimau-1-2-and-3-bedrooms-468945-g",
+     "syokimau-1-2-and-3-bedrooms-468946-g",
+     "syokimau-1-2-and-3-bedrooms-468947-g"
+    ]
+   },
+   "inDevelopments": true,
+   "intro": "https://evolvepearlestates.co.ke",
+   "kind": "property",
+   "location": "syokimau",
+   "name": "Syokimau 1, 2 and 3 bedrooms",
+   "nearby": [],
+   "position": 1,
+   "price": {
+    "label": "4.8M - 14.4M",
+    "note": "asking price",
+    "num": "14.4",
+    "unit": "M"
+   },
+   "purpose": "sale",
+   "ref": "EP-99447",
+   "slug": "syokimau-1-2-and-3-bedrooms",
+   "stage": "offplan",
+   "status": "Off-plan",
+   "tenure": "Sale",
+   "title": "Syokimau 1, 2. & 3 bedrooms for sale",
+   "type": "Apartment",
+   "units": [
+    {
+     "name": "1 bedrooms",
+     "price": "KES 4.8M – 5.6M",
+     "size": "56 sqm"
+    },
+    {
+     "name": "2 bedrooms",
+     "price": "KES 7.8M – 8.5M",
+     "size": "95 sqm"
+    },
+    {
+     "name": "3 bedrooms plus dsq",
+     "price": "KES 11.3M – 12M",
+     "size": "136"
+    },
+    {
+     "name": "3bedrooms plus dsq",
+     "price": "KES 11.7M – 12.7M",
+     "size": "145 sqm"
+    }
+   ]
   }
  ],
  "listings": {},
