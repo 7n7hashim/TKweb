@@ -363,6 +363,11 @@ export function overrideFields(listing, patch) {
     if (Array.isArray(h) && listing.location && h[1] === `in ${placeName(listing.location)}.`) {
       out.headline = [h[0], `in ${placeName(out.location)}.`];
     }
+    // and so does the address buildListing wrote, which is printed on every card: a villa moved to
+    // Lavington went on saying "westlands, Nairobi" (2027-01-02)
+    if (listing.location && String(listing.address || '').toLowerCase() === `${placeName(listing.location)}, Nairobi`.toLowerCase()) {
+      out.address = `${placeName(out.location)}, Nairobi`;
+    }
   }
   return out;
 }
@@ -431,7 +436,7 @@ export function buildListing(form, existingSlugs) {
     purpose, type: kind === 'development' ? t.plural : t.label,
     category: t.category,
     location,
-    address: String(form.address || '').trim() || `${location.replace(/-/g, ' ')}, Nairobi`,
+    address: String(form.address || '').trim() || `${placeName(location)}, Nairobi`,
     status: String(form.status || '').trim() || (purpose === 'rent' ? (term === 'short' ? 'Short-term let' : 'To let') : 'For sale'),
     ...(term ? { term } : {}),
     featured: !!form.featured,

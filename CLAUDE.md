@@ -408,6 +408,14 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   **What he saved is never changed**, and core.test.mjs checks every word of every write-up is still printed.
   A `|` inside a sentence and a `5*` are his and stay. `summaryOf()` uses `plain()`.
 
+## His listings checked against his own write-ups (the user's "fix everything", 2027-01-02)
+- 65 listings corrected in D1 and here, each from his own text: prices, one size, areas (Altura to Upper Hill,
+  Pampas to Kitengela, Zen Gardens to Riverside, Avana Oasis to Lavington), room counts, spelling, road names.
+  Slugs were not touched. The listing named "3" is now "Silver Hill Townhouses"; its address is still `listing-3.html`.
+- Found with it: changing the area left the old `address` on the card ("westlands, Nairobi" on a Lavington
+  villa). `overrideFields()` now moves an address `buildListing()` wrote; one he typed stays.
+- **Bedrooms, bathrooms, size, type and road cannot be edited in the dashboard**, only set when creating.
+
 ## The price boxes garbled ranges and decimal commas (found 2027-01-02)
 - `normalisePrice()` threw away everything but digits and dots before reading the number, so two prices ran
   together: "8.8M – 9.7M" was saved as 8.89M, "12M – 12.9M" as **KES 1.213K**, "12,5M" as 125M. Nothing was

@@ -316,6 +316,10 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('a sale price reads in millions', cleanUnits([{ name: 'x', price: '8.6' }], 'sale')[0].price === 'KES 8.6M');
   ok('a sale price in full shillings becomes M', cleanUnits([{ name: 'x', price: '8,600,000' }], 'sale')[0].price === 'KES 8.6M');
   ok('a saved price survives a second save unchanged', cleanUnits(u, 'rent').map((r) => r.price).join() === u.map((r) => r.price).join());
+  // moving a listing takes its written-for-him address along; one he typed stays (2027-01-02)
+  const moved = (address) => applyEdit({ ...buildListing({ name: 'Move', priceNum: '9', location: 'westlands' }, []), address }, { location: 'upper-hill' });
+  ok('an address we wrote follows the area, in capitals', buildListing({ name: 'Move', priceNum: '9', location: 'upper-hill' }, []).address === 'Upper Hill, Nairobi' && moved('westlands, Nairobi').address === 'Upper Hill, Nairobi' && moved('Westlands, Nairobi').address === 'Upper Hill, Nairobi', moved('westlands, Nairobi').address);
+  ok('an address he typed is left alone', moved('Othaya Road').address === 'Othaya Road');
   // a range, and a decimal comma (2027-01-02): "12M – 12.9M" went live as KES 1.213K
   const one = (price, purpose = 'sale') => { try { return cleanUnits([{ name: 'x', price }], purpose)[0].price; } catch (e) { return `refused: ${e.message}`; } };
   const typed = { '8.8M – 9.7M': 'KES 8.8M – 9.7M', '12M – 12.9M': 'KES 12M – 12.9M', '12 - 12.9M': 'KES 12M – 12.9M', 'KSh 5.17M–5.5M': 'KES 5.17M – 5.5M', 'From 8.8M to 9.7M': 'KES 8.8M – 9.7M',

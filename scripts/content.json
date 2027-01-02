@@ -34,7 +34,7 @@
     "📞 Call/WhatsApp: 0725 880133",
     "Most of our projects offer flexible payment plans, typically starting with a 20% deposit. If you would like to know more about a specific project or schedule a viewing, please feel free to call or WhatsApp us at 0725880133"
    ],
-   "address": "Airport road",
+   "address": "Airport Road",
    "alt": {
     "gemini-397750": "Master bedroom",
     "gemini-397763-g": "Bathroom"
@@ -96,24 +96,24 @@
   },
   {
    "about": [],
-   "address": "kilimani, Nairobi",
+   "address": "Kilimani, Nairobi",
    "alt": {},
-   "area": "—",
+   "area": "",
    "areaUnit": "m²",
-   "baths": "0",
-   "beds": "0",
+   "baths": "",
+   "beds": "1–2",
    "category": "residential",
    "createdInDashboard": true,
    "facts": [
     [
-     "0",
+     "1–2",
      "BR",
      "bedrooms"
     ],
     [
-     "0",
+     "—",
      "",
-     "bathrooms"
+     "bathrooms on request"
     ],
     [
      "—",
@@ -248,7 +248,7 @@
   },
   {
    "about": [],
-   "address": "ring road",
+   "address": "Ring Road",
    "alt": {},
    "area": "",
    "areaUnit": "m²",
@@ -289,9 +289,9 @@
    "name": "Embassy Residences Parklands | 1 & 2 Bedroom Apartments for Sale",
    "nearby": [],
    "price": {
-    "label": "KES 8.6M",
+    "label": "From KES 8.16M",
     "note": "asking price",
-    "num": "8.6",
+    "num": "8.16",
     "unit": "M"
    },
    "purpose": "sale",
@@ -333,7 +333,7 @@
     "If you’ve been looking for a 4 bedroom plus DSQ near Marina Heights Parklands that actually feels like a home and not a squeezed investment unit, this one is worth a closer look. Reach out for floor plans, availability, and a private appointment before prices move closer to completion.",
     "WhatsApp to book a free site visit. 0725880133"
    ],
-   "address": "3rd parklands avaenue",
+   "address": "3rd Parklands Avenue",
    "alt": {
     "4-bedrooms-simplex-apartment-in-parklands-sultana-residency-": "entry porch"
    },
@@ -391,7 +391,7 @@
    "intro": "4 Bedroom Apartment Plus DSQ  to buy Near Marina Heights Parklands, Nairobi",
    "kind": "property",
    "location": "parklands",
-   "name": "4 bedrooms simplex apartment in parklands- Sultana Residency",
+   "name": "4 bedrooms simplex apartment in Parklands- Sultana Residency",
    "nearby": [],
    "price": {
     "label": "KES 18.06M",
@@ -402,7 +402,7 @@
    "purpose": "sale",
    "ref": "EP-84338",
    "slug": "4-bedrooms-simplex-apartment-in-parklands-sultana-residency",
-   "status": "0ff-plan",
+   "status": "Off-plan",
    "tenure": "Sale",
    "type": "Apartment",
    "units": [
@@ -474,11 +474,11 @@
     "Arrange a viewing, 0725880133",
     "Prices and availability are subject to change."
    ],
-   "address": "ruiru, Nairobi",
+   "address": "Ruiru, Nairobi",
    "alt": {},
    "area": "280",
    "areaUnit": "m²",
-   "baths": "4",
+   "baths": "5",
    "beds": "5",
    "category": "residential",
    "createdInDashboard": true,
@@ -489,7 +489,7 @@
      "bedrooms"
     ],
     [
-     "4",
+     "5",
      "",
      "bathrooms"
     ],
@@ -508,7 +508,7 @@
     "🧸 Family-friendly estate environment",
     "🅿️ Resident parking",
     "🔐 Controlled gated entrance",
-    "🛡️ Guarded residential communi"
+    "🛡️ Guarded residential community"
    ],
    "headline": [
     "Palm Court",
@@ -538,7 +538,7 @@
    "intro": "Palm Court Estate 5-Bedroom Villas for Sale in Mugutha, Ruiru",
    "kind": "property",
    "location": "ruiru",
-   "name": "Palm Court- RUIRU MUGUTHA",
+   "name": "Palm Court, Ruiru Mugutha",
    "nearby": [],
    "price": {
     "label": "KES 27.5M",
@@ -742,7 +742,7 @@
     "📞0725880133 to book your private viewing.",
     "#RiversideNairobi #LuxuryLivingKenya #NairobiRealEstate #PropertyInvestmentKenya #DreamHomeNairobi OffPlanNairobi"
    ],
-   "address": "westlands, Nairobi",
+   "address": "Riverside, Nairobi",
    "alt": {},
    "area": "54",
    "areaUnit": "m²",
@@ -771,7 +771,7 @@
    "features": [],
    "headline": [
     "Zen Gardens Riverside",
-    "in Westlands."
+    "in Riverside."
    ],
    "images": {
     "cover": "zen-gardens-riverside-450617-g",
@@ -797,13 +797,13 @@
    },
    "intro": "🔱Luxury, space, and serenity—redefined in Riverside. 🌿✨",
    "kind": "property",
-   "location": "westlands",
+   "location": "riverside",
    "name": "Zen Gardens Riverside",
    "nearby": [],
    "price": {
-    "label": "KES 7.2M",
+    "label": "KES 7.02M",
     "note": "asking price",
-    "num": "7.2",
+    "num": "7.02",
     "unit": "M"
    },
    "purpose": "sale",
@@ -835,7 +835,7 @@
     },
     {
      "name": "3bedrooms",
-     "price": "KES 18.3M",
+     "price": "KES 18.33M",
      "size": "141"
     }
    ]
@@ -928,9 +928,9 @@
    "name": "GAIA BROOKSIDE",
    "nearby": [],
    "price": {
-    "label": "KES 25M",
+    "label": "KES 25.3M",
     "note": "asking price",
-    "num": "25",
+    "num": "25.3",
     "unit": "M"
    },
    "purpose": "sale",
@@ -982,7 +982,7 @@
     "Whether you’re looking for a stylish residence or a promising property investment, this address offers an exceptional blend of comfort, convenience and modern living.",
     "📞 0725880133"
    ],
-   "address": "Westlands road",
+   "address": "Westlands Road",
    "alt": {},
    "area": "94",
    "areaUnit": "m²",
@@ -1089,7 +1089,7 @@
     "Whether you’re looking for a stylish residence or a promising property investment, this address offers an exceptional blend of comfort, convenience and modern living.",
     "📞 0725880133"
    ],
-   "address": "Westlands road",
+   "address": "Westlands Road",
    "alt": {},
    "area": "58",
    "areaUnit": "m²",
@@ -1188,7 +1188,7 @@
     "📅 Expected Completion: March 2030",
     "📞 Call/WhatsApp: 0725880133"
    ],
-   "address": "westlands, Nairobi",
+   "address": "Westlands, Nairobi",
    "alt": {},
    "area": "146",
    "areaUnit": "m²",
@@ -1277,7 +1277,7 @@
     "Enjoy heated infinity pools, rooftop wellness facilities, landscaped gardens, residents' lounge and premium lifestyle amenities.",
     "📞 0725880133"
    ],
-   "address": "Jalaram road",
+   "address": "Jalaram Road",
    "alt": {},
    "area": "230",
    "areaUnit": "m²",
@@ -1368,7 +1368,7 @@
     "Internet & DSTV ready",
     "📞 Contact us today to book a viewing 0725880133"
    ],
-   "address": "Githunguri road",
+   "address": "Githunguri Road",
    "alt": {},
    "area": "272",
    "areaUnit": "m²",
@@ -1470,7 +1470,7 @@
     "Call/WhatsApp: 0725 880133",
     "Arrange a site visit, request the latest price list and secure your preferred apartment."
    ],
-   "address": "Jalaram road",
+   "address": "Jalaram Road",
    "alt": {},
    "area": "152",
    "areaUnit": "m²",
@@ -1587,7 +1587,7 @@
     "📞 Call/WhatsApp: 0725880133",
     "Book your viewing today and request the latest availability and payment plans!"
    ],
-   "address": "Westlands road",
+   "address": "Westlands Road",
    "alt": {},
    "area": "56",
    "areaUnit": "m²",
@@ -1761,7 +1761,7 @@
     "📞 Call Hines Properties: 0725880133",
     "#westlands #nairobirealestate #apartmentsforsale #luxuryliving #propertyinvestment"
    ],
-   "address": "Rhapta road",
+   "address": "Rhapta Road",
    "alt": {},
    "area": "142.43",
    "areaUnit": "m²",
@@ -1854,7 +1854,7 @@
     "📞 Call/WhatsApp 0725880133",
     "#lavington #nairobirealestate #luxuryapartments #propertyforsale #apartmentforsale"
    ],
-   "address": "Kingara road",
+   "address": "Kingara Road",
    "alt": {},
    "area": "110",
    "areaUnit": "m²",
@@ -1917,7 +1917,7 @@
    "slug": "golden-apple",
    "status": "Offplan",
    "tenure": "Sale",
-   "title": "2 bedrooms for sale in lavington",
+   "title": "2 bedrooms for sale in Lavington",
    "type": "Apartment"
   },
   {
@@ -1961,7 +1961,7 @@
     "AMALI PROPERTIES AGENCY Your Home, Your Investment.",
     "#CallaResidency #WestlandsApartments #WestlandsProperty #NairobiRealEstate #OffPlanApartments #KenyaRealEstate #PropertyInvestment"
    ],
-   "address": "Old waiyaki way",
+   "address": "Old Waiyaki Way",
    "alt": {},
    "area": "54.75",
    "areaUnit": "m²",
@@ -2056,7 +2056,7 @@
     "AMALI PROPERTIES AGENCY Your Home, Your Investment.",
     "#CallaResidency #WestlandsApartments #WestlandsProperty #NairobiRealEstate #OffPlanApartments #KenyaRealEstate #PropertyInvestment"
    ],
-   "address": "Old waiyaki way",
+   "address": "Old Waiyaki Way",
    "alt": {},
    "area": "54.75",
    "areaUnit": "m²",
@@ -2151,7 +2151,7 @@
     "AMALI PROPERTIES AGENCY Your Home, Your Investment.",
     "#CallaResidency #WestlandsApartments #WestlandsProperty #NairobiRealEstate #OffPlanApartments #KenyaRealEstate #PropertyInvestment"
    ],
-   "address": "Old waiyaki way",
+   "address": "Old Waiyaki Way",
    "alt": {},
    "area": "54.75",
    "areaUnit": "m²",
@@ -2228,7 +2228,7 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "1bedoom",
+     "name": "1bedroom",
      "price": "KES 7.5M",
      "size": "63.6"
     },
@@ -2243,7 +2243,7 @@
      "size": "116.69sqm"
     },
     {
-     "name": "2 Bedroom + DSQ (Master ensuitee)",
+     "name": "2 Bedroom + DSQ (Master ensuite)",
      "price": "KES 14M",
      "size": "121.75sqm"
     }
@@ -2273,7 +2273,7 @@
     "📞/WhatsApp: 0725 880133",
     "Ray's Legit Properties – Trusted. Proven. Exceptional."
    ],
-   "address": "Daykio",
+   "address": "Daykio Bustani",
    "alt": {},
    "area": "350",
    "areaUnit": "m²",
@@ -2301,7 +2301,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "6 bedrooms plus dsq mansion for sake in Ruiru",
+    "6 bedrooms plus dsq mansion for sale in Ruiru",
     "in Ruiru."
    ],
    "images": {
@@ -2333,7 +2333,7 @@
    "intro": "www.evolvepearlestates.co.ke",
    "kind": "property",
    "location": "ruiru",
-   "name": "6 bedrooms plus dsq mansion for sake in Ruiru",
+   "name": "6 bedrooms plus dsq mansion for sale in Ruiru",
    "nearby": [],
    "position": 2,
    "price": {
@@ -2443,7 +2443,7 @@
    "slug": "5-bedrooms-with-dsq-in-peponi-road-thigiri",
    "status": "Ready",
    "tenure": "Sale",
-   "title": "5 bedrooms plus dsq for sale in thigiri",
+   "title": "5 bedrooms plus dsq for sale in Thigiri",
    "type": "Mansion"
   },
   {
@@ -2624,7 +2624,7 @@
     "Website: https://evolvepearlestates.co.ke",
     "Prices and availability are subject to confirmation. Development specifications and payment terms should be verified with the developer."
    ],
-   "address": "East church road",
+   "address": "East Church Road",
    "alt": {},
    "area": "37",
    "areaUnit": "m²",
@@ -2692,7 +2692,7 @@
    "name": "Mara Forest Residences",
    "nearby": [],
    "price": {
-    "label": "5.3M - 33M",
+    "label": "KES 5.3M - 33M",
     "note": "asking price",
     "num": "5.3",
     "unit": "M"
@@ -2757,7 +2757,7 @@
     "Prime Location – East Church Road, Westlands",
     "Call us 0725880133"
    ],
-   "address": "East church road",
+   "address": "East Church Road",
    "alt": {},
    "area": "54",
    "areaUnit": "m²",
@@ -3162,7 +3162,7 @@
    "slug": "mara-forest-residency-3",
    "status": "Offplan",
    "tenure": "Sale",
-   "title": "1,2, 3 & 3 bedrooms for sale in Westlands",
+   "title": "1, 2, 3 & 4 bedrooms for sale in Westlands",
    "type": "Apartment"
   },
   {
@@ -3250,7 +3250,7 @@
     "Explore more apartments for sale, houses, rentals, commercial properties and investment opportunities across Nairobi and beyond.",
     "Evolve Pearl Estates – Your Trusted Partner in Property Sales, Rentals and Investments."
    ],
-   "address": "General mathenage",
+   "address": "General Mathenge Drive",
    "alsoAvailable": "Studio, 1, and 2 bedrooms",
    "alt": {},
    "area": "168.34",
@@ -3399,7 +3399,7 @@
     "Starting from KSh 2.83 Million | Expected Completion: June 2029",
     "0725880133"
    ],
-   "address": "Gener mathenge",
+   "address": "General Mathenge Road",
    "alt": {},
    "area": "23.88",
    "areaUnit": "m²",
@@ -3458,7 +3458,7 @@
    "stage": "offplan",
    "status": "Offplan",
    "tenure": "Sale",
-   "title": "Studio apartments for sale in Westlands | From ksh 2.83",
+   "title": "Studio apartments for sale in Westlands | From KSh 2.83M",
    "type": "Studio apartment",
    "units": [
     {
@@ -3533,7 +3533,6 @@
     "🛡️ 24/7 security",
     "🧹 Housekeeping services",
     "🔧 On-site facility management",
-    "Avana Oasis – Sales Book Confir…",
     "Five-Star Entrance and Common Areas",
     "Avana Oasis is designed with a prominent entrance experience, including:",
     "Approximately 5-metre-high hotel-style lobby",
@@ -3575,11 +3574,10 @@
     "1-bedroom: KSh 8,000 per month",
     "2-bedroom, 94 sqm: KSh 12,000 per month",
     "2-bedroom + DSQ, 131 sqm: KSh 15,000 per month",
-    "Avana Oasis – Sales Book Confir…",
     "Development Timeline",
     "The developer indicates an estimated handover of approximately 2.5 to 3 years after groundbreaking. The exact completion date should be confirmed in the Sale Agreement for the selected unit"
    ],
-   "address": "riara road lavington",
+   "address": "Riara Road, Lavington",
    "alsoAvailable": "2beds and 2 beds plus dsq",
    "alt": {},
    "area": "60",
@@ -3636,7 +3634,7 @@
    ],
    "headline": [
     "Avana Oasis Apartments for Sale on Riara Road Nairobi | From KSh 7.5M",
-    "in Kilimani."
+    "in Lavington."
    ],
    "images": {
     "cover": "avana-oasis-apartments-for-sale-on-ool-avana-oasis-apartment-g",
@@ -3658,12 +3656,12 @@
    "inDevelopments": true,
    "intro": "Avana Oasis Riara Road, Nairobi",
    "kind": "property",
-   "location": "kilimani",
+   "location": "lavington",
    "name": "Avana Oasis Apartments for Sale on Riara Road Nairobi | From KSh 7.5M",
    "nearby": [],
    "position": 1,
    "price": {
-    "label": "7.5M Ksh - 16,7M Ksh",
+    "label": "7.5M Ksh - 16.7M Ksh",
     "note": "asking price",
     "num": "7.5",
     "unit": "M"
@@ -3688,7 +3686,7 @@
      "size": "94 sqm"
     },
     {
-     "name": "1-Bedroom Apartment –",
+     "name": "1-Bedroom Apartment",
      "price": "KES 8.8M",
      "size": "70 sqm"
     }
@@ -3740,7 +3738,7 @@
     "Call/WhatsApp: 0725 880133",
     "Evolve Pearl Estates – Your Partner in Exceptional Property Investments."
    ],
-   "address": "kabarnet road",
+   "address": "Kabarnet Road",
    "alsoAvailable": "1, 2, 3, and 4 beds",
    "alt": {},
    "area": "179",
@@ -3868,7 +3866,7 @@
     "📞 Call/WhatsApp: 0725 880133",
     "*Evolve Pearl Estates – Find Your Place. Build Your Future.*"
    ],
-   "address": "Kabarnet road",
+   "address": "Kabarnet Road",
    "alsoAvailable": "studio, 1 and 2 bedrooms",
    "alt": {},
    "area": "134",
@@ -4040,7 +4038,7 @@
     "🌐 Website: https://evolvepearlestates.co.ke",
     "📞 Call/WhatsApp: 0725 880133"
    ],
-   "address": "westlands avenue",
+   "address": "Westlands Avenue",
    "alsoAvailable": "1 and 2 beds",
    "alt": {},
    "area": "173",
@@ -4145,7 +4143,7 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "1 bederoom duplex apartment",
+     "name": "1 bedroom duplex apartment",
      "price": "KES 12.19M",
      "size": "76sqm"
     },
@@ -4192,7 +4190,7 @@
     "Call/WhatsApp: 0725 880133",
     "Book your viewing today!"
    ],
-   "address": "westlands, Nairobi",
+   "address": "Westlands, Nairobi",
    "alt": {},
    "area": "",
    "areaUnit": "m²",
@@ -4340,7 +4338,7 @@
     "Own an exclusive family home near Runda, with generous space, privacy and premium lifestyle amenities.",
     "Call/WhatsApp: 0725 880133"
    ],
-   "address": "kwaheri road",
+   "address": "Kwaheri Road",
    "alt": {},
    "area": "353",
    "areaUnit": "m²",
@@ -4368,7 +4366,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "37 ineza Runda",
+    "37 Ineza Runda",
     "in Runda."
    ],
    "images": {
@@ -4399,7 +4397,7 @@
    "intro": "https://evolvepearlestates.co.ke",
    "kind": "property",
    "location": "runda",
-   "name": "37 ineza Runda",
+   "name": "37 Ineza Runda",
    "nearby": [],
    "position": 1,
    "price": {
@@ -4447,17 +4445,17 @@
     "**Call/WhatsApp: 0725 880133**",
     "🌐 https://evolvepearlestates.co.ke"
    ],
-   "address": "mombasa road, Nairobi",
+   "address": "Kitengela, Kajiado",
    "alt": {},
    "area": "168",
    "areaUnit": "m²",
    "baths": "5",
-   "beds": "5",
+   "beds": "4",
    "category": "residential",
    "createdInDashboard": true,
    "facts": [
     [
-     "5",
+     "4",
      "BR",
      "bedrooms"
     ],
@@ -4476,7 +4474,7 @@
    "features": [],
    "headline": [
     "Pampas Kitengela",
-    "in Mombasa Road."
+    "in Kitengela."
    ],
    "images": {
     "cover": "pampas-kitengela-pampas-estate-kitengela-2-1024x576",
@@ -4512,12 +4510,12 @@
    "inDevelopments": true,
    "intro": "## 4 & 5 Bedroom Townhouses for Sale in Kitengela Pampas – From KSh 13.5M",
    "kind": "property",
-   "location": "mombasa-road",
+   "location": "kitengela",
    "name": "Pampas Kitengela",
    "nearby": [],
    "position": 1,
    "price": {
-    "label": "13.5M - 17.5M",
+    "label": "KES 13.5M - 17.5M",
     "note": "asking price",
     "num": "13.5",
     "unit": "M"
@@ -4528,7 +4526,7 @@
    "stage": "offplan",
    "status": "offplan",
    "tenure": "Sale",
-   "title": "4 and 5 bedrooms for sale in kitengela",
+   "title": "4 and 5 bedrooms for sale in Kitengela",
    "type": "Townhouse",
    "units": [
     {
@@ -4581,7 +4579,7 @@
     "Ideal for families, diplomats and buyers seeking an exclusive residence in one of Nairobi's prestigious neighbourhoods.",
     "Call/WhatsApp: 0725 880133**"
    ],
-   "address": "runda, Nairobi",
+   "address": "Runda, Nairobi",
    "alt": {},
    "area": "450",
    "areaUnit": "m²",
@@ -4675,7 +4673,7 @@
    "stage": "offplan",
    "status": "offplan",
    "tenure": "Sale",
-   "title": "5 bedroom mansion for sale in runda- paradice residence",
+   "title": "5 bedroom mansion for sale in Runda - Paradise residence",
    "type": "Mansion"
   },
   {
@@ -4758,7 +4756,7 @@
     "This makes the project suitable for buyers who prefer a finished property rather than an off-plan purchase. Your current listing states the villas are complete, while other published listings place project completion in late 2025.",
     "Leroux Villas is suitable for families looking for a completed luxury residence in Lavington with large internal spaces, private wellness and entertainment areas, staff accommodation and strong privacy."
    ],
-   "address": "apple cross rd",
+   "address": "Apple Cross Road",
    "alt": {},
    "area": "1000",
    "areaUnit": "m²",
@@ -4786,7 +4784,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "5 bedrooms plus 2 dsqs for sale in lavington",
+    "5 bedrooms plus 2 dsqs for sale in Lavington",
     "in Lavington."
    ],
    "images": {
@@ -4814,7 +4812,7 @@
    "intro": "5 Bedroom Luxury Villas for Sale in Lavington Apple Cross Road, Nairobi",
    "kind": "property",
    "location": "lavington",
-   "name": "5 bedrooms plus 2 dsqs for sale in lavington",
+   "name": "5 bedrooms plus 2 dsqs for sale in Lavington",
    "nearby": [],
    "position": 1,
    "price": {
@@ -4829,7 +4827,7 @@
    "stage": "ready",
    "status": "ready",
    "tenure": "Sale",
-   "title": "5 bedroom for sale in lvington",
+   "title": "5 bedroom for sale in Lavington",
    "type": "Villa"
   },
   {
@@ -4872,7 +4870,7 @@
     "With only five residences available, these townhouses offer a rare opportunity to own a spacious luxury home in a prime Nairobi neighbourhood. Ideal for families seeking privacy, generous living spaces and long-term property value.",
     "Call/WhatsApp: 0725 880133"
    ],
-   "address": "Amoseli road off isaac Gathanju road",
+   "address": "Amoseli Road off Isaac Gathanju Road",
    "alt": {},
    "area": "450",
    "areaUnit": "m²",
@@ -4974,8 +4972,8 @@
     "Call/WhatsApp: 0725 880133",
     "Book your private viewing today"
    ],
-   "address": "westlands, Nairobi",
-   "alsoAvailable": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
+   "address": "Lavington, Nairobi",
+   "alsoAvailable": "",
    "alt": {},
    "area": "750",
    "areaUnit": "m²",
@@ -5003,7 +5001,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "5 bedrooms with dsq in lavington",
+    "5 bedrooms with dsq in Lavington",
     "in Lavington."
    ],
    "images": {
@@ -5035,7 +5033,7 @@
    "intro": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
    "kind": "property",
    "location": "lavington",
-   "name": "5 bedrooms with dsq in lavington",
+   "name": "5 bedrooms with dsq in Lavington",
    "nearby": [],
    "position": 1,
    "price": {
@@ -5050,6 +5048,7 @@
    "stage": "ready",
    "status": "Ready",
    "tenure": "Sale",
+   "title": "Luxury 5-Bedroom Villa for Sale in Lavington – KSh 115M",
    "type": "Mansion"
   },
   {
@@ -5083,7 +5082,7 @@
     "Balance on occupation",
     "📞 Book Your Exclusive Viewing 0725880133"
    ],
-   "address": "Makueni road",
+   "address": "Makueni Road",
    "alt": {},
    "area": "740",
    "areaUnit": "m²",
@@ -5111,7 +5110,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "aya residence kileleshwa",
+    "Aya Residence Kileleshwa",
     "in Kileleshwa."
    ],
    "images": {
@@ -5131,7 +5130,7 @@
    "intro": "Luxurious 6-Bedroom Duplex Villa with DSQ for Sale in Kileleshwa",
    "kind": "property",
    "location": "kileleshwa",
-   "name": "aya residence kileleshwa",
+   "name": "Aya Residence Kileleshwa",
    "nearby": [],
    "position": 1,
    "price": {
@@ -5184,7 +5183,7 @@
     "Expected completion: February 2026 (as provided; confirm current availability and handover status).",
     "Call/WhatsApp: 0725 880133"
    ],
-   "address": "craford road",
+   "address": "Crawford Road",
    "alsoAvailable": "3 and 4 bedrooms townhouses for sale in Tatu city",
    "alt": {},
    "area": "",
@@ -5213,7 +5212,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "3",
+    "Silver Hill Townhouses",
     "in Tatu City."
    ],
    "images": {
@@ -5239,7 +5238,7 @@
    "intro": "Silver Hill 3 & 4 Bedroom Townhouses for Sale in Tatu City – KSh 37M",
    "kind": "property",
    "location": "tatu-city",
-   "name": "3",
+   "name": "Silver Hill Townhouses",
    "nearby": [],
    "position": 1,
    "price": {
@@ -5287,7 +5286,7 @@
     "Ideal for families seeking luxurious living with privacy and convenience",
     "Available for sale at KES 65M or for rent at KES 350,000 per month (inclusive of service charge)"
    ],
-   "address": "kabaseria av",
+   "address": "Off Kabasiran Avenue",
    "alt": {},
    "area": "403",
    "areaUnit": "m²",
@@ -5315,7 +5314,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "543 kabaseria av",
+    "543 Kabasiran Avenue",
     "in Lavington."
    ],
    "images": {
@@ -5333,7 +5332,7 @@
    "intro": "543 Kabasiran Ave",
    "kind": "property",
    "location": "lavington",
-   "name": "543 kabaseria av",
+   "name": "543 Kabasiran Avenue",
    "nearby": [],
    "position": 1,
    "price": {
@@ -5348,7 +5347,7 @@
    "stage": "ready",
    "status": "ready",
    "tenure": "Sale",
-   "title": "4 beds all ensuite with dsq in lavington",
+   "title": "4 beds all ensuite with dsq in Lavington",
    "type": "Townhouse"
   },
   {
@@ -5383,7 +5382,7 @@
     "Site visits strictly by appointment.",
     "Call/WhatsApp: 0725 880133"
    ],
-   "address": "lavington, Nairobi",
+   "address": "Lavington, Nairobi",
    "alt": {},
    "area": "480",
    "areaUnit": "m²",
@@ -5484,11 +5483,11 @@
     "🌐 Website: https://evolvepearlestates.co.ke",
     "Evolve Pearl Realty – Your Partner in Exceptional Properties."
    ],
-   "address": "karen",
+   "address": "Karen",
    "alt": {},
    "area": "603",
    "areaUnit": "m²",
-   "baths": "5`",
+   "baths": "5",
    "beds": "5",
    "category": "residential",
    "createdInDashboard": true,
@@ -5499,7 +5498,7 @@
      "bedrooms"
     ],
     [
-     "5`",
+     "5",
      "",
      "bathrooms"
     ],
@@ -5520,7 +5519,7 @@
     "Fully equipped gym"
    ],
    "headline": [
-    "narerian villas karen",
+    "Narerian Villas Karen",
     "in Karen."
    ],
    "images": {
@@ -5549,7 +5548,7 @@
    "intro": "LUXURY 5-BEDROOM VILLAS FOR SALE IN KAREN – OLOLUA RIDGE | KES 99M",
    "kind": "property",
    "location": "karen",
-   "name": "narerian villas karen",
+   "name": "Narerian Villas Karen",
    "nearby": [],
    "position": 1,
    "price": {
@@ -5564,7 +5563,7 @@
    "stage": "ready",
    "status": "ready",
    "tenure": "Sale",
-   "title": "5 bedroom villas for sale in karen",
+   "title": "5 bedroom villas for sale in Karen",
    "type": "Villa"
   },
   {
@@ -5626,7 +5625,7 @@
     "Call/WhatsApp: 0725 880133",
     "Website: https://evolvepearlestates.co.ke"
    ],
-   "address": "lower kabete, Nairobi",
+   "address": "Lower Kabete, Nairobi",
    "alt": {},
    "area": "432",
    "areaUnit": "m²",
@@ -5744,7 +5743,7 @@
     "Call/WhatsApp: 0725 880133",
     "Website: https://evolvepearlestates.co.ke"
    ],
-   "address": "lavington, Nairobi",
+   "address": "Lavington, Nairobi",
    "alt": {},
    "area": "465",
    "areaUnit": "m²",
@@ -5772,7 +5771,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "zelig lavington",
+    "Zelig Lavington",
     "in Lavington."
    ],
    "images": {
@@ -5807,7 +5806,7 @@
    "intro": "Luxury 6-Bedroom Townhouse for Sale in Lavington, Nairobi – KES 95 Million",
    "kind": "property",
    "location": "lavington",
-   "name": "zelig lavington",
+   "name": "Zelig Lavington",
    "nearby": [],
    "position": 1,
    "price": {
@@ -5822,7 +5821,7 @@
    "stage": "ready",
    "status": "ready",
    "tenure": "Sale",
-   "title": "6 bedrooms townhouse for sale in lavington",
+   "title": "6 bedrooms townhouse for sale in Lavington",
    "type": "Townhouse"
   },
   {
@@ -5906,7 +5905,7 @@
     "Explore more property opportunities:",
     "https://evolvepearlestates.co.ke"
    ],
-   "address": "junction of Ralph Bunche Road and Argwings Kodhek Road in Upper Hill",
+   "address": "Junction of Ralph Bunche Road and Argwings Kodhek Road in Upper Hill",
    "alsoAvailable": "studio, 1beds and 2 beds",
    "alt": {},
    "area": "",
@@ -5936,7 +5935,7 @@
    "features": [],
    "headline": [
     "Altura Upper Hill",
-    "in Westlands."
+    "in Upper Hill."
    ],
    "images": {
     "cover": "altura-upper-hill-nairobi-altura-upperhill-2-1024x556",
@@ -5962,12 +5961,12 @@
    },
    "intro": "Altura Upper Hill – Luxury Apartments for Sale in Upper Hill, Nairobi",
    "kind": "property",
-   "location": "westlands",
+   "location": "upper-hill",
    "name": "Altura Upper Hill, Nairobi",
    "nearby": [],
    "position": 1,
    "price": {
-    "label": "7.14M Kes - 15.18M Kes",
+    "label": "7.14M Kes - 15.815M Kes",
     "note": "asking price",
     "num": "7.14",
     "unit": "M"
@@ -6106,7 +6105,7 @@
     "website: https://evolvepearlestates.co.ke",
     "Evolve Pearl Estates – Your Partner in Finding the Right Property.*"
    ],
-   "address": "westlands, Nairobi",
+   "address": "Westlands, Nairobi",
    "alsoAvailable": "5 bedrooms apartments for sale in Peponi, westlands",
    "alt": {},
    "area": "",
@@ -6135,7 +6134,7 @@
    "featured": true,
    "features": [],
    "headline": [
-    "254 Peponi Apartments",
+    "245 Peponi Apartments",
     "in Westlands."
    ],
    "images": {
@@ -6168,7 +6167,7 @@
    "intro": "245 Peponi – Luxury 3 & 5 Bedroom Apartments for Sale in Westlands, Nairobi",
    "kind": "property",
    "location": "westlands",
-   "name": "254 Peponi Apartments",
+   "name": "245 Peponi Apartments",
    "nearby": [],
    "position": 1,
    "price": {
@@ -6214,7 +6213,7 @@
     "🌐 https://evolvepearlestates.co.ke",
     "Evolve Pearl Estates – Your Partner in Property Investment."
    ],
-   "address": "syokimau, Nairobi",
+   "address": "Syokimau, Nairobi",
    "alt": {},
    "area": "216",
    "areaUnit": "m²",
@@ -6381,7 +6380,7 @@
     "Website: https://evolvepearlestates.co.ke",
     "Evolve Pearl Estates – Your Partner in Exceptional Property Investments."
    ],
-   "address": "george padmore",
+   "address": "George Padmore Road",
    "alsoAvailable": "4 & 5 beds",
    "alt": {},
    "area": "193",
@@ -6547,11 +6546,11 @@
    "intro": "Virgo Residences – Apartments for Sale in South B, Nairobi",
    "kind": "property",
    "location": "south-b",
-   "name": "1, 2 & 3 bedrooms in south B",
+   "name": "1, 2 & 3 bedrooms in South B",
    "nearby": [],
    "position": 1,
    "price": {
-    "label": "5.1M ksh - 15.3M ksh",
+    "label": "5.17M ksh - 15.3M ksh",
     "note": "asking price",
     "num": "15.3",
     "unit": "M"
@@ -6572,17 +6571,17 @@
     },
     {
      "name": "2 Bedroom",
-     "price": "KES 7.978M",
+     "price": "KES 7.97M – 8.3M",
      "size": "86sqm"
     },
     {
      "name": "Super 2 Bedroom",
-     "price": "KES 9.169M",
+     "price": "KES 9.16M – 9.6M",
      "size": "97sqm"
     },
     {
      "name": "2 Bedroom + DSQ",
-     "price": "KES 10.321M",
+     "price": "KES 10.32M – 10.8M",
      "size": "106 sqm"
     }
    ]
@@ -6628,7 +6627,7 @@
     "Call/WhatsApp: 0725 880133",
     "Evolve Pearl Estates – Your Partner in Exceptional Property Investments."
    ],
-   "address": "elgeyo marakwet road",
+   "address": "Elgeyo Marakwet Road",
    "alsoAvailable": "4, 5 and 6 bedrooms",
    "alt": {},
    "area": "205",
@@ -6984,7 +6983,7 @@
     "Contact Evolve Pearl Estates today for availability, detailed floor plans, payment options and assistance with booking your preferred unit.",
     "Call/WhatsApp: 0725 880133"
    ],
-   "address": "westlands, Nairobi",
+   "address": "Westlands, Nairobi",
    "alt": {},
    "area": "155",
    "areaUnit": "m²",
@@ -7045,7 +7044,7 @@
      "3-bedrooms-duplex-golden-mansion-r-a-golden-mansion-1024x615-g"
     ]
    },
-   "intro": "uxury 3 Bedroom Duplex Apartments for Sale in Westlands, Nairobi",
+   "intro": "Luxury 3 Bedroom Duplex Apartments for Sale in Westlands, Nairobi",
    "kind": "property",
    "location": "westlands",
    "name": "3 bedrooms duplex Golden Mansion",
@@ -7144,7 +7143,7 @@
     "https://evolvepearlestates.co.ke",
     "Evolve Pearl Estates – Connecting You to Exceptional Properties."
    ],
-   "address": "kilimani, Nairobi",
+   "address": "Kilimani, Nairobi",
    "alsoAvailable": "6 beds duplex",
    "alt": {},
    "area": "521",
@@ -7275,11 +7274,11 @@
     "Book a Private Viewing or Request More Information",
     "Looking for a spacious five-bedroom luxury duplex in Kilimani?",
     "These 270 sqm and 301 sqm residences offer an opportunity to own a contemporary family home along Ngong Road, with prices starting from KSh 35 million.",
-    "Contact Evolve Pearl Estates today for current availability, detailed floor plans, payment arrangements and assistance in booking a site visit.limerence",
+    "Contact Evolve Pearl Estates today for current availability, detailed floor plans, payment arrangements and assistance in booking a site visit.",
     "Call/WhatsApp: 0725 880133",
     "Evolve Pearl Estates – Your Partner in Finding the Right Property."
    ],
-   "address": "ngong road",
+   "address": "Ngong Road",
    "alt": {},
    "area": "270 sqm - 301 sqm",
    "areaUnit": "m²",
@@ -7417,7 +7416,7 @@
     "Your Trusted Partner in Property Investment.",
     "*Book your site visit today and discover modern living in Westlands.*"
    ],
-   "address": "lantana road",
+   "address": "Lantana Road",
    "alt": {},
    "area": "129 - 133 sqm",
    "areaUnit": "m²",
@@ -7464,7 +7463,7 @@
     "🛗 High-speed elevators"
    ],
    "headline": [
-    "3 bedrooms in westlands",
+    "3 bedrooms in Westlands",
     "in Westlands."
    ],
    "images": {
@@ -7488,11 +7487,11 @@
    "intro": "🏡 **3 BEDROOM APARTMENTS FOR SALE – LANTANA ROAD, WESTLANDS**",
    "kind": "property",
    "location": "westlands",
-   "name": "3 bedrooms in westlands",
+   "name": "3 bedrooms in Westlands",
    "nearby": [],
    "position": 1,
    "price": {
-    "label": "18.72M",
+    "label": "KES 18.72M",
     "note": "asking price",
     "num": "18.72",
     "unit": "M"
@@ -7585,7 +7584,7 @@
     "Call/WhatsApp: 0725 880133",
     "Evolve Pearl Estates – Your Partner in Property Investment."
    ],
-   "address": "Lantana road",
+   "address": "Lantana Road",
    "alsoAvailable": "3 bedrooms",
    "alt": {},
    "area": "84.66- 126 sqm",
@@ -7633,7 +7632,7 @@
     "🛗 High-speed elevators"
    ],
    "headline": [
-    "2 bedooms",
+    "2 bedrooms",
     "in Westlands."
    ],
    "images": {
@@ -7657,7 +7656,7 @@
    "intro": "2 Bedroom Apartments for Sale on Lantana Road, Westlands – From KSh 12.3 Million",
    "kind": "property",
    "location": "westlands",
-   "name": "2 bedooms",
+   "name": "2 bedrooms",
    "nearby": [],
    "position": 1,
    "price": {
@@ -7672,7 +7671,7 @@
    "stage": "offplan",
    "status": "Off-plan",
    "tenure": "Sale",
-   "title": "Bedroom Apartments for Sale on Lantana Road Westlands | From KSh 12.3M",
+   "title": "2 Bedroom Apartments for Sale on Lantana Road Westlands | From KSh 12.3M",
    "type": "Apartment",
    "units": [
     {
@@ -7751,11 +7750,11 @@
     "Book a Viewing or Reserve Your Apartment",
     "Secure a modern 2-bedroom apartment on Riara Road, directly opposite The Junction Mall, from KSh 12.2 million",
     "Whether you are purchasing a home or adding a strategically located property to your investment portfolio, Evolve Pearl Estates can guide you through the available apartment options, payment plans and reservation process.",
-    "Contact Evolve Pearl Estates today to request the floor plans, confirm availability and arrange a site visit.Albarudaki",
+    "Contact Evolve Pearl Estates today to request the floor plans, confirm availability and arrange a site visit.",
     "Call/WhatsApp: 0725 880133",
     "Website: https://evolvepearlestates.co.ke"
    ],
-   "address": "Riara road",
+   "address": "Riara Road",
    "alt": {},
    "area": "95 - 126 sqm",
    "areaUnit": "m²",
@@ -7797,7 +7796,7 @@
     "♿ Wheelchair-accessible areas"
    ],
    "headline": [
-    "2 bedrooms in lavinton",
+    "2 bedrooms in Lavington",
     "in Lavington."
    ],
    "images": {
@@ -7813,7 +7812,7 @@
    "intro": "2 Bedroom Apartments for Sale on Riara Road, Lavington – From KSh 12.2M",
    "kind": "property",
    "location": "lavington",
-   "name": "2 bedrooms in lavinton",
+   "name": "2 bedrooms in Lavington",
    "nearby": [],
    "position": 1,
    "price": {
@@ -7900,7 +7899,7 @@
     "- Business District: Nairobi CBD.",
     "The Riara Road address makes these apartments an appealing option for families seeking convenience, accessibility and a well-connected residential location.",
     "Flexible Payment Plans",
-    "Buyers can choose between cash and instalment payment arrangements.Albarudaki",
+    "Buyers can choose between cash and instalment payment arrangements.",
     "Cash Purchase",
     "- 20% deposit.",
     "- Balance payable within 90 days.",
@@ -7915,7 +7914,7 @@
     "Call/WhatsApp: 0725 880133",
     "Evolve Pearl Estates – Your Partner in Finding the Right Property."
    ],
-   "address": "Riara road",
+   "address": "Riara Road",
    "alsoAvailable": "2 & 3 bedrooms",
    "alt": {},
    "area": "158",
@@ -8066,7 +8065,7 @@
     "Call/WhatsApp: 0725 880133",
     "Book your site visit and take the next step towards owning a spacious luxury apartment in Lavington."
    ],
-   "address": "lavington, Nairobi",
+   "address": "Lavington, Nairobi",
    "alt": {},
    "area": "234 sqm - 320 sqm",
    "areaUnit": "m²",
@@ -8219,10 +8218,10 @@
     "- Final payment upon completion",
     "Book a Site Visit",
     "Own a spacious luxury duplex penthouse on Riara Road, Lavington, with prices starting from KSh 38 million.",
-    "Explore the available 4 and 6 bedroom configurations and arrange a viewing to select your preferred layout.Albarudaki",
+    "Explore the available 4 and 6 bedroom configurations and arrange a viewing to select your preferred layout.",
     "Call/WhatsApp: 0725 880133"
    ],
-   "address": "Riara road",
+   "address": "Riara Road",
    "alsoAvailable": "4 & 6 bedrooms duplex",
    "alt": {},
    "area": "252",
@@ -8308,14 +8307,14 @@
      "size": "384 sqm"
     },
     {
-     "name": "4 bedrooms duples plus dsq",
+     "name": "4 bedrooms duplex plus dsq",
      "price": "KES 60M",
      "size": "397 sqm"
     },
     {
      "name": "6 bedrooms duplex plus dsq",
      "price": "KES 74M",
-     "size": "74 sqm"
+     "size": "505 sqm"
     },
     {
      "name": "6 bedrooms duplex plus dsq",
@@ -8621,7 +8620,7 @@
     "Call/WhatsApp: 0725 880133",
     "Book your site visit today and explore available 3-bedroom apartments on Riverside Drive."
    ],
-   "address": "Riverside drive",
+   "address": "Riverside Drive",
    "alsoAvailable": "2 bedrooms",
    "alt": {},
    "area": "141",
@@ -8793,7 +8792,7 @@
     "Contact Evolve Pearl Estates to arrange a viewing or request more information.",
     "Call/WhatsApp: 0725 880133"
    ],
-   "address": "Gatundu road",
+   "address": "Gatundu Road",
    "alsoAvailable": "2 & 3 beds",
    "alt": {},
    "area": "78",
@@ -8987,7 +8986,7 @@
     "Call/WhatsApp: 0725 880133",
     "Contact Evolve Pearl Estates today for current availability, detailed floor plans, pricing and assistance arranging a property viewing."
    ],
-   "address": "Riverside drive 66",
+   "address": "Riverside Drive 66",
    "alsoAvailable": "1 & 2 bedrooms",
    "alt": {},
    "area": "246",
@@ -9135,7 +9134,7 @@
     "✅️DSTV connectivity",
     "0725880133"
    ],
-   "address": "Othaya road",
+   "address": "Othaya Road",
    "alt": {
     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468280": "4beds with dsq facade",
     "ready-4-bedrooms-plus-dsq-for-sale-in-kileleshwa-468282-g": "Dining area",
@@ -9201,7 +9200,7 @@
    "nearby": [],
    "position": 1,
    "price": {
-    "label": "24M",
+    "label": "KES 24M",
     "note": "asking price",
     "num": "24",
     "unit": "M"
@@ -9271,7 +9270,7 @@
     "Call/WhatsApp: 0725 880133",
     "Evolve Pearl Estates – Find Your Place. Build Your Future."
    ],
-   "address": "Vihiga road",
+   "address": "Vihiga Road",
    "alsoAvailable": "2 & 3 bedrooms",
    "alt": {},
    "area": "62",
@@ -9371,7 +9370,7 @@
    "type": "Apartment",
    "units": [
     {
-     "name": "2 bedrooms plud dsq",
+     "name": "2 bedrooms plus dsq",
      "price": "KES 13.1M",
      "size": "125 sqm"
     },
@@ -9425,7 +9424,7 @@
     "https://evolvepearlestates.co.ke",
     "#syokimau #home #own #property #realestate"
    ],
-   "address": "Muthama road",
+   "address": "Muthama Road",
    "alsoAvailable": "1 & 2 bedrooms",
    "alt": {
     "syokimau-1-2-and-3-bedrooms-468937": "Living room",
@@ -9491,7 +9490,7 @@
    "nearby": [],
    "position": 1,
    "price": {
-    "label": "4.8M - 14.4M",
+    "label": "KES 4.8M - 14.4M",
     "note": "asking price",
     "num": "14.4",
     "unit": "M"
