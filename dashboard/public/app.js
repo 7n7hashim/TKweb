@@ -223,7 +223,30 @@
         </div>
       </section>
 
-      <section class="card">
+${l.home ? `      <section class="card">
+        <h3>${l.home.rooms ? 'Rooms, size and road' : 'Size and road'}</h3>
+        <p class="hint">The figures on the property&rsquo;s card and at the top of its page. Anything left blank says &ldquo;on request&rdquo;.</p>
+        <div class="grid ${l.home.rooms ? 'three' : 'two'}">
+          ${l.home.rooms ? `<label class="field"><span>Bedrooms</span>
+            <input data-f="beds" value="${esc(l.home.beds)}" maxlength="20" placeholder="3" />
+            <small>A number, or 2-3. Leave a studio blank.</small>
+          </label>
+          <label class="field"><span>Bathrooms</span>
+            <input data-f="baths" value="${esc(l.home.baths)}" maxlength="20" placeholder="2" />
+            <small>A number, or 2-3.</small>
+          </label>` : ''}
+          <label class="field"><span>Size in m&sup2;</span>
+            <input data-f="area" value="${esc(l.home.area)}" maxlength="40" placeholder="120" />
+            <small>For square feet, type sqft after the number.</small>
+          </label>
+        </div>
+        <label class="field" style="margin-top:14px"><span>Road or place</span>
+          <input data-f="address" value="${esc(l.address)}" maxlength="90" placeholder="Riara Road" />
+          <small>Shown with the pin on the card. Leave it blank to show the area.</small>
+        </label>
+      </section>
+
+` : ''}      <section class="card">
         <h3>Headline</h3>
         <p class="hint">The big heading at the top of the property&rsquo;s page, and the first words of its Google result. Leave it blank and we write one from the bedrooms, type and area.</p>
         <input data-f="title" value="${esc(l.title || '')}" maxlength="110" placeholder="Syokimau studio, 1, 2, 3 and 4 bedroom apartments for sale" />

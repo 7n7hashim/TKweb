@@ -44,8 +44,8 @@ const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 /* The only fields the dashboard is allowed to write. Never merge a request body blindly. */
 // `amenities` and `units` are owned by applyEdit (cleaned, and routed to the field the
 // generator reads), like `intro` and `price`; the servers copy only the rest straight across.
-export const EDITABLE = ['name', 'status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable'];
-export const OWNED_BY_APPLY = ['name', 'position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable'];
+export const EDITABLE = ['name', 'status', 'position', 'title', 'intro', 'featured', 'images', 'alt', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable', 'beds', 'baths', 'area', 'address'];
+export const OWNED_BY_APPLY = ['name', 'position', 'title', 'intro', 'price', 'amenities', 'units', 'location', 'inDevelopments', 'stage', 'furnished', 'alsoAvailable', 'beds', 'baths', 'area', 'address'];
 
 /* "Also available: 1, 2, 3 & 4 bedrooms" on the card (client's ask, 2026-12-24). He types the
    part after the colon, in his words; one line, and the label is ours, so a pasted
@@ -324,8 +324,41 @@ export function checkSale(p, purpose, what) {
   return p;
 }
 
+/* BEDROOMS, BATHROOMS, SIZE AND ROAD (the user's yes, 2027-01-02). They could be set when a
+   listing was created and never again, so "5`" bathrooms and a 4 bedroom filed as 5 stayed up
+   until we changed them by hand. One set of rules for both forms. Blank is allowed and prints
+   "on request"; a nought is a blank. */
+export function cleanCount(v, what) {
+  const t = String(v ?? '').trim().replace(/\b(?:bed|bath)(?:room)?s?\b/gi, '').replace(/[`'’.,\s]+$/, '').trim();
+  if (!t || /^(?:0|—|-|studio)$/i.test(t)) return '';
+  const m = /^(\d{1,2})(?:\s*(?:-|–|—|&|to|and)\s*(\d{1,2}))?$/i.exec(t);
+  const [a, b] = m ? [Number(m[1]), m[2] ? Number(m[2]) : 0] : [0, 0];
+  if (!a || a > 30 || b > 30 || (b && b <= a)) throw new Error(`Give the ${what} as a number, for example 3, or 2-3. Leave it blank if you do not know.`);
+  return b ? `${a}–${b}` : String(a);
+}
+export const AREA_MAX = 40;
+export function cleanArea(v) {
+  const t = String(v ?? '').replace(/\s+/g, ' ').trim();
+  if (!t || /^(?:0|—|-)$/.test(t)) return '';
+  if (!/\d/.test(t) || t.length > AREA_MAX) throw new Error('Give the size as a number, for example 120, or 95 - 126. Leave it blank if you do not know.');
+  return t;
+}
+export const ADDRESS_MAX = 90;
+export function cleanAddress(v, location) {
+  const t = String(v ?? '').replace(/\s+/g, ' ').trim();
+  if (!/[\p{L}\p{N}]/u.test(t)) return `${placeName(location)}, Nairobi`;
+  if (t.length > ADDRESS_MAX) throw new Error(`Keep the road under ${ADDRESS_MAX} characters — it is ${t.length}.`);
+  return t;
+}
+/* The figures strip: a figure we were not given says so rather than showing a nought. */
+const fig = (v, one, many, unitLabel = '') => (v ? [v, unitLabel, v === '1' ? one : many] : ['—', '', `${many} on request`]);
+const sizeFact = (area) => (area ? [area, '', 'm²'] : ['—', '', 'area on request']);
+const roomFacts = (l) => [fig(l.beds, 'bedroom', 'bedrooms', 'BR'), fig(l.baths, 'bathroom', 'bathrooms'), sizeFact(l.area)];
+
 /* What the edit form needs to show a listing's write-up, amenities and unit types. Both
    runtimes send exactly this, so the form is assembled from fields BOTH of them send. */
+// old listings hold '0' and '—' for a figure nobody gave
+const cleanQuietly = (v) => (/^(?:0|—)?$/.test(String(v ?? '').trim()) ? '' : String(v));
 export const editorFields = (l) => ({
   position: Number.isInteger(l.position) ? l.position : null,
   title: l.title || '',
@@ -336,6 +369,12 @@ export const editorFields = (l) => ({
   inDevelopments: l.kind === 'development' ? null : !!l.inDevelopments,
   stage: l.stage || null,
   alsoAvailable: l.alsoAvailable || '',
+  // only on a listing created here: the copy of a hand-authored one names its figures in sentences
+  home: l.createdInDashboard ? {
+    rooms: l.category === 'residential',
+    beds: cleanQuietly(l.beds), baths: cleanQuietly(l.baths),
+    area: cleanQuietly(l.area) && `${l.area}${l.areaUnit && l.areaUnit !== 'm²' ? ` ${l.areaUnit}` : ''}`,
+  } : null,
   furnished: /^(un)?furnished$/i.test(String(l.furnished || '')) ? (l.furnished.toLowerCase() === 'furnished' ? 'Furnished' : 'Unfurnished') : '',
 });
 
@@ -407,10 +446,9 @@ export function buildListing(form, existingSlugs) {
      row saying 0, JSON-LD telling Google it had none, and the buyer's guide offering "0 beds
      in Kilimani". A zero is a claim about the home; a blank is an admission we were not told.
      The generator also guards against the old values, for listings already written. */
-  const blank = (v) => { const t = String(v ?? '').trim(); return t && t !== '0' && t !== '—' ? t : ''; };
-  const beds = blank(form.beds);
-  const baths = blank(form.baths);
-  const area = blank(form.area);
+  const beds = cleanCount(form.beds, 'bedrooms');
+  const baths = cleanCount(form.baths, 'bathrooms');
+  const area = cleanArea(form.area);
   /* A client pastes the whole WhatsApp advert into the description box: a lead line, then the
      unit list, the payment plan and the amenities, one per line. Held as a single string it
      lost every break on the page and ran together into one block — and because `about` was a
@@ -422,21 +460,16 @@ export function buildListing(form, existingSlugs) {
   );
 
   // three figures for the spec strip; land and offices have no bedrooms to show
-  // three figures for the spec strip; land and offices have no bedrooms to show, and a figure
-  // we were not given says so rather than showing a nought
-  const fig = (v, one, many, unitLabel = '') => v
-    ? [v, unitLabel, v === '1' ? one : many]
-    : ['—', '', `${many} on request`];
   const facts = t.category === 'residential'
-    ? [fig(beds, 'bedroom', 'bedrooms', 'BR'), fig(baths, 'bathroom', 'bathrooms'), area ? [area, '', 'm²'] : ['—', '', 'area on request']]
-    : [area ? [area, '', 'm²'] : ['—', '', 'area on request'], ['', '', t.label], [num, unit, purpose === 'rent' ? 'a month' : 'asking']];
+    ? roomFacts({ beds, baths, area })
+    : [sizeFact(area), ['', '', t.label], [num, unit, purpose === 'rent' ? 'a month' : 'asking']];
 
   const l = {
     slug, kind, name,
     purpose, type: kind === 'development' ? t.plural : t.label,
     category: t.category,
     location,
-    address: String(form.address || '').trim() || `${placeName(location)}, Nairobi`,
+    address: cleanAddress(form.address, location),
     status: String(form.status || '').trim() || (purpose === 'rent' ? (term === 'short' ? 'Short-term let' : 'To let') : 'For sale'),
     ...(term ? { term } : {}),
     featured: !!form.featured,
@@ -481,6 +514,14 @@ export function cleanName(v) {
 }
 
 export function applyEdit(listing, patch) {
+  // read before anything is written, so a refused figure leaves the listing as it was
+  const rooms = listing.category === 'residential';
+  const home = {
+    ...(rooms && patch.beds !== undefined ? { beds: cleanCount(patch.beds, 'bedrooms') } : {}),
+    ...(rooms && patch.baths !== undefined ? { baths: cleanCount(patch.baths, 'bathrooms') } : {}),
+    // a figure with no unit is square metres; site-data's bareSize() reads any unit he types
+    ...(patch.area !== undefined ? { area: cleanArea(patch.area), areaUnit: 'm²' } : {}),
+  };
   /* Only a listing created in the dashboard can be renamed: the copy of a hand-authored one names
      it in its sentences. The web address keeps the first name, because Google and anyone he sent
      the link to already have it. */
@@ -490,7 +531,13 @@ export function applyEdit(listing, patch) {
     if (Array.isArray(listing.headline) && listing.headline[0] === listing.name) listing.headline = [name, ...listing.headline.slice(1)];
     listing.name = name;
   }
-  Object.assign(listing, overrideFields(listing, patch));
+  Object.assign(listing, overrideFields(listing, patch), home);
+  if (patch.address !== undefined) listing.address = cleanAddress(patch.address, listing.location);
+  if (Object.keys(home).length && Array.isArray(listing.facts)) {
+    const facts = rooms ? roomFacts(listing) : [sizeFact(listing.area), ...listing.facts.slice(1)];
+    // a size he did not touch keeps the unit it has
+    listing.facts = facts.map((x) => (x[0] === listing.area && x[2] === 'm²' ? [x[0], x[1], listing.areaUnit || 'm²'] : x));
+  }
   if (patch.price) {
     const priced = normalisePrice(patch.price.num ?? listing.price.num, patch.price.unit ?? listing.price.unit);
     if (priced) {

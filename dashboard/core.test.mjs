@@ -316,6 +316,26 @@ ok('the misconfiguration message does not name env vars to the client',
   ok('a sale price reads in millions', cleanUnits([{ name: 'x', price: '8.6' }], 'sale')[0].price === 'KES 8.6M');
   ok('a sale price in full shillings becomes M', cleanUnits([{ name: 'x', price: '8,600,000' }], 'sale')[0].price === 'KES 8.6M');
   ok('a saved price survives a second save unchanged', cleanUnits(u, 'rent').map((r) => r.price).join() === u.map((r) => r.price).join());
+  // bedrooms, bathrooms, size and road on the edit page (the user's yes, 2027-01-02)
+  const home = () => buildListing({ name: 'Palm Court', priceNum: '27.5', location: 'ruiru', beds: '5', baths: '4', area: '280', address: 'Mugutha road' }, []);
+  const set = (patch, h = home()) => saveEdit({ added: [h], listings: {} }, { slug: h.slug, ...patch });
+  const said = (patch, h) => { try { set(patch, h); return ''; } catch (e) { return e.message; } };
+  const got = set({ beds: '4', baths: '5`', area: '208', address: '  Crawford  Road ' });
+  ok('the four boxes save, with the figures strip under them', [got.beds, got.baths, got.area, got.address].join('|') === '4|5|208|Crawford Road' && JSON.stringify(got.facts) === JSON.stringify([['4', 'BR', 'bedrooms'], ['5', '', 'bathrooms'], ['208', '', 'm²']]), JSON.stringify(got.facts));
+  const was = home(); const same = set({ status: 'Ready' }, home());
+  ok('saving something else leaves them alone', ['beds', 'baths', 'area', 'address'].every((k) => same[k] === was[k]) && JSON.stringify(same.facts) === JSON.stringify(was.facts));
+  ok('a count is read as he types it', ['2-3', '2 to 3', '2 & 3 bedrooms', '2–3', '3 beds', '0', '', '—', 'studio'].map((beds) => set({ beds }).beds).join('|') === '2–3|2–3|2–3|2–3|3||||', ['2-3', '2 to 3', '2 & 3 bedrooms', '2–3', '3 beds', '0', '', '—', 'studio'].map((beds) => set({ beds }).beds).join('|'));
+  ok('a blank says "on request", never nought', JSON.stringify(set({ beds: '', baths: '0', area: '' }).facts) === JSON.stringify([['—', '', 'bedrooms on request'], ['—', '', 'bathrooms on request'], ['—', '', 'area on request']]));
+  ok('what is not a count or a size is refused, and nothing is saved', /^Give the bedrooms as a number/.test(said({ beds: 'many' })) && /^Give the bathrooms/.test(said({ baths: '45' })) && /^Give the bedrooms/.test(said({ beds: '3-2' })) && /^Give the size/.test(said({ area: 'big' })) && (() => { const h = home(); said({ beds: '4', area: 'big' }, h); return h.beds === '5' && h.facts[0][0] === '5'; })(), said({ baths: '45' }));
+  const yard = set({ area: '4,000 sqft' }); const { bareSize: bare } = await import('../scripts/site-data.mjs');
+  ok('square feet typed as such print as square feet', bare(yard).area === '4,000' && bare(yard).areaUnit === 'sqft' && bare(yard).facts[2].join() === '4,000,,sqft', JSON.stringify(bare(yard).facts));
+  const feet = { ...home(), area: '1,335–1,940', areaUnit: 'sqft' };
+  ok('the form shows the unit, and a bare figure after it means m²', editorFields(feet).home.area === '1,335–1,940 sqft' && set({ area: '130' }, feet).areaUnit === 'm²' && editorFields(home()).home.area === '280');
+  const plot = buildListing({ name: 'Plot', priceNum: '35', type: 'land', location: 'karen' }, []);
+  ok('land and offices have a size but no rooms', editorFields(plot).home.rooms === false && set({ area: '1 acre', beds: '3' }, plot).facts.map((x) => x[0]).join('|') === '1 acre||35' && plot.beds === '', JSON.stringify(plot.facts));
+  ok('the boxes are only on listings he made', editorFields({ kind: 'property', beds: 3 }).home === null && (() => { const c = { added: [], listings: {} }; saveEdit(c, { slug: 'x', beds: '9', address: 'No' }, { slug: 'x', kind: 'property', beds: 3, location: 'karen' }); return !('beds' in c.listings.x) && !('address' in c.listings.x); })());
+  ok('a cleared road goes back to the area, also when both change', set({ address: '' }).address === 'Ruiru, Nairobi' && set({ address: '', location: 'karen' }).address === 'Karen, Nairobi' && set({ address: 'Ndege Road', location: 'karen' }).address === 'Ndege Road');
+  ok('creating one follows the same rules', buildListing({ name: 'A', priceNum: '9', baths: '5`', beds: '3 beds' }, []).baths === '5' && (() => { try { buildListing({ name: 'A', priceNum: '9', beds: 'many' }, []); } catch { return true; } })());
   // moving a listing takes its written-for-him address along; one he typed stays (2027-01-02)
   const moved = (address) => applyEdit({ ...buildListing({ name: 'Move', priceNum: '9', location: 'westlands' }, []), address }, { location: 'upper-hill' });
   ok('an address we wrote follows the area, in capitals', buildListing({ name: 'Move', priceNum: '9', location: 'upper-hill' }, []).address === 'Upper Hill, Nairobi' && moved('westlands, Nairobi').address === 'Upper Hill, Nairobi' && moved('Westlands, Nairobi').address === 'Upper Hill, Nairobi', moved('westlands, Nairobi').address);

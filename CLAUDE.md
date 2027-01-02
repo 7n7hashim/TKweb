@@ -414,7 +414,10 @@ On the website (`scripts/build-pages.mjs`; LISTINGS and listings.json are untouc
   Slugs were not touched. The listing named "3" is now "Silver Hill Townhouses"; its address is still `listing-3.html`.
 - Found with it: changing the area left the old `address` on the card ("westlands, Nairobi" on a Lavington
   villa). `overrideFields()` now moves an address `buildListing()` wrote; one he typed stays.
-- **Bedrooms, bathrooms, size, type and road cannot be edited in the dashboard**, only set when creating.
+- **"Rooms, size and road" on the edit page** (the user's yes, same day): `beds`, `baths`, `area`, `address` used
+  to be settable only when creating. `cleanCount()`, `cleanArea()` and `cleanAddress()` in core.mjs serve both
+  forms; `applyEdit()` rewrites `facts` (the figures strip) with them. Only on listings he made: a hand-authored
+  one names its figures in sentences. `type` still cannot be edited.
 
 ## The price boxes garbled ranges and decimal commas (found 2027-01-02)
 - `normalisePrice()` threw away everything but digits and dots before reading the number, so two prices ran
